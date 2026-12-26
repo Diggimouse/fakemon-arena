@@ -63,6 +63,7 @@ dialog{border:0;background:var(--bg);color:var(--ink);padding:0;width:100%;max-w
 .tcg{width:236px;perspective:900px;color:#17121f;touch-action:pan-y}.tin{position:relative;border-radius:22px;padding:12px;background:#fff;box-shadow:0 18px 40px #17121f55;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--spring);display:grid;gap:8px;overflow:hidden}.live3d .tin{transition:transform .08s}.ttop{display:flex;justify-content:space-between;gap:8px;font:700 17px var(--head)}.ttop b{overflow-wrap:anywhere}.ttop span{white-space:nowrap}.tart{position:relative;border-radius:14px;overflow:hidden;display:grid;place-items:center;padding:8px;background:radial-gradient(circle at 50% 40%,#ffffffb0,#fff0 60%),linear-gradient(150deg,var(--t),var(--t2))}.tart .spr{width:168px;position:relative}.tart .num{font-size:90px;right:2px;top:10px}.tcg p{font-size:13px;line-height:1.35}.holo{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#fff0 30%,#ffd6f066 42%,#c8f4ff77 50%,#fff7b866 58%,#fff0 70%);background-size:280% 100%;background-position:var(--hx,120%) 0;opacity:.75}
 .ibody{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.desc{font-size:18px}dl{display:grid;grid-template-columns:108px minmax(0,1fr);gap:9px 10px}dt{color:var(--mut)}dd{margin:0;display:flex;flex-wrap:wrap;gap:6px;font-weight:600}.chain{display:flex;align-items:center;gap:6px}.chain button{flex:1;border:0;background:var(--soft);border-radius:18px;padding:8px;font-weight:700;text-align:center}.chain .spr{max-width:80px;margin:auto}.chain .cur{box-shadow:inset 0 0 0 3px var(--ink)}.chain span{font-size:13px;font-weight:700;text-align:center;width:46px;line-height:1.2}
 .mv{background:var(--soft);border-radius:18px;box-shadow:inset 6px 0 var(--t);padding:13px 14px 13px 20px;display:grid;gap:5px}.mv>b,.mv .row>b{font:700 17px var(--head)}.mv.later{opacity:.72}.nums{display:flex;flex-wrap:wrap;gap:3px 12px;color:var(--mut);font-size:14px}.nums b{color:var(--ink)}
+.askcard{margin-bottom:16px;background:#ffe9b0}.askcard h2{margin:0}
 /* Stammbaum */
 .tree{display:grid;gap:12px}.tree article{border-radius:26px;overflow:hidden;background:var(--soft)}.tpic{position:relative;width:100%;border:0;display:grid;place-items:center;padding:14px;background:linear-gradient(155deg,var(--t),color-mix(in oklab,var(--t2),#17121f 22%));overflow:hidden}.tpic .spr{width:190px;position:relative}.tree article:nth-of-type(2) .spr{width:220px}.tree article:nth-of-type(3) .spr{width:260px}.tpic .num{font-size:130px;right:0;top:20px}.tbody{padding:16px;display:grid;gap:10px}.tarrow{text-align:center;font:700 16px var(--head)}.tarrow::before{content:"";display:block;width:16px;height:16px;margin:0 auto 6px;border:solid var(--hot);border-width:0 4px 4px 0;rotate:45deg}
 .five{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:8px}.five span{position:relative;display:grid;justify-items:center;align-content:end;height:112px;background:#17121f10;border-radius:14px;overflow:hidden;padding-bottom:6px;line-height:1.2}.five i{position:absolute;inset:auto 0 0;background:color-mix(in oklab,var(--t2),#fff 62%)}.five b,.five small{position:relative}.five b{font:800 19px var(--head)}.lv{list-style:none;padding:0;display:grid;gap:6px}.lv li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:6px}
@@ -993,10 +994,13 @@ const newId = () => 'f' + Date.now().toString(36) + Math.random().toString(36).s
 const dec = x => String(x).replace('.', ','), pad = n => String(n).padStart(3, '0');
 
 const saved = store.get('fakemon.v1');
+// Jedes Fakemon beginnt auf Level 1
+const start = (form, stage) => ({ form, stage, level: 1, ep: 0, wins: 0 });
 const S = {
-  roster: (saved?.roster || SEED).map(normMon), partners: saved?.partners || (saved ? {} : { barbison: { form: 's-barbison', stage: 2, level: 36, ep: 0, wins: 0 } }), trainer: saved?.trainer || 'Trainer', mode: saved?.mode || 'fair', team: saved?.team || ['barbison'], published: saved?.published || [],
+  roster: (saved?.roster || SEED).map(normMon), partners: saved?.partners || (saved ? {} : { barbison: start('s-kalbart', 1), lukasmon: start('s-lukasmon', 3) }), trainer: saved?.trainer || 'Trainer', mode: saved?.mode || 'fair', team: saved?.team || ['barbison'], published: saved?.published || [], ask: saved?.ask || [],
   tab: 'community', filter: { stage: '', type: '', lmin: 1, lmax: 100, fair: '' }, draft: store.get('fakemon.draft'), step: 0, slide: 0, duel: null, battle: null,
 };
+if (S.draft && !own(S.partners, S.draft.family) && !S.roster.some(m => m.family === S.draft.family)) S.draft.level = 1;
 const byId = id => S.roster.find(m => m.id === id);
 const families = () => [...new Set(S.roster.map(m => m.family))];
 const forms = f => S.roster.filter(m => m.family === f).sort((a, b) => a.stage - b.stage);
@@ -1015,10 +1019,16 @@ syncPartners();
 if (saved && !(saved.rev >= 2)) {
   const old = { 's-kalbart': ['Kalbart', 'kalbart'], 's-barbison': ['Barbison', 'barbison'], 's-barbarison': ['Barbarison', 'barbarison'] }, fresh = SEED.filter(m => m.family === 'barbison').map(normMon), same = fresh.filter(m => { const o = byId(m.id); return o && !o.img && o.name === old[m.id][0] && o.art === old[m.id][1]; });
   if (same.length === 3) S.roster = S.roster.map(m => fresh.find(x => x.id === m.id) || m);
-  else { S.roster.push(...fresh.map(m => ({ ...m, id: `${m.id}-2`, family: 'barbison-2' }))); S.partners['barbison-2'] = { form: 's-kalbart-2', stage: 1, level: 5, ep: 0, wins: 0 }; }
+  else { S.roster.push(...fresh.map(m => ({ ...m, id: `${m.id}-2`, family: 'barbison-2' }))); S.partners['barbison-2'] = start('s-kalbart-2', 1); }
   syncPartners(); store.set('fakemon.v1', { ...saved, rev: 2, roster: S.roster, partners: S.partners, team: S.team });
 }
-function persist() { syncPartners(); if (!store.set('fakemon.v1', { rev: 2, roster: S.roster, partners: S.partners, trainer: S.trainer, mode: S.mode, team: S.team, published: S.published })) toast('Speichern fehlgeschlagen. Der Speicher des Browsers ist voll oder gesperrt.'); }
+// Fassung 3: Start auf Level 1. Beispiele ohne einen einzigen Kampf wechseln gleich, für alles andere fragt die Startseite nach.
+if (saved && !(saved.rev >= 3)) {
+  const fight = store.get('fakemon.battle'), open = fight && !fight.over;
+  for (const f of families()) { const q = S.partners[f]; if (q.level > 1) { if (!open && !q.ep && !q.wins && q.level === 36 && ['barbison', 'lukasmon'].includes(f)) S.partners[f] = start(forms(f)[0].id, forms(f)[0].stage); else S.ask.push(f); } }
+  persist();
+}
+function persist() { syncPartners(); if (!store.set('fakemon.v1', { rev: 3, ask: S.ask, roster: S.roster, partners: S.partners, trainer: S.trainer, mode: S.mode, team: S.team, published: S.published })) toast('Speichern fehlgeschlagen. Der Speicher des Browsers ist voll oder gesperrt.'); }
 const cur = f => { const p = S.partners[f], m = p && byId(p.form); return m ? ready(m, p.level, p.wins) : null; };
 const team = () => S.team.map(cur).filter(Boolean);
 // Nächste Entwicklung und ob ihre Bedingung erfüllt ist. Ohne Level-Angabe entscheidet der Spieler selbst.
@@ -1080,7 +1090,7 @@ function drawInspect() {
     ${locked ? `<p class="lockmsg">${icon('lock')}Diese Form erreichst du durch Training${evoLevel(byId(P.form)) ? ` ab Level ${evoLevel(byId(P.form))}` : ''}.</p>` : P && P.form === m.id ? epBar(m.family) : ''}
     <div class="seg" role="tablist">${Object.entries(tabs).map(([k, n]) => `<button type="button" role="tab" aria-selected="${k === tab}" data-act="itab" data-arg="${k}">${n}</button>`).join('')}</div>
     <div class="ibody">${body[tab]()}</div>
-    ${insp.own ? `<div class="btns">${btn('edit', 'Bearbeiten', m.id, 'main')}${P && m.stage < P.stage ? btn('form', 'Diese Form einsetzen', m.id) : ''}${Online.status === 'an' && P?.form === m.id ? btn('publish', S.published.includes(m.id) ? 'Aus Community nehmen' : 'In Community zeigen', m.id) : ''}${btn('delete', 'Löschen', m.id, 'ghost')}</div>` : ''}`, 'inspect');
+    ${insp.own ? `<div class="btns">${btn('edit', 'Bearbeiten', m.id, 'main')}${P && m.stage < P.stage ? btn('form', 'Diese Form einsetzen', m.id) : ''}${Online.status === 'an' && P?.form === m.id ? btn('publish', S.published.includes(m.id) ? 'Aus Community nehmen' : 'In Community zeigen', m.id) : ''}${P && P.form === m.id && (P.level > 1 || P.ep) ? btn('restart', 'Bei Level 1 neu beginnen', m.family) : ''}${btn('delete', 'Löschen', m.id, 'ghost')}</div>` : ''}`, 'inspect');
 }
 
 // ── Empfohlener Kampf-Build und Stammbaum ──
@@ -1100,10 +1110,15 @@ function treeSheet(f) {
 // ── Startseite: Partner ──
 function viewRoster() {
   const F = families();
-  return `<header class="top"><h1>Deine Fakemon</h1>${btn('new', `${icon('up')} Hochladen`, '', 'main small')}</header>
+  return `<header class="top"><h1>Deine Fakemon</h1>${btn('new', `${icon('up')} Hochladen`, '', 'main small')}</header>${askCard()}
   <div class="deck" id="deck">${F.map(hero).join('')}<button type="button" class="hero addhero" data-act="new"><span class="ring">${icon('up')}</span><b>Fakemon hochladen</b><span>Mit Bild, Pokédex und bis zu drei Stufen</span></button></div>
   <div class="dots" id="dots">${[...F, ''].map((f, i) => `<button type="button" data-act="slide" data-arg="${i}" aria-label="${f ? esc(cur(f).name) : 'Neues Fakemon'}"></button>`).join('')}</div>
   <div class="btns foot">${btn('settings', 'Trainer und Firebase')}${btn('backup', 'Sichern oder laden')}</div>`;
+}
+// Einmalige Frage an alle, die vor der Level-1-Regel schon trainiert haben
+function askCard() {
+  const l = S.ask.filter(f => S.partners[f]?.level > 1); if (!l.length) return '';
+  return `<section class="card askcard"><h2>Bei Level 1 beginnen?</h2><p>Neue Fakemon starten jetzt immer auf Level 1. Deine bisherigen behalten ihren Fortschritt, bis du etwas anderes wählst.</p><div class="btns">${l.map(f => btn('restart', `${esc(cur(f).name)} auf Level 1`, f)).join('')}${btn('keep', 'Alles behalten', '', 'ghost')}</div></section>`;
 }
 function hero(f) {
   const m = cur(f), p = S.partners[f], n = nextForm(f), l = forms(f), t = S.team.indexOf(f), go = n?.ok;
@@ -1160,7 +1175,7 @@ Online.onchange = () => { refreshOnline(); };
 // ── Hochladen und Bearbeiten in Schritten ──
 const STEPS = ['Bild', 'Pokédex', 'Entwicklung', 'Werte', 'Attacken', 'Fähigkeiten'];
 const ROLES = { Angreifer: [0.9, 1.4, 0.8, 1, 0.8, 1.1], Magier: [0.9, 0.7, 0.8, 1.45, 1.05, 1.1], Verteidiger: [1.25, 0.85, 1.35, 0.75, 1.2, 0.6], Flitzer: [0.85, 1.1, 0.7, 1.1, 0.75, 1.5], Ausgewogen: [1, 1, 1, 1, 1, 1] };
-const blank = () => normMon({ id: newId(), family: newId(), nr: Math.max(0, ...S.roster.map(m => m.nr)) + 1, name: 'Neues Fakemon', types: ['normal'], stage: 1, evo: 'ab Level 16', level: 5, filter: 'orig', base: { hp: 50, atk: 50, def: 50, spa: 50, spd: 50, ini: 50 }, moves: [], abilities: [] });
+const blank = () => normMon({ id: newId(), family: newId(), nr: Math.max(0, ...S.roster.map(m => m.nr)) + 1, name: 'Neues Fakemon', types: ['normal'], stage: 1, evo: 'ab Level 16', level: 1, filter: 'orig', base: { hp: 50, atk: 50, def: 50, spa: 50, spd: 50, ini: 50 }, moves: [], abilities: [] });
 let rawFile = null, cutOn = true, stepDir = 1;
 function viewBuilder() {
   const d = S.draft, i = S.step, old = byId(d.id);
@@ -1178,14 +1193,14 @@ const PANE = [
     <section class="card"><h2>Pokédex-Eintrag</h2><label>Beschreibung<textarea id="b-desc" data-f="desc" maxlength="280" rows="4" placeholder="Was macht dein Fakemon besonders?">${esc(d.desc)}</textarea></label><div class="grid">${bf('Nummer', 'nr', nu(0, 9999))}${bf('Spezies', 'species', 'maxlength="32" placeholder="z. B. Weinberg-Fakemon"')}${bf('Größe (m)', 'height', nu(0, 99, 0.1))}${bf('Gewicht (kg)', 'weight', nu(0, 9999, 0.1))}</div></section>`; },
   () => { const d = S.draft, l = forms(d.family).filter(m => m.id !== d.id), n = isNew(); return `<section class="card"><h2>Entwicklung</h2><p class="muted">Eine Reihe hat bis zu drei Stufen mit eigenem Bild. Die weiteren Stufen lädst du nach dem Speichern hoch.</p><div class="stages big">${[1, 2, 3].map(s => { const q = l.find(m => m.stage === s); return `<button type="button" class="${s === d.stage ? 'cur' : ''}" data-act="setstage" data-arg="${s}"${q ? ' disabled' : ''}>${q ? sprite(q) : s === d.stage ? sprite(d) : icon('plus')}<small>Stufe ${s}<br>${STAGE[s]}</small></button>`; }).join('')}</div>
     ${d.stage < 3 ? bf('Entwickelt sich weiter …', 'evo', 'maxlength="40" placeholder="z. B. ab Level 36"') + '<p class="muted">Mit „ab Level 36“ schaltet das Training die nächste Stufe frei. Bei anderen Bedingungen, etwa einem Stein, entscheidest du selbst.</p>' : ''}</section>
-    <section class="card"><h2>Level</h2>${n ? `${bf('Startlevel', 'level', nu(1, 100))}<p class="muted">Danach steigt das Level nur noch durch Kämpfe.</p>` : `<p>Diese Reihe ist auf <b>Level ${S.partners[d.family].level}</b>. Es steigt durch Kämpfe.</p>`}</section>`; },
+    <section class="card"><h2>Level</h2>${n ? '<p>Dein Fakemon startet auf <b>Level 1</b> und steigt durch Kämpfe auf.</p>' : `<p>Diese Reihe ist auf <b>Level ${S.partners[d.family].level}</b>. Es steigt durch Kämpfe.</p>`}</section>`; },
   () => { const d = S.draft; return `<section class="card"><h2>Kampfstil</h2><div class="btns roles">${Object.keys(ROLES).map(r => btn('role', r, r, 'small')).join('')}</div><div id="bradar">${radar(d)}</div>${Object.keys(STATS).map(s => `<label class="slide"><span>${STATS[s]}</span><input id="b-${s}" type="range" min="1" max="200" data-stat="${s}" value="${d.base[s]}"><input id="bn-${s}" type="number" inputmode="numeric" min="1" max="255" data-stat="${s}" value="${d.base[s]}" aria-label="${STATS[s]} als Zahl"></label>`).join('')}${btn('fit', 'Auf Stufen-Budget bringen')}</section>`; },
   () => `<section class="card" id="bmoves">${builderMoves()}</section>`,
   () => `<section class="card" id="babil">${builderAbil()}</section>`,
 ];
 const picHtml = () => S.draft.img ? `${sprite(S.draft, false, 'float')}<span class="dhint">${icon('up')} Anderes Bild</span>` : `<span class="ring">${icon('up')}</span><b>Bild auswählen</b><span>Foto, Zeichnung oder PNG. Einfarbiger Hintergrund wird entfernt.</span>`;
 function builderMoves() {
-  const d = S.draft, n = activeMoves(d).length, lv = isNew() ? d.level : S.partners[d.family].level, wn = S.partners[d.family]?.wins || 0;
+  const d = S.draft, n = activeMoves(d).length, lv = isNew() ? 1 : S.partners[d.family].level, wn = S.partners[d.family]?.wins || 0;
   return `<div class="row"><h2>Attacken</h2><span class="pill">${n} von 4 aktiv</span></div><p class="muted">Vier Attacken sind im Kampf aktiv. Alle anderen lernt dein Fakemon beim Leveln.</p>${btn('suggest', 'Passende Attacken vorschlagen', '', d.moves.length ? 'small' : 'main')}${d.moves.map((m, i) => `<div class="mrow" style="${tcol(m.type)}"><label class="chk"><input type="checkbox" id="mo-${i}" data-m="${i}.on"${m.on ? ' checked' : ''}><span>${knows(m, lv, wn) ? 'aktiv' : m.lvl ? `ab ${m.lvl}` : m.tm}</span></label><button type="button" class="mname" data-act="mopen" data-arg="${i}"><b>${esc(m.name)}</b> ${typeTag(m.type)}<small>${[m.lvl ? `Lv ${m.lvl}` : '', m.tm].filter(Boolean).join(' oder ')} · ${CATS[m.cat]}${m.power ? ` · Stärke ${powOf(m)}` : ''} · ${esc(fxText(m))}</small></button><button type="button" class="x" data-act="mdel" data-arg="${i}" aria-label="${esc(m.name)} entfernen">×</button>${builderMoves.open === i ? moveForm(m, i) : ''}</div>`).join('')}
     <div class="addrow"><label>Aus der Liste<select id="b-lib"><option value="">Attacke wählen …</option>${[...MOVES].sort((a, b) => a.name.localeCompare(b.name, 'de')).map(m => `<option>${esc(m.name)}</option>`).join('')}</select></label>${btn('mnew', 'Eigene Attacke')}</div>`;
 }
@@ -1219,7 +1234,8 @@ function readDex(text) {
     if (k === 'name' && v) d.name = v.slice(0, 16); else if (/^(nr|nummer|pokédex-nr)/.test(k) && n >= 0) d.nr = Math.round(n); else if (/^(spezies|kategorie|art)$/.test(k)) d.species = v.slice(0, 32);
     else if (k.startsWith('typ')) { const f = T.filter(t => new RegExp(TYPES[t].n, 'i').test(v)).sort((a, b) => v.toLowerCase().indexOf(TYPES[a].n.toLowerCase()) - v.toLowerCase().indexOf(TYPES[b].n.toLowerCase())).slice(0, 2); if (!f.length) continue; d.types = f; }
     else if (k === 'größe' && n >= 0) d.height = /cm/i.test(v) ? n / 100 : n; else if (k === 'gewicht' && n >= 0) d.weight = n; else if (/^(beschreibung|pokédex)/.test(k)) { d.desc = v.slice(0, 280); last = 'desc'; }
-    else if (k === 'entwicklung') d.evo = v.slice(0, 40); else if (k === 'level' && n > 0 && isNew()) d.level = clamp(Math.round(n), 1, 100); else if (k.startsWith('fähig')) d.abilities = v.split(/[,/]/).map(x => ({ name: x.trim().slice(0, 24), note: '', hook: 'none', p: '' })).filter(x => x.name).slice(0, 3);
+    else if (k === 'entwicklung') d.evo = v.slice(0, 40); else if (k === 'level') { if (isNew()) d.level = 1; } // immer Level 1, egal was im Text steht
+    else if (k.startsWith('fähig')) d.abilities = v.split(/[,/]/).map(x => ({ name: x.trim().slice(0, 24), note: '', hook: 'none', p: '' })).filter(x => x.name).slice(0, 3);
     else { const s = k === 'kp' ? 'hp' : k === 'angriff' ? 'atk' : k === 'verteidigung' ? 'def' : k === 'initiative' ? 'ini' : /ver/.test(k) ? 'spd' : /ang/.test(k) ? 'spa' : ''; if (!s || !(n > 0)) continue; d.base[s] = clamp(Math.round(n), 1, 255); }
     hit.push(m[1]);
   }
@@ -1238,13 +1254,13 @@ function onBuilder(e) {
     if (p.length > 1) m.fx[p[1]] = v; else m[p[0]] = v;
     if (t.tagName === 'SELECT') { d.moves[i] = normMove({ ...m, power: m.power || 40 }); touch('moves'); $(`#${t.id}`)?.focus(); } else touch();
   } else if (t.dataset.a) { const [i, k] = t.dataset.a.split('.'); d.abilities[i][k] = t.value; if (t.tagName === 'SELECT') { d.abilities = normMon(d).abilities; touch('abil'); $(`#${t.id}`)?.focus(); } else touch(); }
-  else if (t.id === 'b-lib' && t.value) { if (d.moves.length >= 20) return toast('Die Lernliste fasst höchstens 20 Attacken.'); d.moves.push(normMove({ ...M(t.value), lvl: d.level, on: activeMoves(d).length < 4 })); touch('moves'); }
+  else if (t.id === 'b-lib' && t.value) { if (d.moves.length >= 20) return toast('Die Lernliste fasst höchstens 20 Attacken.'); d.moves.push(normMove({ ...M(t.value), lvl: isNew() ? 1 : d.level, on: activeMoves(d).length < 4 })); touch('moves'); }
 }
 // Schlägt Attacken passend zu Typ und Kampfstil vor, verteilt über die Level
 function suggest() {
   const d = S.draft, phys = d.base.atk >= d.base.spa, fit = MOVES.filter(m => d.types.includes(m.type) || m.type === 'normal'), dmg = fit.filter(m => m.power && m.fx.k !== 'recharge' && m.fx.k !== 'level' && (m.cat === (phys ? 'phys' : 'spez') || d.types.includes(m.type))).sort((a, b) => a.power - b.power || a.name.localeCompare(b.name)), st = fit.filter(m => !m.power && !['heal', 'bide', 'counter'].includes(m.fx.k)), other = MOVES.filter(m => m.power >= 75 && m.power <= 90 && !fit.includes(m) && m.cat === (phys ? 'phys' : 'spez'));
   const list = [...new Set([M('Tackle'), ...dmg.filter(m => d.types.includes(m.type)).slice(0, 5), ...dmg.filter(m => m.type === 'normal').slice(0, 3), ...st.slice(0, 2), other[hash(d.name) % other.length]])].filter(m => !d.moves.some(x => x.name === m.name)).slice(0, 10).sort((a, b) => (a.power || 50) - (b.power || 50));
-  d.moves = [...d.moves, ...list.map((m, i) => normMove({ ...m, lvl: i < 3 ? 1 : Math.min(60, Math.round((m.power || 45) * 0.62 - 20 + i)), on: false }))].slice(0, 20); let n = activeMoves(d).length; const lv = isNew() ? d.level : S.partners[d.family].level;
+  d.moves = [...d.moves, ...list.map((m, i) => normMove({ ...m, lvl: i < 3 ? 1 : Math.min(60, Math.round((m.power || 45) * 0.62 - 20 + i)), on: false }))].slice(0, 20); let n = activeMoves(d).length; const lv = isNew() ? 1 : S.partners[d.family].level;
   [...d.moves].sort((a, b) => (b.lvl <= lv) - (a.lvl <= lv) || (b.lvl <= lv ? b.lvl - a.lvl : a.lvl - b.lvl)).forEach(m => { if (!m.on && n < 4 && m.lvl <= lv && knows(m, lv)) { m.on = true; n++; } }); touch('moves');
 }
 
@@ -1254,9 +1270,9 @@ let Fx = null;
 const TRAINER = 'Trainingsplatz';
 function startLocal(foes, mode, trainer, mine = team()) { begin({ state: createBattle([mine, foes], mode, [S.trainer, trainer]), me: 0, log: [], src: { foes, trainer, mode, mine: mine.map(m => m.family) } }); }
 function challenge(o) { const n = team().length, rest = opponents().filter(x => x.key !== o.key).sort((a, b) => Math.abs(a.mon.level - o.mon.level) - Math.abs(b.mon.level - o.mon.level)).map(x => x.mon); startLocal([o.mon, ...rest].slice(0, n), S.mode, o.trainer); }
-// Trainingsgegner: gleiche Stufe, Level so gewählt, dass der Kampf offen ist (siehe sparring)
+// Trainingsgegner: möglichst gleiche Stufe, sonst eine tiefere. Level so gewählt, dass der Kampf offen ist (siehe sparring)
 function train(f) {
-  const me = cur(f), all = [...COMMUNITY.map(c => c.mon), ...SEED].map(normMon), pool = all.filter(m => m.stage === me.stage && m.id !== me.id), foe = sparring(me, pool.sort((a, b) => (a.family === train.last) - (b.family === train.last) || Math.random() - 0.5)); train.last = foe.family;
+  const me = cur(f), all = [...COMMUNITY.map(c => c.mon), ...SEED].map(normMon), pool = all.filter(m => m.stage <= me.stage && m.id !== me.id), foe = sparring(me, pool.sort((a, b) => b.stage - a.stage || (a.family === train.last) - (b.family === train.last) || Math.random() - 0.5)); train.last = foe.family;
   startLocal([foe], 'frei', TRAINER, [me]);
 }
 function guard(run) { if (S.duel) return toast('Du bist gerade in einem Online-Duell.'); if (S.battle && !S.battle.over && S.battle.state.phase !== 'end') ask('Laufenden Kampf beenden?', 'Der aktuelle Kampf geht verloren und bringt keine EP.', 'Neuen Kampf starten', run); else run(); }
@@ -1427,6 +1443,13 @@ const ACT = {
   form: id => { const m = byId(id), p = S.partners[m.family]; p.form = id; p.stage = m.stage; persist(); closeSheet(); render(); toast(`${m.name} kämpft jetzt wieder. Entwickeln kannst du es jederzeit erneut.`); },
   delete: id => ask('Fakemon löschen?', `${byId(id).name} wird entfernt. Das lässt sich nicht rückgängig machen.`, 'Löschen', () => { if (S.published.includes(id) && Online.uid) Online.unpublish(id).catch(() => {}); S.published = S.published.filter(x => x !== id); S.roster = S.roster.filter(m => m.id !== id); persist(); render(); }),
   publish: async id => { const on = S.published.includes(id); try { if (on) await Online.unpublish(id); else await Online.publish(cur(byId(id).family), S.trainer); S.published = on ? S.published.filter(x => x !== id) : [...S.published, id]; persist(); drawInspect(); toast(on ? 'Nicht mehr in der Community sichtbar.' : 'Andere können jetzt gegen dieses Fakemon antreten.'); } catch { toast('Das hat nicht geklappt. Prüfe die Verbindung.'); } },
+  keep: () => { S.ask = []; persist(); render(); toast('Alles bleibt, wie es ist.'); },
+  restart: f => {
+    const p = S.partners[f], m = cur(f), a = forms(f)[0]; if (S.duel || (S.battle && !S.battle.over)) return toast('Beende zuerst den laufenden Kampf.');
+    ask(`${m.name} auf Level 1 setzen?`, `Level ${p.level}, EP und ${p.wins} ${p.wins === 1 ? 'Sieg' : 'Siege'} gehen verloren${a.id === m.id ? '' : `, und du beginnst wieder mit ${a.name}`}. Bild, Pokédex und Attacken bleiben erhalten. Das lässt sich nicht rückgängig machen.`, 'Bei Level 1 beginnen', () => {
+      S.partners[f] = start(a.id, a.stage); S.ask = S.ask.filter(x => x !== f); persist(); closeSheet(); if (route() === 'roster') render(); toast(`${a.name} beginnt auf Level 1.`);
+    });
+  },
   tree: treeSheet, build: id => { const m = byId(id); m.moves.forEach(q => { q.on = m.build.moves.includes(q.name); }); persist(); insp.m = cur(m.family); drawInspect(); toast(`${m.name} kämpft jetzt mit „${m.build.name}“.`); },
   evolve: async f => { await evolveShow(f); render(); }, train: f => guard(() => train(f)),
   team: teamSheet, pick: f => { if (S.team.includes(f)) { if (S.team.length > 1) S.team = S.team.filter(x => x !== f); else toast('Mindestens ein Fakemon muss im Team bleiben.'); } else if (S.team.length < 3) S.team.push(f); else toast('Dein Team ist voll. Nimm zuerst eins heraus.'); persist(); teamSheet(); render(); },
@@ -1446,7 +1469,7 @@ const ACT = {
   role: r => { const d = S.draft, [lo, hi] = BUDGET[d.stage], g = Math.round((lo + hi) / 2 / 6); Object.keys(STATS).forEach((s, i) => { d.base[s] = Math.round(g * ROLES[r][i] / 5) * 5; $(`#b-${s}`).value = $(`#bn-${s}`).value = d.base[s]; }); touch('radar'); },
   fit: () => { const d = S.draft, [lo, hi] = BUDGET[d.stage], n = bst(d), g = n > hi ? hi : n < lo ? lo : 0; if (!g) return toast('Die Werte liegen schon im Budget.'); for (const s in STATS) d.base[s] = clamp(Math.floor(d.base[s] * g / n), 1, 255); const o = Object.keys(STATS); for (let i = 0; bst(d) < g; i++) d.base[o[i % 6]]++; touch(); render(); },
   suggest, mopen: i => { builderMoves.open = builderMoves.open === +i ? -1 : +i; touch('moves'); }, mdel: i => { S.draft.moves.splice(+i, 1); builderMoves.open = -1; touch('moves'); },
-  mnew: () => { const d = S.draft; if (d.moves.length >= 20) return toast('Die Lernliste fasst höchstens 20 Attacken.'); d.moves.push(normMove({ name: 'Neue Attacke', type: d.types[0], power: 60, lvl: d.level, on: activeMoves(d).length < 4 })); builderMoves.open = d.moves.length - 1; touch('moves'); $('#mf-name').select(); },
+  mnew: () => { const d = S.draft; if (d.moves.length >= 20) return toast('Die Lernliste fasst höchstens 20 Attacken.'); d.moves.push(normMove({ name: 'Neue Attacke', type: d.types[0], power: 60, lvl: isNew() ? 1 : d.level, on: activeMoves(d).length < 4 })); builderMoves.open = d.moves.length - 1; touch('moves'); $('#mf-name').select(); },
   anew: () => { S.draft.abilities.push({ name: 'Neue Fähigkeit', note: '', hook: 'thick', p: '' }); touch('abil'); }, adel: i => { S.draft.abilities.splice(+i, 1); touch('abil'); },
   // Arena
   move: i => choose({ t: 'move', i: +i }), switch: i => choose({ t: 'switch', i: +i }), swapui: () => { S.battle.panel = 'switch'; drawPanel(); }, back: () => { S.battle.panel = 'moves'; drawPanel(); }, skip: () => skip(),
@@ -1459,7 +1482,11 @@ const ACT = {
   leave: v => { S.battle = null; store.del('fakemon.battle'); go(v); },
 };
 const FORMS = {
-  save: () => { if (takeImage.busy) return toast('Das Bild wird noch verarbeitet. Gleich nochmal speichern.'); const m = normMon(S.draft), i = S.roster.findIndex(x => x.id === m.id), fresh = i < 0; if (!activeMoves(m).length && m.moves.length) m.moves.slice(0, 4).forEach(x => { x.on = true; }); if (fresh) S.roster.push(m); else S.roster[i] = m; if (!S.partners[m.family]) S.partners[m.family] = { form: m.id, stage: m.stage, level: m.level, ep: 0, wins: 0 }; S.draft = null; store.del('fakemon.draft'); persist(); if (S.published.includes(m.id) && Online.uid) Online.publish(cur(m.family), S.trainer).catch(() => {}); S.slide = families().indexOf(m.family); go('roster'); if (fresh) reveal(m); else toast(`${m.name} ist gespeichert.`); },
+  save: () => { if (takeImage.busy) return toast('Das Bild wird noch verarbeitet. Gleich nochmal speichern.'); const m = normMon(S.draft), i = S.roster.findIndex(x => x.id === m.id), fresh = i < 0; if (!activeMoves(m).length && m.moves.length) m.moves.slice(0, 4).forEach(x => { x.on = true; }); if (fresh) S.roster.push(m); else S.roster[i] = m; if (!S.partners[m.family]) {
+      S.partners[m.family] = start(m.id, m.stage);
+      // Ohne Attacke auf Level 1 wäre der erste Kampf nicht zu schaffen: die früheste vorziehen
+      const first = [...m.moves].sort((a, b) => (a.lvl || 101) - (b.lvl || 101))[0]; if (first && first.lvl !== 1) { first.lvl = 1; toast(`${first.name} ist jetzt schon ab Level 1 dabei.`); }
+    } S.draft = null; store.del('fakemon.draft'); persist(); if (S.published.includes(m.id) && Online.uid) Online.publish(cur(m.family), S.trainer).catch(() => {}); S.slide = families().indexOf(m.family); go('roster'); if (fresh) reveal(m); else toast(`${m.name} ist gespeichert.`); },
   join: () => tryJoin($('#joincode').value),
   settings: () => { S.trainer = str($('#s-name').value, 16) || 'Trainer'; persist(); const t = $('#s-conf').value.trim(); if (t) { try { store.set('fakemon.firebase', parseConfig(t)); } catch (e) { return toast(e.message); } closeSheet(); S.tab = 'online'; location.hash = 'lobby'; return location.reload(); } closeSheet(); render(); },
   restore: () => { try { const x = JSON.parse($('#s-back').value), l = Array.isArray(x) ? x : x.roster; if (!Array.isArray(l) || !l.length) throw 0; const n = l.map(normMon); ask('Alles ersetzen?', `Deine jetzigen Fakemon (${S.roster.length}) werden durch ${n.length} aus dem Text ersetzt.`, 'Ersetzen', () => { S.roster = n; S.partners = x.partners && typeof x.partners === 'object' ? x.partners : {}; persist(); render(); }); } catch { toast('Der Text enthält keine gültige Sicherung.'); } },
