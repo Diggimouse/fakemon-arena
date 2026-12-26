@@ -25,6 +25,7 @@
 "y": {".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 200"},
 "d": {".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 4"},
 "b": {".validate": "newData.isBoolean()"},
+"o": {".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 8"},
 "at": {".validate": "newData.val() === now"},
 "$x": {".validate": false}
 }},
@@ -40,6 +41,26 @@
 "$x": {".validate": false}
 }}}
 },
+"reports": {
+".read": "auth != null",
+"$k": {"$u": {
+".write": "auth != null && auth.uid === $u && newData.exists() && !$k.beginsWith(auth.uid + '-') && root.child('community/' + $k).exists()",
+".validate": "newData.hasChildren(['at', 'r'])",
+"at": {".validate": "newData.val() === now"},
+"r": {".validate": "newData.isString() && newData.val().length < 60"},
+"$x": {".validate": false}
+}}
+},
+"saves": {"$id": {
+".read": "auth != null && $id.length === 12",
+".write": "auth != null && $id.length === 12 && newData.exists()",
+".validate": "newData.hasChildren(['at', 'd', 's'])",
+"at": {".validate": "newData.val() === now"},
+"d": {".validate": "newData.isString() && newData.val().length < 24"},
+"s": {".validate": "newData.isString() && newData.val().length < 500000"},
+"img": {"$h": {".validate": "newData.isString() && newData.val().length < 140000"}},
+"$x": {".validate": false}
+}},
 "duels": {"$c": {
 ".read": "auth != null",
 ".write": "auth != null && ((!data.exists() && newData.child('host').val() === auth.uid && !newData.child('guest').exists()) || (!newData.exists() && (data.child('host').val() === auth.uid || data.child('guest').val() === auth.uid) && (!data.child('guest').exists() || data.child('createdAt').val() < now - 86400000)))",
