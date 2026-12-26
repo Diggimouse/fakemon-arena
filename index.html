@@ -17,8 +17,8 @@ main{max-width:1160px;margin:auto;padding:max(16px,env(safe-area-inset-top,0px))
 .top,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--mut);font-size:15px}
 .chip{border:0;background:var(--soft);border-radius:99px;min-height:44px;padding:0 18px;font-weight:700;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-nav{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;width:min(360px,calc(100vw - 32px));display:grid;grid-template-columns:repeat(3,1fr);background:var(--ink);border-radius:26px;padding:6px;box-shadow:0 12px 30px #17121f55}
-nav::before{content:"";position:absolute;inset:6px auto 6px 6px;width:calc((100% - 12px)/3);border-radius:20px;background:var(--hot);transform:translateX(calc(var(--n,0)*100%));transition:transform .45s var(--spring)}
+nav{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;width:min(400px,calc(100vw - 32px));display:grid;grid-template-columns:repeat(4,1fr);background:var(--ink);border-radius:26px;padding:6px;box-shadow:0 12px 30px #17121f55}
+nav::before{content:"";position:absolute;inset:6px auto 6px 6px;width:calc((100% - 12px)/4);border-radius:20px;background:var(--hot);transform:translateX(calc(var(--n,0)*100%));transition:transform .45s var(--spring)}
 nav a{position:relative;color:#fff;text-decoration:none;display:grid;justify-items:center;gap:1px;padding:8px 4px;font-size:13px;font-weight:700}.building nav,.fighting nav{display:none}.building,.fighting{padding-bottom:env(safe-area-inset-bottom,0px)}.whole{max-width:none;flex:none}.building h1{font-size:26px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 20px;border:0;border-radius:16px;background:var(--soft);font-size:16px;font-weight:600;transition:transform .15s}.btn:active,.atk:active,.tile:active{transform:scale(.95)}
 .btn.main{background:var(--hot);color:#fff}.btn.ghost{background:none;color:var(--mut);padding-inline:12px}.btn.small{min-height:44px;padding:8px 14px;font-size:15px}.btn.glow{background:var(--ink);color:#fff}.btns{display:flex;flex-wrap:wrap;gap:10px}
@@ -81,6 +81,17 @@ dialog{border:0;background:var(--bg);color:var(--ink);padding:0;width:100%;max-w
 .tile{border:3px solid transparent;border-radius:20px;background:var(--soft);display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px;text-align:left;transition:.15s}.tile span{display:grid;gap:3px}.tile em{font:700 15px var(--head);background:var(--hot);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center}.tile[aria-pressed=true]{border-color:var(--hot)}
 .hint{font-weight:700;padding-inline:4px}.result{border-radius:26px;background:var(--soft);padding:18px;display:grid;gap:12px}.result.win{background:#ffe9b0}.result h2{font-size:32px;font-weight:800}.result .btn:not(.main,.ghost){background:#fff}.log{align-content:start}#log{display:grid;gap:5px;max-height:300px;overflow:auto;align-content:start;font-size:15px}#log h3{margin-top:8px;font-size:15px;color:var(--mut)}#log summary{min-height:0;padding:3px 0;font-weight:500;text-decoration:underline;text-decoration-style:dotted}#log details p{background:#fff;padding:10px;border-radius:12px;font-size:14px;overflow-wrap:anywhere}.versus{width:210px;border-radius:50%;padding:24px;background:radial-gradient(var(--t),#fff0 70%)}
 .vs{position:fixed;inset:0;z-index:30;overflow:hidden;pointer-events:none}.vs div{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:0 8vw;color:var(--on);font:800 clamp(24px,7vw,52px) var(--head);background:linear-gradient(120deg,var(--t),color-mix(in oklab,var(--t2),#17121f 30%))}.vs div:first-child{clip-path:polygon(0 0,100% 0,100% 40%,0 60%);padding-bottom:46vh;flex-direction:row-reverse}.vs div:nth-child(2){clip-path:polygon(0 60%,100% 40%,100% 100%,0 100%);padding-top:50vh}.vs .spr{width:min(38vw,250px)}.vs em{position:absolute;left:50%;top:50%;translate:-50% -50%;font:800 72px var(--head);color:#fff;-webkit-text-stroke:12px #17121f;paint-order:stroke fill}
+/* Welt */
+.world{position:fixed;inset:0;background:#48a24f;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#wcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.wtop{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}.wtop>*{pointer-events:auto}.wteam{border:0;background:#fffffff0;border-radius:18px;padding:5px 7px;display:flex;gap:5px;box-shadow:0 4px 14px #17121f30}.wteam span{width:46px;display:grid;justify-items:center;line-height:1.1}.wteam .spr{width:36px}.wteam small{font-size:12px;font-weight:700}.wteam em{width:100%;height:5px;border-radius:4px;background:#17121f22;overflow:hidden;margin-top:2px}.wteam em i{display:block;height:100%}.wteam .out .spr{filter:grayscale(1);opacity:.45}
+.wright{display:grid;justify-items:end;gap:6px}.wchip{border:0;background:#fffffff0;border-radius:99px;min-height:36px;padding:0 13px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:7px;box-shadow:0 4px 14px #17121f30}button.wchip{min-height:44px}.mball,.cball{border-radius:50%;background:linear-gradient(var(--hot) 0 44%,#17121f 44% 56%,#fff 56%);box-shadow:0 0 0 2px #17121f}.mball{width:16px;height:16px}.dot{width:9px;height:9px;border-radius:50%;background:#9a919f}.dot.on{background:#22b35e}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wzone{position:absolute;left:50%;top:24%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:18px;padding:10px 20px;text-align:center;display:grid;opacity:0;pointer-events:none;width:max-content;max-width:88vw}.wzone:empty{display:none}.wzone b{font:700 20px var(--head)}.wzone span{font-size:14px}
+.pad{position:absolute;left:16px;bottom:calc(98px + env(safe-area-inset-bottom,0px));width:138px;height:138px;border-radius:50%;background:#17121f59;touch-action:none}.pad i{position:absolute;left:50%;top:50%;border:9px solid transparent;border-bottom:13px solid #ffffffd0;margin:-11px 0 0 -9px;transform:translateY(-50px)}.pad i:nth-child(2){transform:rotate(90deg) translateY(-50px)}.pad i:nth-child(3){transform:rotate(180deg) translateY(-50px)}.pad i:nth-child(4){transform:rotate(270deg) translateY(-50px)}.pad b{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#ffffffe0;pointer-events:none}
+.abtn{position:absolute;right:20px;bottom:calc(126px + env(safe-area-inset-bottom,0px));width:78px;height:78px;border-radius:50%;border:4px solid #ffffffd0;background:var(--hot);color:#fff;font:800 28px var(--head);touch-action:manipulation}.abtn:active{transform:scale(.93)}
+@media(max-height:520px){.pad{bottom:calc(16px + env(safe-area-inset-bottom,0px))}.abtn{bottom:calc(34px + env(safe-area-inset-bottom,0px))}}
+#mini{width:100%;height:auto;border-radius:20px;image-rendering:pixelated}.zlist{display:grid;gap:10px}.zlist>div{background:var(--soft);border-radius:18px;padding:12px 14px;display:grid;gap:6px}.zlist>.row{display:flex}.zlist .btn{background:#fff}
+.wildbox{margin-top:16px}.wrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 12px;align-items:center;background:#fff;border-radius:18px;padding:10px}.wrow small{display:block;color:var(--mut)}.wrow .btns{grid-column:1/-1}.wrow .btn:not(.ghost){background:var(--soft)!important}
+.scene .cball{position:absolute;width:34px;height:34px;margin:-17px;z-index:4}.scene .cball.ok{filter:brightness(1.15) drop-shadow(0 0 10px #ffd84a)}.catch{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:2px}.catch .btn.main{min-height:58px;font-size:17px}
 /* Vollbild: EP, Entwicklung, neue Karte */
 #over{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--ink)}#over[hidden]{display:none}#ofx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}.xp{position:relative;min-height:100%;padding:34px 18px calc(28px + env(safe-area-inset-bottom,0px));display:grid;align-content:center;justify-items:center;gap:16px;text-align:center;color:var(--on);background:radial-gradient(circle at 50% 38%,color-mix(in oklab,var(--t),#fff 30%),var(--t) 45%,color-mix(in oklab,var(--t2),#17121f 45%));overflow:hidden}.xp>*:not(.rays,.flash){position:relative;z-index:1}.xp h2{font-size:32px;font-weight:800;max-width:15ch}.xpic{width:min(210px,52vw)}.xpic.small{width:120px}.xpic.big{width:min(290px,70vw);display:grid}.xpic.big>div{grid-area:1/1}#eb{opacity:0}.white .spr{filter:brightness(0) invert(1)}
 .gain{font-size:40px;font-weight:800}.xbox{width:min(400px,100%);background:#fff;color:var(--ink);border-radius:26px;padding:18px;display:grid;gap:12px}.xbox .row b{font:800 22px var(--head)}.xbox .track{height:16px}.xbox .track i{background:linear-gradient(90deg,#ffb020,var(--hot));transition:none}.ups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ups span{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;background:var(--soft);border-radius:12px;padding:8px 10px;text-align:left}.ups em{color:#14703b;font-style:normal;font-weight:800}.learn{margin-top:10px;background:#ffe9b0;border-radius:14px;padding:10px}.xp>.btns{justify-content:center}.xp>.btns .btn.main{background:var(--ink)}.xp>.btns .btn:not(.main){background:#ffffffe8;color:var(--ink)}.xp>.btns .ghost{background:#ffffffe0;color:var(--ink)}
@@ -94,7 +105,7 @@ dialog{border:0;background:var(--bg);color:var(--ink);padding:0;width:100%;max-w
 </style>
 </head>
 <body>
-<nav aria-label="Hauptnavigation"><a href="#roster"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.700 6.200.7-4.600 4.200 1.300 6.100L12 16.600l-5.500 3.100 1.300-6.100L3.200 9.400l6.200-.7z"/></svg>Fakemon</a><a href="#lobby"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12H9m6 0h5.500"/><circle cx="12" cy="12" r="3"/></svg>Lobby</a><a href="#arena"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l11 11M19 4L8 15M4 15l5 5M20 15l-5 5M6.500 17.500L4 20M17.500 17.500L20 20"/></svg>Arena</a></nav>
+<nav aria-label="Hauptnavigation"><a href="#welt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.500l6-2.500 6 2.500 6-2.500v13.500l-6 2.500-6-2.500-6 2.500zM9 4v13.500M15 6.500V20"/></svg>Welt</a><a href="#roster"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.700 6.200.7-4.600 4.200 1.300 6.100L12 16.600l-5.500 3.100 1.300-6.100L3.200 9.400l6.200-.7z"/></svg>Fakemon</a><a href="#lobby"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12H9m6 0h5.500"/><circle cx="12" cy="12" r="3"/></svg>Lobby</a><a href="#arena"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l11 11M19 4L8 15M4 15l5 5M20 15l-5 5M6.500 17.500L4 20M17.500 17.500L20 20"/></svg>Arena</a></nav>
 <main id="app"></main>
 <dialog id="sheet"></dialog>
 <div id="over" hidden></div>
@@ -436,7 +447,8 @@ function legal(s, i) {
   s.teams[i].forEach((x, k) => { if (x.hp > 0 && k !== s.active[i]) out.push({ t: 'switch', i: k }); });
   return out;
 }
-const sane = (s, i, a) => { const l = legal(s, i); return l.find(x => a && x.t === a.t && x.i === a.i) || l[0]; };
+// Nur in Kämpfen gegen wilde Fakemon (s.wild, nie online) darf eine Seite aussetzen, etwa nach einem Ballwurf
+const sane = (s, i, a) => { if (s.wild && a?.t === 'pass') return a; const l = legal(s, i); return l.find(x => a && x.t === a.t && x.i === a.i) || l[0]; };
 
 // Nachvollziehbare Schadensrechnung. roll = 0.85 … 1
 function damage(s, i, move, roll, crit) {
@@ -1094,7 +1106,7 @@ function drawInspect() {
     ${locked ? `<p class="lockmsg">${icon('lock')}Diese Form erreichst du durch Training${evoLevel(byId(P.form)) ? ` ab Level ${evoLevel(byId(P.form))}` : ''}.</p>` : P && P.form === m.id ? epBar(m.family) : ''}
     <div class="seg" role="tablist">${Object.entries(tabs).map(([k, n]) => `<button type="button" role="tab" aria-selected="${k === tab}" data-act="itab" data-arg="${k}">${n}</button>`).join('')}</div>
     <div class="ibody">${body[tab]()}</div>
-    ${insp.own ? `<div class="btns">${btn('edit', 'Bearbeiten', m.id, 'main')}${P && m.stage < P.stage ? btn('form', 'Diese Form einsetzen', m.id) : ''}${Online.status === 'an' && P?.form === m.id ? btn('publish', S.published.includes(m.id) ? 'Aus Community nehmen' : 'In Community zeigen', m.id) : ''}${P && P.form === m.id && (P.level > 1 || P.ep) ? btn('restart', 'Bei Level 1 neu beginnen', m.family) : ''}${btn('delete', 'Löschen', m.id, 'ghost')}</div>` : ''}`, 'inspect');
+    ${insp.own && origin(m.family) ? `<p class="muted">Erschaffen von ${esc(origin(m.family).by)}. Nur dort lässt es sich bearbeiten.</p>` : ''}${insp.own ? `<div class="btns">${origin(m.family) ? '' : btn('edit', 'Bearbeiten', m.id, 'main')}${P && m.stage < P.stage ? btn('form', 'Diese Form einsetzen', m.id) : ''}${Online.status === 'an' && P?.form === m.id && !origin(m.family) ? freeBtn(m.family) : ''}${P && P.form === m.id && (P.level > 1 || P.ep) ? btn('restart', 'Bei Level 1 neu beginnen', m.family) : ''}${btn('delete', 'Löschen', m.id, 'ghost')}</div>` : ''}`, 'inspect');
 }
 
 // ── Empfohlener Kampf-Build und Stammbaum ──
@@ -1134,7 +1146,7 @@ function viewRoster() {
   return `<header class="top"><h1>Deine Fakemon</h1>${btn('new', `${icon('up')} Hochladen`, '', 'main small')}</header>${inviteCard()}${givenCard() || askCard()}
   <div class="deck" id="deck">${F.map(hero).join('')}<button type="button" class="hero addhero" data-act="new"><span class="ring">${icon('up')}</span><b>Fakemon hochladen</b><span>Mit Bild, Pokédex und bis zu drei Stufen</span></button></div>
   <div class="dots" id="dots">${[...F, ''].map((f, i) => `<button type="button" data-act="slide" data-arg="${i}" aria-label="${f ? esc(cur(f).name) : 'Neues Fakemon'}"></button>`).join('')}</div>
-  <div class="btns foot">${btn('settings', 'Trainer und Firebase')}${btn('backup', 'Sichern oder laden')}</div>`;
+  ${wildCards()}<div class="btns foot">${btn('settings', 'Trainer und Firebase')}${btn('backup', 'Sichern oder laden')}</div>`;
 }
 // Einmalige Frage an alle, die vor der Level-1-Regel schon trainiert haben
 function askCard() {
@@ -1191,15 +1203,15 @@ function onlineBox() {
 }
 const inviteLink = code => /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname) ? `${location.origin}${location.pathname}#duell-${code}` : '';
 function refreshOnline() { if (route() !== 'lobby' || !$('#ltop')) return; const a = document.activeElement; if (a?.id !== 'joincode') $('#ltop').innerHTML = S.tab === 'online' ? onlineBox() : ''; if (!$('#list').contains(a) || a === document.body) $('#list').innerHTML = lobbyList(); }
-Online.onchange = () => { refreshOnline(); };
+Online.onchange = () => { refreshOnline(); npcCache = null; syncCaught(); worldNet(); };
 
 // ── Hochladen und Bearbeiten in Schritten ──
 const STEPS = ['Bild', 'Pokédex', 'Entwicklung', 'Werte', 'Attacken', 'Fähigkeiten'];
 const ROLES = { Angreifer: [0.9, 1.4, 0.8, 1, 0.8, 1.1], Magier: [0.9, 0.7, 0.8, 1.45, 1.05, 1.1], Verteidiger: [1.25, 0.85, 1.35, 0.75, 1.2, 0.6], Flitzer: [0.85, 1.1, 0.7, 1.1, 0.75, 1.5], Ausgewogen: [1, 1, 1, 1, 1, 1] };
-const blank = () => normMon({ id: newId(), family: newId(), nr: Math.max(0, ...S.roster.map(m => m.nr)) + 1, name: 'Neues Fakemon', types: ['normal'], stage: 1, evo: 'ab Level 16', level: 1, filter: 'orig', base: { hp: 50, atk: 50, def: 50, spa: 50, spd: 50, ini: 50 }, moves: [], abilities: [] });
+const blank = () => normMon({ id: newId(), family: newId(), nr: Math.max(0, ...S.roster.concat(W.wild).map(m => m.nr)) + 1, name: 'Neues Fakemon', types: ['normal'], stage: 1, evo: 'ab Level 16', level: 1, filter: 'orig', base: { hp: 50, atk: 50, def: 50, spa: 50, spd: 50, ini: 50 }, moves: [], abilities: [] });
 let rawFile = null, cutOn = true, stepDir = 1;
 function viewBuilder() {
-  const d = S.draft, i = S.step, old = byId(d.id);
+  const d = S.draft, i = S.step, old = anyId(d.id);
   return `<header class="top"><h1>${old ? esc(old.name) : 'Fakemon hochladen'}</h1><button type="button" class="chip whole" data-act="discard">Abbrechen</button></header>
   <div class="steps">${STEPS.map((s, k) => `<button type="button" data-act="step" data-arg="${k}" class="${k < i ? 'done' : ''}" ${k === i ? 'aria-current="step"' : ''}><i></i>${s}</button>`).join('')}</div>
   <form class="builder ${stepDir > 0 ? 'fwd' : 'rew'}" data-form="save"><div class="bpane">${PANE[i]()}</div><div class="live" id="live">${live()}</div></form>`;
@@ -1238,7 +1250,7 @@ function builderAbil() {
 }
 function live() {
   const m = normMon(S.draft), a = analyze({ ...m, level: 100 }), i = S.step, bad = a.notes.filter(n => (n.l === 'bad' || n.l === 'warn') && (i > 3 || m.moves.length || !/^Keine aktive/.test(n.t))), end = i === STEPS.length - 1;
-  return `${i >= 3 ? `<div class="row">${badge(a.badge)}<button type="button" class="link" data-act="why">${bad.length ? `${bad.length} ${bad.length === 1 ? 'Hinweis' : 'Hinweise'}` : 'Alles im Rahmen'}</button></div>${budgetBar(m)}${live.open ? notes(a.notes) : bad[0] ? `<p class="${bad[0].l} first">${esc(bad[0].t)}</p>` : ''}` : ''}<div class="btns nav2">${i ? btn('step', 'Zurück', i - 1) : ''}${end ? '' : btn('step', 'Weiter', i + 1, 'main')}${end || byId(S.draft.id) ? `<button class="btn ${end ? 'main' : ''}">Speichern</button>` : ''}</div>`;
+  return `${i >= 3 ? `<div class="row">${badge(a.badge)}<button type="button" class="link" data-act="why">${bad.length ? `${bad.length} ${bad.length === 1 ? 'Hinweis' : 'Hinweise'}` : 'Alles im Rahmen'}</button></div>${budgetBar(m)}${live.open ? notes(a.notes) : bad[0] ? `<p class="${bad[0].l} first">${esc(bad[0].t)}</p>` : ''}` : ''}<div class="btns nav2">${i ? btn('step', 'Zurück', i - 1) : ''}${end ? '' : btn('step', 'Weiter', i + 1, 'main')}${end || anyId(S.draft.id) ? `<button class="btn ${end ? 'main' : ''}">Speichern</button>` : ''}</div>`;
 }
 function touch(part) {
   store.set('fakemon.draft', S.draft); const put = (s, h) => { const e = $(s); if (e) e.innerHTML = h; }; put('#live', live());
@@ -1310,7 +1322,7 @@ function viewArena() {
     <aside class="card log"><h2>Kampflog</h2><div id="log"></div></aside></div>`;
 }
 const sideMon = i => act(S.battle.state, i);
-const say = (t, nm, me) => esc(t).replace(/\{([01])\}/g, (_, i) => (+i === me ? '' : 'Gegner-') + esc(nm[+i]));
+const say = (t, nm, me) => esc(t).replace(/\{([01])\}/g, (_, i) => (+i === me ? '' : S.battle?.state.wild ? 'Wild-' : 'Gegner-') + esc(nm[+i]));
 const centre = el => { const s = $('#scene').getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, w: r.width / 2 }; };
 function drawHud(v) {
   const B = S.battle, s = B.state, teams = s.teams;
@@ -1339,18 +1351,18 @@ function drawPanel() {
   if (B.over || s.phase === 'end') {
     const w = B.over ? B.over.win : s.winner === i, d = !B.over && s.winner === -1;
     setSay(d ? 'Unentschieden! Beide Teams sind am Boden.' : B.over ? esc(B.over.text) : w ? `${esc(s.names[i])} gewinnt den Kampf!` : `${esc(s.names[1 - i])} gewinnt den Kampf.`);
-    p.innerHTML = `<div class="result ${w ? 'win' : ''}"><h2>${d ? 'Unentschieden' : w ? 'Sieg!' : 'Niederlage'}</h2>${B.gain ? `<p>${esc(B.gain)}</p>` : ''}<div class="btns">${B.online ? '' : B.src?.trainer === TRAINER ? btn('train', 'Weiter trainieren', B.src.mine[0], 'main') : btn('again', 'Revanche', '', 'main')}${btn('leave', 'Zu deinen Fakemon', 'roster')}${btn('leave', 'Lobby', 'lobby', 'ghost')}</div></div>`; return;
+    p.innerHTML = `<div class="result ${w ? 'win' : ''}"><h2>${B.over?.caught ? 'Gefangen!' : B.over?.void ? 'Beendet' : d ? 'Unentschieden' : w ? 'Sieg!' : 'Niederlage'}</h2>${B.gain ? `<p>${esc(B.gain)}</p>` : ''}${B.src?.world?.note ? `<p>${esc(B.src.world.note)}</p>` : ''}<div class="btns">${B.src?.world || B.online ? btn('leave', 'Zurück in die Welt', 'welt', 'main') : B.src?.trainer === TRAINER ? btn('train', 'Weiter trainieren', B.src.mine[0], 'main') : btn('again', 'Revanche', '', 'main')}${btn('leave', 'Zu deinen Fakemon', 'roster')}${btn('leave', 'Lobby', 'lobby', 'ghost')}</div></div>`; return;
   }
   if (B.busy) { p.innerHTML = `<p class="hint">${B.waiting ? 'Deine Wahl steht. Warte auf den Gegner …' : 'Tippe auf das Textfeld, um weiterzuspringen.'}</p>${B.waiting ? `<div class="btns">${B.gone ? btn('claim', 'Sieg beanspruchen', '', 'main') : ''}${btn('forfeit', 'Aufgeben', '', 'ghost')}</div>` : ''}`; return; }
   const L = legal(s, i), rep = s.phase === 'replace', sw = L.filter(a => a.t === 'switch');
   setSay(rep ? 'Wen schickst du als Nächstes?' : B.panel === 'switch' ? 'Wen möchtest du einwechseln? Das kostet deine Runde.' : `Was soll ${esc(me.mon.name)} tun?`);
   const status = B.gone ? '<p class="hint">Dein Gegner ist gerade nicht verbunden.</p>' : '';
   if (rep || B.panel === 'switch') { p.innerHTML = `${status}<div class="swap">${s.teams[i].map((b, k) => `<button type="button" class="tile" data-act="switch" data-arg="${k}"${sw.some(a => a.i === k) ? '' : ' disabled'}>${sprite(b.mon)}<span><b>${esc(b.mon.name)}</b><small>${b.hp}/${b.max} KP${b.status ? ` · ${STATUS[b.status]}` : ''}${k === s.active[i] ? ' · im Kampf' : ''}</small></span></button>`).join('')}</div>${rep ? '' : `<div class="btns">${btn('back', 'Zurück')}</div>`}`; return; }
-  const foe = act(s, 1 - i), struggle = L[0]?.i === -1;
-  p.innerHTML = `${status}<div class="attacks">${struggle ? '<button type="button" class="atk" data-act="move" data-arg="-1"><b>Verzweifler</b><small>Keine AP mehr</small></button>' : me.moves.map((m, k) => { const ok = L.some(a => a.t === 'move' && a.i === k), f = forecast(s, i, m), e = f?.lo.eff;
+  const foe = act(s, 1 - i), struggle = L[0]?.i === -1, wild = B.src?.world?.wild;
+  p.innerHTML = `${status}${wild ? `<div class="catch"><button type="button" class="btn main" data-act="ball"${wild.got || !W.balls ? ' disabled' : ''}><i class="mball"></i>${wild.got ? 'Schon gefangen' : `Fangball (${W.balls})`}</button>${btn('flee', 'Fliehen')}</div>` : ''}<div class="attacks">${struggle ? '<button type="button" class="atk" data-act="move" data-arg="-1"><b>Verzweifler</b><small>Keine AP mehr</small></button>' : me.moves.map((m, k) => { const ok = L.some(a => a.t === 'move' && a.i === k), f = forecast(s, i, m), e = f?.lo.eff;
     const info = !ok && me.pp[k] ? 'Heil-Limit erreicht' : f ? (e ? `ca. ${Math.round(f.lo.dmg / foe.max * 100)}–${Math.round(f.hi.dmg / foe.max * 100)} % KP${e > 1 ? ', sehr effektiv' : e < 1 ? ', schwach' : ''}` : 'Keine Wirkung') : fxText(m);
     return `<button type="button" class="atk" style="${tcol(m.type)};--i:${k}" data-act="move" data-arg="${k}"${ok ? '' : ' disabled'}><b>${esc(m.name)}</b><span class="row"><small>${TYPES[m.type].n}</small><small>${me.pp[k]}/${m.pp} AP</small></span><small>${esc(info)}</small></button>`; }).join('')}</div>
-    <div class="btns">${s.teams[i].length > 1 ? btn('swapui', 'Wechseln') : ''}${btn('forfeit', 'Aufgeben', '', 'ghost')}</div>`;
+    <div class="btns">${s.teams[i].length > 1 ? btn('swapui', 'Wechseln') : ''}${wild ? '' : btn('forfeit', 'Aufgeben', '', 'ghost')}</div>`;
 }
 function paintArena() { const B = S.battle; if (!B || !$('#scene')) return; Fx = particles($('#fx')); Fx.size(); if (S.intro) { S.intro = false; intro(B); } drawHud(view(B.state)); $('#log').innerHTML = logHtml(); $('#log').scrollTop = 1e6; drawPanel(); }
 function intro(B) { if (calm) return; const a = sideMon(B.me).mon, z = sideMon(1 - B.me).mon, o = document.createElement('div'); o.className = 'vs'; o.innerHTML = `<div style="${skin(z)}">${sprite(z)}<b>${esc(z.name)}</b></div><div style="${skin(a)}">${sprite(a)}<b>${esc(a.name)}</b></div><em>VS</em>`; document.body.append(o); setTimeout(() => o.remove(), 1500); }
@@ -1391,8 +1403,9 @@ function auto() { const B = S.battle; if (!B || B.busy || B.over || B.state.phas
 
 // ── Nach dem Kampf: EP, Level, Lernen, Entwicklung ──
 function finish(B) {
+  worldAfter(B);
   if (B.paid || !B.src || B.over?.void) return; B.paid = true;
-  const win = B.over ? B.over.win : B.state.winner === B.me, early = B.over && B.state.turn < 3; // früh aufgegebene Kämpfe bringen nichts
+  const win = B.over ? B.over.win : B.state.winner === B.me, early = B.over && !B.over.caught && B.state.turn < 3; // früh aufgegebene Kämpfe bringen nichts
   if (B.online) { const p = store.get('fakemon.paid') || []; if (p.includes(B.online.code)) return; store.set('fakemon.paid', [...p, B.online.code].slice(-50)); }
   saveBattle(); if (early) return;
   const rows = [...new Set(B.src.mine)].map((f, i) => {
@@ -1403,7 +1416,7 @@ function finish(B) {
   }).filter(Boolean);
   persist(); B.gain = rows.map(r => `${byId(r.id).name} +${r.gain} EP${r.now.level > r.was.level ? `, jetzt Level ${r.now.level}` : ''}`).join(' · '); saveBattle();
   if (win) setTimeout(() => S.battle === B && $('#fx') && !calm && Fx?.confetti(), 200);
-  setTimeout(() => showXp(rows.filter(r => r.gain), win), calm ? 200 : 1000);
+  setTimeout(async () => { await showXp(rows.filter(r => r.gain), win); const m = B.over?.caught && byId(B.over.caught); if (m) await overlay(`<div class="xp" style="${skin(m)}"><i class="rays"></i><h2>${esc(m.name)} gehört jetzt zu dir!</h2><div class="flipin">${card(cur(m.family), 'tilt')}</div><p>${S.team.includes(m.family) ? 'Es ist in deinem Team.' : 'Dein Team ist voll. Unter „Fakemon“ findest du es wieder.'}</p><div class="btns">${btn('next', 'Weiter', '', 'main')}</div></div>`); }, calm ? 200 : 1000);
 }
 async function showXp(rows, win) {
   for (const r of rows) {
@@ -1451,26 +1464,31 @@ function settingsSheet() {
   <p>Auf Firebase Hosting verbindet sich die App von selbst. Sonst kopierst du die Konfiguration aus der Firebase-Konsole hier hinein (Projekteinstellungen, Meine Apps). Sie bleibt in diesem Browser.</p>
   <label>Firebase-Konfiguration<textarea id="s-conf" rows="6" spellcheck="false" placeholder="const firebaseConfig = { apiKey: … }"></textarea></label><div class="btns"><button class="btn main">Speichern</button>${store.get('fakemon.firebase') ? btn('forget', 'Konfiguration entfernen', '', 'ghost') : ''}</div></form>`);
 }
-function backupSheet() { openSheet(`${head('Sichern oder laden')}<p>Deine Fakemon und ihre Level liegen nur in diesem Browser. Kopiere den Text an einen sicheren Ort oder füge ihn auf einem anderen Gerät ein.</p><form data-form="restore"><label>Sicherung als Text<textarea id="s-back" rows="8" spellcheck="false">${esc(JSON.stringify({ roster: S.roster, partners: S.partners }))}</textarea></label><div class="btns">${btn('copyBack', 'Kopieren', '', 'main')}<button class="btn">Eingefügten Text laden</button></div></form>`); }
+function backupSheet() { openSheet(`${head('Sichern oder laden')}<p>Deine Fakemon und ihre Level liegen nur in diesem Browser. Kopiere den Text an einen sicheren Ort oder füge ihn auf einem anderen Gerät ein.</p><form data-form="restore"><label>Sicherung als Text<textarea id="s-back" rows="8" spellcheck="false">${esc(JSON.stringify({ roster: S.roster, partners: S.partners, wild: W.wild, caught: W.caught }))}</textarea></label><div class="btns">${btn('copyBack', 'Kopieren', '', 'main')}<button class="btn">Eingefügten Text laden</button></div></form>`); }
 async function copy(t) { try { await navigator.clipboard.writeText(t); toast('Kopiert.'); } catch { toast('Kopieren nicht möglich. Markiere den Text von Hand.'); } }
 
 // ── Aktionen ──
 const ACT = {
+  // Welt
+  wtalk: interact, wmap: mapSheet, wnet: netSheet, whelp: helpWelt, wcall: u => { closeSheet(); setTimeout(() => Net.challenge(u)); }, wquit: () => S.duel?.quit?.(), ball: throwBall,
+  flee: () => { const B = S.battle; if (!B || B.busy) return; B.over = { win: false, void: true, text: 'Du bist entkommen.' }; B.state.phase = 'end'; worldAfter(B); S.battle = null; store.del('fakemon.battle'); go('welt'); },
+  free: async f => { const on = !isFree(f), m = formsAny(f)[0]; try { await setFree(f, on); if (insp && $('#sheet').open) drawInspect(); if (route() === 'roster') render(); toast(on ? `${m.name} lebt jetzt für alle in der Welt.` : `${m.name} ist für andere nicht mehr zu sehen.`); } catch { toast('Das hat nicht geklappt. Prüfe die Verbindung.'); } },
+  wdel: id => ask('Fakemon löschen?', `${anyId(id).name} verschwindet aus der Welt. Das lässt sich nicht rückgängig machen.`, 'Löschen', () => { if (S.published.includes(id) && Online.uid) Online.unpublish(id).catch(() => {}); S.published = S.published.filter(x => x !== id); W.wild = W.wild.filter(m => m.id !== id); saveW(); persist(); render(); }),
+  starter: f => { const l = W.wild.filter(m => m.family === f); if (!l.length || families().length >= FREE_STARTS) return; adopt({ key: `own/${f}`, mine: true, mon: { ...l[0], level: 1 } }, 1); render(); },
   close: closeSheet, goto: v => go(v), itab: a => { insp.tab = a; drawInspect(); }, confirm: () => { const f = confirmDo; closeSheet(); f?.(); }, next: v => done?.(v), slide: i => toSlide(+i, true),
   own: id => { const m = byId(id); if (m) { const p = S.partners[m.family]; inspect(p.form === id ? cur(m.family) : ready(m, m.stage < p.stage ? p.level : Math.max(p.level, evoLevel(forms(m.family).find(x => x.stage === m.stage - 1) || m) || m.level)), { own: true }); } },
-  new: () => edit(blank()), edit: id => edit(byId(id)),
-  stage: a => { const [f, st] = a.split(':'), l = forms(f), n = +st, src = l.find(m => m.stage === n - 1) || l.find(m => m.stage === n + 1) || l[0], k = (BUDGET[n][0] + BUDGET[n][1]) / 2 / bst(src);
+  new: () => edit(blank()), edit: id => edit(anyId(id)),
+  stage: a => { const o = origin(a.split(':')[0]); if (o) return toast(`Weitere Stufen kann nur ${o.by} zeichnen.`); const [f, st] = a.split(':'), l = forms(f), n = +st, src = l.find(m => m.stage === n - 1) || l.find(m => m.stage === n + 1) || l[0], k = (BUDGET[n][0] + BUDGET[n][1]) / 2 / bst(src);
     edit(normMon({ ...structuredClone(src), id: newId(), nr: Math.max(...S.roster.map(m => m.nr)) + 1, name: `${src.name.slice(0, 13)} ${n}`, stage: n, evo: n < 3 ? `ab Level ${n * 18}` : '', level: S.partners[f].level, desc: '', art: '', img: '', filter: 'orig', height: Math.round(src.height * (n > src.stage ? 1.5 : 0.6) * 10) / 10, weight: Math.round(src.weight * (n > src.stage ? 2 : 0.45) * 10) / 10, base: Object.fromEntries(Object.entries(src.base).map(([s, v]) => [s, Math.round(v * k / 5) * 5])) })); },
   form: id => { const m = byId(id), p = S.partners[m.family]; p.form = id; p.stage = m.stage; persist(); closeSheet(); render(); toast(`${m.name} kämpft jetzt wieder. Entwickeln kannst du es jederzeit erneut.`); },
-  delete: id => ask('Fakemon löschen?', `${byId(id).name} wird entfernt. Das lässt sich nicht rückgängig machen.`, 'Löschen', () => { if (S.published.includes(id) && Online.uid) Online.unpublish(id).catch(() => {}); S.published = S.published.filter(x => x !== id); S.roster = S.roster.filter(m => m.id !== id); persist(); render(); }),
-  publish: async id => { const on = S.published.includes(id); try { if (on) await Online.unpublish(id); else await Online.publish(cur(byId(id).family), S.trainer); S.published = on ? S.published.filter(x => x !== id) : [...S.published, id]; persist(); drawInspect(); toast(on ? 'Nicht mehr in der Community sichtbar.' : 'Andere können jetzt gegen dieses Fakemon antreten.'); } catch { toast('Das hat nicht geklappt. Prüfe die Verbindung.'); } },
+  delete: id => ask('Fakemon löschen?', `${byId(id).name} wird entfernt. Das lässt sich nicht rückgängig machen.`, 'Löschen', () => { if (S.published.includes(id) && Online.uid) Online.unpublish(id).catch(() => {}); S.published = S.published.filter(x => x !== id); S.roster = S.roster.filter(m => m.id !== id); persist(); pruneCaught(); render(); }),
   invite: () => askInvite(S.invite.c), noinvite: () => { setInvite(''); render(); },
   keepGiven: () => { S.given = false; persist(); render(); },
   dropGiven: () => {
     if (S.duel || (S.battle && !S.battle.over)) return toast('Beende zuerst den laufenden Kampf.');
     const l = given(); ask('Mitgelieferte Fakemon entfernen?', `${l.map(f => `${cur(f).name} (Level ${S.partners[f].level})`).join(' und ')} ${l.length > 1 ? 'werden' : 'wird'} mit allen Stufen und EP aus diesem Browser gelöscht. Selbst erstellte bleiben. Das lässt sich nicht rückgängig machen.`, 'Entfernen', () => {
       for (const m of S.roster.filter(m => l.includes(m.family) && S.published.includes(m.id))) { if (Online.uid) Online.unpublish(m.id).catch(() => {}); S.published = S.published.filter(x => x !== m.id); }
-      S.roster = S.roster.filter(m => !l.includes(m.family)); S.given = false; S.slide = 0; persist(); render();
+      S.roster = S.roster.filter(m => !l.includes(m.family)); S.given = false; S.slide = 0; persist(); pruneCaught(); render();
     });
   },
   keep: () => { S.ask = []; persist(); render(); toast('Alles bleibt, wie es ist.'); },
@@ -1512,14 +1530,21 @@ const ACT = {
   leave: v => { S.battle = null; store.del('fakemon.battle'); go(v); },
 };
 const FORMS = {
-  save: () => { if (takeImage.busy) return toast('Das Bild wird noch verarbeitet. Gleich nochmal speichern.'); const m = normMon(S.draft), i = S.roster.findIndex(x => x.id === m.id), fresh = i < 0; if (!activeMoves(m).length && m.moves.length) m.moves.slice(0, 4).forEach(x => { x.on = true; }); if (fresh) S.roster.push(m); else S.roster[i] = m; if (!S.partners[m.family]) {
-      S.partners[m.family] = start(m.id, m.stage);
-      // Ohne Attacke auf Level 1 wäre der erste Kampf nicht zu schaffen: die früheste vorziehen
-      const first = [...m.moves].sort((a, b) => (a.lvl || 101) - (b.lvl || 101))[0]; if (first && first.lvl !== 1) { first.lvl = 1; toast(`${first.name} ist jetzt schon ab Level 1 dabei.`); }
-    } S.draft = null; store.del('fakemon.draft'); persist(); if (S.published.includes(m.id) && Online.uid) Online.publish(cur(m.family), S.trainer).catch(() => {}); S.slide = families().indexOf(m.family); go('roster'); if (fresh) reveal(m); else toast(`${m.name} ist gespeichert.`); },
+  save: () => {
+    if (takeImage.busy) return toast('Das Bild wird noch verarbeitet. Gleich nochmal speichern.');
+    const m = normMon(S.draft), put = (l, i) => { if (i < 0) l.push(m); else l[i] = m; }, w = W.wild.findIndex(x => x.id === m.id), i = S.roster.findIndex(x => x.id === m.id), fresh = i < 0 && w < 0, wild = w >= 0 || (fresh && mustCatch(m));
+    if (!activeMoves(m).length && m.moves.length) m.moves.slice(0, 4).forEach(x => { x.on = true; });
+    if (!S.partners[m.family]) { // Ohne Attacke auf Level 1 wäre der erste Kampf nicht zu schaffen: die früheste vorziehen
+      m.level = 1; const first = [...m.moves].sort((a, b) => (a.lvl || 101) - (b.lvl || 101))[0]; if (first && first.lvl !== 1) { first.lvl = 1; toast(`${first.name} ist jetzt schon ab Level 1 dabei.`); }
+      if (!wild) S.partners[m.family] = start(m.id, m.stage);
+    }
+    if (wild) { put(W.wild, w); saveW(); } else put(S.roster, i);
+    S.draft = null; store.del('fakemon.draft'); persist(); if (isFree(m.family) && Online.uid) setFree(m.family, true).catch(() => {});
+    if (!wild) S.slide = families().indexOf(m.family); go('roster'); if (fresh) (wild ? revealWild : reveal)(m); else toast(`${m.name} ist gespeichert.`);
+  },
   join: () => tryJoin($('#joincode').value),
   settings: () => { S.trainer = str($('#s-name').value, 16) || 'Trainer'; persist(); const t = $('#s-conf').value.trim(); if (t) { try { store.set('fakemon.firebase', parseConfig(t)); } catch (e) { return toast(e.message); } closeSheet(); S.tab = 'online'; location.hash = 'lobby'; return location.reload(); } closeSheet(); render(); },
-  restore: () => { try { const x = JSON.parse($('#s-back').value), l = Array.isArray(x) ? x : x.roster; if (!Array.isArray(l) || !l.length) throw 0; const n = l.map(normMon); ask('Alles ersetzen?', `Deine jetzigen Fakemon (${S.roster.length}) werden durch ${n.length} aus dem Text ersetzt.`, 'Ersetzen', () => { S.roster = n; S.partners = x.partners && typeof x.partners === 'object' ? x.partners : {}; persist(); render(); }); } catch { toast('Der Text enthält keine gültige Sicherung.'); } },
+  restore: () => { try { const x = JSON.parse($('#s-back').value), l = Array.isArray(x) ? x : x.roster; if (!Array.isArray(l) || !l.length) throw 0; const n = l.map(normMon); ask('Alles ersetzen?', `Deine jetzigen Fakemon (${S.roster.length}) werden durch ${n.length} aus dem Text ersetzt.`, 'Ersetzen', () => { S.roster = n; S.partners = x.partners && typeof x.partners === 'object' ? x.partners : {}; if (Array.isArray(x.wild)) W.wild = x.wild.map(normMon); W.caught = x.caught && typeof x.caught === 'object' ? x.caught : {}; persist(); pruneCaught(); render(); }); } catch { toast('Der Text enthält keine gültige Sicherung.'); } },
 };
 
 // ───────────────────────── 7. ONLINE-DUELL: ABLAUF ─────────────────────────
@@ -1575,14 +1600,427 @@ async function tryJoin(code) {
 }
 
 
-// ───────────────────────── 8. NAVIGATION UND START ─────────────────────────
-const VIEWS = { roster: viewRoster, lobby: viewLobby, arena: viewArena, builder: viewBuilder };
-function route() { const h = location.hash.slice(1); return h === 'builder' && !S.draft ? 'roster' : own(VIEWS, h) ? h : 'roster'; }
+// ───────────────────────── 8. WELT: Karte, Laufen, wilde Fakemon, Trainer ─────────────────────────
+// So viele selbst erstellte Reihen gehören einem Spieler sofort (mindestens 1, sonst fehlt das erste Team).
+// Jede weitere lebt nach dem Erstellen in der Welt und muss gefangen werden. Infinity schaltet das Fangen eigener Fakemon ab.
+const FREE_STARTS = 1;
+const MW = 60, MH = 56, STEP_MS = 185, HOME = { x: 29, y: 47, d: 2 }, BALLS = 10;
+// r = [links, oben, rechts, unten], lv = Level der wilden Fakemon, t = Typen, die hier leben
+const ZONES = {
+  dorf: { n: 'Startheim', r: [21, 41, 38, 53], g: ['#9bd671', '#8fcb66'], tall: '#4f9d45' },
+  wiese: { n: 'Blumenwiese', r: [21, 27, 38, 38], g: ['#a4db74', '#97d067'], tall: '#4ea344', lv: [1, 4], t: ['normal', 'flug', 'fee', 'kaefer'] },
+  wald: { n: 'Flüsterwald', r: [2, 27, 18, 53], g: ['#6fb862', '#65ac59'], tall: '#2f7d43', lv: [4, 10], t: ['pflanze', 'gift', 'psycho'] },
+  see: { n: 'Spiegelsee', r: [41, 27, 57, 53], g: ['#b5dc8b', '#a9d17f'], tall: '#5f9f6b', lv: [8, 15], t: ['wasser', 'eis', 'elektro'] },
+  wein: { n: 'Sonniger Weinberg', r: [2, 2, 18, 24], g: ['#d6c37c', '#cab56d'], tall: '#8a9c3a', lv: [12, 20], t: ['boden', 'feuer'] },
+  fels: { n: 'Donnerfels', r: [41, 2, 57, 24], g: ['#cdb598', '#c1a88b'], tall: '#9a8150', lv: [18, 28], t: ['gestein', 'kampf', 'stahl', 'drache'] },
+  ruine: { n: 'Alte Ruine', r: [21, 2, 38, 24], g: ['#9d97b5', '#918ba9'], tall: '#5d4f86', lv: [26, 40], t: ['geist', 'unlicht'] },
+};
+const habitat = m => Object.keys(ZONES).find(z => ZONES[z].t?.includes(m.types[0])) || 'wiese';
+const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // 0 oben, 1 rechts, 2 unten, 3 links
+const HOUSES = [
+  { x: 23, y: 43, c: '#e4506b', n: 'Heilstation', i: 'plus', go: () => healTeam() },
+  { x: 33, y: 43, c: '#3f7fe0', n: 'Werkstatt', i: 'stern', go: () => ask('Werkstatt', 'Hier erschaffst du neue Fakemon mit eigenem Bild. Danach leben sie in der Welt, und du kannst sie fangen.', 'Fakemon erschaffen', () => ACT.new()) },
+  { x: 33, y: 48, c: '#8a5bd0', n: 'Kampfhalle', i: 'schwert', go: () => ask('Kampfhalle', 'Hier trittst du mit Code gegen Freunde an oder suchst dir Gegner aus einer Liste.', 'Eintreten', () => go('lobby')) },
+].map(h => ({ ...h, dx: h.x + 1, dy: h.y + 2 }));
+const SIGNS = {
+  '28,42': 'Norden: Blumenwiese. In hohem Gras leben wilde Fakemon.',
+  '22,31': 'Westen: Flüsterwald, Level 4 bis 10',
+  '37,33': 'Osten: Spiegelsee, Level 8 bis 15',
+  '9,28': 'Norden: Sonniger Weinberg, Level 12 bis 20',
+  '48,28': 'Norden: Donnerfels, Level 18 bis 28',
+  '17,11': 'Osten: Alte Ruine, Level 26 bis 40. Nur für erfahrene Trainer!',
+  '42,11': 'Westen: Alte Ruine, Level 26 bis 40. Nur für erfahrene Trainer!',
+};
+const CPU = {
+  wiese: [['Pia', 'Mein Team ist noch ganz frisch. Deins auch?'], ['Ben', 'Halt! Wer durch meine Wiese will, muss kämpfen.']],
+  wald: [['Tom', 'Psst. Hast du das Kichern auch gehört?'], ['Aylin', 'Nachts leuchtet der ganze Wald.']],
+  see: [['Jonte', 'Die Fische beißen nicht. Aber mein Team schon.'], ['Mira', 'Ich trainiere hier jeden Morgen.']],
+  wein: [['Nora', 'Steile Hänge machen starke Beine.'], ['Luis', 'Nach der Lese wird gekämpft!']],
+  fels: [['Greta', 'Hier oben zählt nur Ausdauer.'], ['Emil', 'Mein Team ist hart wie Stein.']],
+  ruine: [['Vera', 'Nur wenige kommen so weit.'], ['Oskar', 'Diese Mauern haben schon viele verlieren sehen.']],
+};
+
+// ── Karte: entsteht bei jedem Start gleich, weil der Zufall fest eingestellt ist ──
+// Felder: . Boden · , Weg · G hohes Gras · T Baum · R Fels · V Rebe · P Säule · ~ Wasser · f Blumen · H Haus · D Tür · s Schild
+const SOLID = new Set(['T', 'R', 'V', 'P', '~', 'H', 's']);
+const MAP = (() => {
+  const g = Array.from({ length: MH }, () => Array(MW).fill('T')), r = prng(20261226), put = (x, y, c) => { if (g[y]?.[x]) g[y][x] = c; }, road = new Set();
+  for (const [z, { r: [x0, y0, x1, y1] }] of Object.entries(ZONES)) {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) g[y][x] = '.';
+    const solid = { wald: ['T', 0.13], wiese: ['T', 0.03], see: ['T', 0.05], wein: ['R', 0.02], fels: ['R', 0.12], ruine: ['P', 0.08], dorf: ['T', 0.03] }[z];
+    if (z === 'see') for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const q = ((x - 49) / 6.2) ** 2 + ((y - 45) / 5.6) ** 2; if (q < 1) g[y][x] = '~'; else if (q < 1.75 && r() < 0.75) g[y][x] = 'G'; }
+    if (z === 'wein') for (let y = y0 + 2; y <= y1 - 1; y += 3) for (let x = x0 + 1; x <= x1 - 1; x++) { if ((x + y) % 6) g[y][x] = 'V'; if (r() < 0.6) g[y + 1][x] = 'G'; }
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (g[y][x] === '.' && r() < solid[1]) g[y][x] = solid[0]; else if (g[y][x] === '.' && r() < 0.05 && !['fels', 'ruine'].includes(z)) g[y][x] = 'f';
+    if (z !== 'dorf' && z !== 'wein') for (let n = Math.round((x1 - x0) * (y1 - y0) / 34); n--;) { const cx = x0 + r() * (x1 - x0), cy = y0 + r() * (y1 - y0), a = 1.3 + r() * 1.6; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if ('.f'.includes(g[y][x]) && Math.hypot(x - cx, y - cy) < a + r() * 0.6) g[y][x] = 'G'; }
+  }
+  const way = (...p) => { for (let i = 1; i < p.length; i++) { let [x, y] = p[i - 1]; const [a, b] = p[i]; for (;;) { for (const [q, w] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { put(x + q, y + w, ','); road.add(`${x + q},${y + w}`); } if (x === a && y === b) break; x += Math.sign(a - x); y += Math.sign(b - y); } } };
+  way([29, 51], [29, 32]); way([24, 46], [36, 46]); way([29, 51], [35, 51]); way([29, 32], [10, 32], [10, 12], [29, 12], [49, 12], [49, 34], [29, 34]); way([10, 32], [10, 48]); way([29, 12], [29, 5]);
+  for (const h of HOUSES) { for (let y = h.y; y < h.y + 3; y++) for (let x = h.x; x < h.x + 4; x++) put(x, y, 'H'); put(h.dx, h.dy, 'D'); }
+  for (const k in SIGNS) { const [x, y] = k.split(',').map(Number); put(x, y, 's'); }
+  // Unerreichbare Flecken zuwachsen lassen
+  const seen = new Set([`${HOME.x},${HOME.y}`]), st = [[HOME.x, HOME.y]];
+  while (st.length) { const [x, y] = st.pop(); for (const [a, b] of DIRS) { const k = `${x + a},${y + b}`, c = g[y + b]?.[x + a]; if (c && !SOLID.has(c) && c !== 'D' && !seen.has(k)) { seen.add(k); st.push([x + a, y + b]); } } }
+  g.forEach((row, y) => row.forEach((c, x) => { if (!SOLID.has(c) && c !== 'D' && !seen.has(`${x},${y}`)) row[x] = { fels: 'R', ruine: 'P' }[zoneAt(x, y)] || 'T'; }));
+  return g;
+})();
+function zoneAt(x, y) { let best = 'dorf', d = 1e9; for (const z in ZONES) { const [a, b, c, e] = ZONES[z].r, q = Math.max(a - x, x - c, 0) + Math.max(b - y, y - e, 0); if (q < d) { d = q; best = z; } } return best; }
+const tileAt = (x, y) => MAP[y]?.[x] || 'T';
+// Standplätze neben dem Weg: je Gebiet zwei für feste Trainer, die übrigen für Mitspieler
+const SPOTS = Object.fromEntries(Object.keys(CPU).map(z => {
+  const [x0, y0, x1, y1] = ZONES[z].r, c = [], out = [];
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if ('.f'.includes(tileAt(x, y))) { const d = DIRS.findIndex(([a, b]) => tileAt(x + a, y + b) === ','); if (d >= 0) c.push({ x, y, d, h: hash(`${x}/${y}`) }); }
+  c.sort((a, b) => a.h - b.h).forEach(p => { if (out.length < 7 && out.every(o => Math.abs(o.x - p.x) + Math.abs(o.y - p.y) > 3)) out.push({ ...p, z }); });
+  return [z, out];
+}));
+
+// ── Spielstand der Welt ──
+// wild = eigene, noch nicht gefangene Fakemon · caught = Herkunft → { f: Reihe, by: Erschaffer } · hp = Rest-KP als Anteil
+const W0 = store.get('fakemon.welt') || {};
+const W = { wild: (Array.isArray(W0.wild) ? W0.wild : []).map(normMon), caught: W0.caught || {}, hp: W0.hp || {}, balls: int(W0.balls, 0, 99, BALLS), beat: W0.beat || {}, met: !!W0.met,
+  P: { ...HOME, ...store.get('fakemon.pos') }, hold: null, path: [], then: null, lock: false, calm: 4, roam: [], players: {}, net: 'aus', zone: '' };
+if (SOLID.has(tileAt(W.P.x, W.P.y)) || tileAt(W.P.x, W.P.y) === 'D') Object.assign(W.P, HOME);
+Object.assign(W.P, { fx: W.P.x, fy: W.P.y, t: 1, n: 0 });
+W.pet = { x: W.P.x, y: W.P.y, fx: W.P.x, fy: W.P.y };
+const saveW = () => { if (!store.set('fakemon.welt', { wild: W.wild, caught: W.caught, hp: W.hp, balls: W.balls, beat: W.beat, met: W.met })) toast('Speichern fehlgeschlagen. Der Speicher des Browsers ist voll oder gesperrt.'); };
+const savePos = () => store.set('fakemon.pos', { x: W.P.x, y: W.P.y, d: W.P.d });
+const anyId = id => byId(id) || W.wild.find(m => m.id === id);
+const mustCatch = m => !S.partners[m.family] && families().length >= FREE_STARTS;
+const origin = f => Object.values(W.caught).find(c => c.f === f && c.by); // gesetzt, wenn jemand anderes die Reihe erschaffen hat
+const hpOf = f => own(W.hp, f) ? clamp(+W.hp[f] || 0, 0, 1) : 1;
+const fighting = () => S.battle && !S.battle.over && S.battle.state.phase !== 'end';
+const dayKey = () => new Date().toDateString();
+
+// ── Wer lebt wo? ──
+// Eine Gruppe ist eine ganze Entwicklungsreihe. Quellen: eigene ungefangene, freigelassene anderer Spieler, eingebaute Beispiele.
+function wildGroups() {
+  const G = new Map(), add = (key, m, x) => { if (!G.has(key)) G.set(key, { key, forms: [], ...x }); G.get(key).forms.push(m); };
+  W.wild.forEach(m => add(`own/${m.family}`, m, { mine: true, by: '' }));
+  Online.community.forEach(c => { if (c.uid !== Online.uid) add(`${c.uid}/${c.mon.family}`, c.mon, { by: c.trainer }); });
+  COMMUNITY.forEach(c => add(`demo/${c.mon.family}`, normMon(c.mon), { by: c.trainer, demo: true }));
+  return [...G.values()].map(g => { g.forms.sort((a, b) => a.stage - b.stage); return { ...g, zone: habitat(g.forms[0]), got: own(W.caught, g.key) }; });
+}
+const topLevel = () => Math.max(1, ...team().map(m => m.level));
+const levelIn = z => { const [lo, hi] = ZONES[z].lv; return clamp(topLevel() + Math.round(rand(-2.4, 1.4)), lo, hi); };
+function formAt(forms, level) { let f = forms[0]; for (const n of forms.slice(1)) { const need = evoLevel(f) || n.stage * 16; if (level >= need) f = n; else break; } return f; }
+function pickWild(z, skip = []) {
+  const all = wildGroups().filter(g => !skip.includes(g.key)), here = all.filter(g => g.zone === z), l = here.length ? here : all.filter(g => g.demo && (g.forms[0].stage === 1 || ZONES[z].lv[1] > 15)); if (!l.length) return null;
+  const w = l.map(g => (g.mine ? 6 : g.demo ? 1 : 3) * (g.got ? 0.3 : 1)); let r = Math.random() * w.reduce((a, b) => a + b, 0); const g = l[w.findIndex(x => (r -= x) < 0)] || l[0];
+  const level = g.mine ? 1 : levelIn(z); return { key: g.key, by: g.by, mine: g.mine, got: g.got, mon: atLevel(formAt(g.forms, level), level) };
+}
+// Übernimmt eine gefangene Reihe in den eigenen Bestand
+function adopt(w, hp) {
+  const g = wildGroups().find(x => x.key === w.key), key = w.key; let fam, form;
+  if (w.mine) { const l = W.wild.filter(m => `own/${m.family}` === key); fam = w.mon.family; form = l.find(m => m.id === w.mon.id) || l[0]; if (!form) return null; W.wild = W.wild.filter(m => !l.includes(m)); S.roster.push(...l); }
+  else { const l = (g?.forms || [w.mon]).map(m => foreignMon(key, m)); fam = l[0].family; form = l.find(m => m.stage === w.mon.stage) || l[0]; S.roster.push(...l); W.caught[key] = { f: fam, by: w.by || 'Unbekannt' }; }
+  S.partners[fam] = { ...start(form.id, form.stage), level: w.mon.level }; W.hp[fam] = hp; if (S.team.length < 3) S.team.push(fam); persist(); saveW(); return form;
+}
+const foreignMon = (key, m) => { const f = `w${hash(key).toString(36)}`; return { ...structuredClone(m), id: `${f}-${hash(m.id).toString(36)}`, family: f }; };
+// Zeichnet der Erschaffer später eine weitere Stufe, bekommen sie auch alle, die die Reihe gefangen haben
+function syncCaught() {
+  let n = 0;
+  for (const g of wildGroups()) { const c = own(W.caught, g.key) && W.caught[g.key]; if (!c || g.demo || !own(S.partners, c.f)) continue; for (const m of g.forms) { const q = foreignMon(g.key, m); if (!byId(q.id) && !forms(c.f).some(x => x.stage === q.stage)) { S.roster.push(q); n++; } } }
+  if (n) persist();
+}
+function pruneCaught() { for (const k in W.caught) if (!own(S.partners, W.caught[k].f)) delete W.caught[k]; for (const f in W.hp) if (!own(S.partners, f)) delete W.hp[f]; saveW(); }
+
+// ── Trainer in der Welt ──
+// Mitspieler, die etwas freigelassen haben, stehen auch dann in der Welt, wenn sie gerade nicht spielen. Der Computer führt dann ihr Team.
+let npcCache = null;
+function npcs() {
+  if (npcCache) return npcCache; const out = [];
+  for (const z in CPU) CPU[z].forEach(([n, say], i) => { const p = SPOTS[z][i]; if (p) out.push({ ...p, id: `cpu-${z}-${i}`, n, say, cpu: true, col: hash(n) }); });
+  const by = new Map(); Online.community.forEach(c => { if (c.uid === Online.uid) return; if (!by.has(c.uid)) by.set(c.uid, { uid: c.uid, n: c.trainer, mons: [] }); by.get(c.uid).mons.push(c.mon); });
+  const free = Object.keys(CPU).flatMap(z => SPOTS[z].slice(2));
+  [...by.values()].sort((a, b) => a.uid < b.uid ? -1 : 1).forEach(t => { if (!free.length || W.players[t.uid]) return; const p = free.splice(hash(t.uid) % free.length, 1)[0]; out.push({ ...p, id: t.uid, n: t.n, mons: t.mons, col: hash(t.uid), say: 'Ich bin gerade unterwegs, aber mein Team ist bereit.' }); });
+  return npcCache = out;
+}
+const npcAt = (x, y) => npcs().find(n => n.x === x && n.y === y);
+const beaten = n => W.beat[n.id] === dayKey();
+function npcTeam(n) {
+  const size = Math.max(1, Math.min(team().length, n.z === 'wiese' ? 1 : n.z === 'wald' ? 2 : 3)); let G;
+  if (n.cpu) { const hi = ZONES[n.z].lv[1], hits = m => team().some(t => activeMoves(t).some(q => q.power && effect(q.type, m.types))), all = COMMUNITY.map(c => normMon(c.mon)).filter(m => m.stage <= (hi > 15 ? 3 : hi > 10 ? 2 : 1) && hits(m)); G = all.sort((a, b) => (habitat(b) === n.z) - (habitat(a) === n.z) || hash(n.id + a.id) - hash(n.id + b.id)).map(m => [m]); }
+  else { const m = new Map(); n.mons.forEach(x => m.set(x.family, [...(m.get(x.family) || []), x])); G = [...m.values()].map(l => l.sort((a, b) => a.stage - b.stage)); }
+  if (!G.length) G = [[normMon(COMMUNITY[0].mon)]];
+  return G.slice(0, size).map(l => { const lv = levelIn(n.z); return atLevel(formAt(l, lv), lv); });
+}
+
+// ── Kämpfe aus der Welt heraus ──
+function worldBattle(foes, trainer, world) {
+  const T = team(), hp = T.map(m => hpOf(m.family)), first = hp.findIndex(h => h > 0); if (first < 0) { blackout(); return render(); }
+  const state = createBattle([T, foes], 'frei', [S.trainer, trainer]); if (world.wild) state.wild = true;
+  state.teams[0].forEach((b, i) => { b.hp = hp[i] > 0 ? Math.max(1, Math.round(b.max * hp[i])) : 0; }); state.active[0] = first;
+  W.hold = null; W.path = []; W.lock = false; W.calm = 4;
+  begin({ state, me: 0, log: [], used: [first], src: { foes, trainer, mode: 'frei', mine: T.map(m => m.family), world } });
+}
+const meet = w => worldBattle([w.mon], w.mon.name, { wild: { key: w.key, by: w.by, mine: w.mine, got: w.got } });
+const fightNpc = n => worldBattle(npcTeam(n), n.n, { npc: n.id });
+// Läuft genau einmal nach jedem Kampf aus der Welt: Rest-KP merken, Belohnung, Rückweg nach einer Niederlage
+function worldAfter(B) {
+  const w = B.src?.world; if (!w || w.done) return; w.done = true;
+  B.src.mine.forEach((f, i) => { const b = B.state.teams[0][i]; if (b) W.hp[f] = b.hp / b.max; });
+  const win = B.over ? B.over.win : B.state.winner === 0;
+  if (w.npc && win) { W.beat = Object.fromEntries(Object.entries(W.beat).filter(([, d]) => d === dayKey())); W.beat[w.npc] = dayKey(); W.balls = Math.min(99, W.balls + 3); w.note = 'Du bekommst 3 Fangbälle.'; }
+  if (S.team.every(f => hpOf(f) <= 0)) { blackout(); w.note = 'Dein Team ist erschöpft. Du wachst in der Heilstation auf, alle sind wieder fit.'; }
+  saveW(); saveBattle();
+}
+function blackout() { Object.assign(W.P, { ...HOME, fx: HOME.x, fy: HOME.y, t: 1 }); W.pet = { x: HOME.x, y: HOME.y, fx: HOME.x, fy: HOME.y }; W.hp = {}; W.balls = Math.max(W.balls, BALLS); W.roam = []; W.zone = ''; savePos(); saveW(); }
+function healTeam() { W.hp = {}; const more = W.balls < BALLS; W.balls = Math.max(W.balls, BALLS); saveW(); drawWHud(); toast(`Dein Team ist wieder fit.${more ? ` Deine Tasche hat wieder ${BALLS} Fangbälle.` : ''}`); navigator.vibrate?.(20); }
+
+// Fangchance: weniger KP und ein Statusproblem helfen, höhere Stufen und Level wehren sich stärker
+function catchChance(b, mine) { return clamp({ 1: 0.85, 2: 0.6, 3: 0.4 }[b.mon.stage] * (1 - 0.75 * b.hp / b.max) * (['schlaf', 'frost'].includes(b.status) ? 1.6 : b.status ? 1.3 : 1) * (1 - b.mon.level / 220) * (mine ? 1.3 : 1), 0.05, 0.95); }
+async function throwBall() {
+  const B = S.battle, w = B?.src?.world?.wild; if (!w || B.busy || B.over || B.state.phase !== 'choose') return;
+  if (w.got) return toast('Dieses Fakemon hast du schon gefangen.'); if (W.balls < 1) return toast('Keine Fangbälle mehr. In der Heilstation bekommst du neue.');
+  W.balls--; saveW(); B.busy = true; drawPanel(); const foe = act(B.state, 1), ok = Math.random() < catchChance(foe, w.mine), shakes = ok ? 3 : Math.floor(rand(0, 3));
+  setSay(`${esc(S.trainer)} wirft einen Fangball!`); await ballShow(ok, shakes, foe.mon); if (S.battle !== B) return;
+  if (ok) {
+    const got = adopt({ ...w, mon: foe.mon }, foe.hp / foe.max); B.busy = false; w.got = true;
+    B.over = { win: true, caught: got?.id || true, text: `${foe.mon.name} ist gefangen!` }; B.log.push({ turn: B.state.turn, h: `${esc(foe.mon.name)} ist gefangen!`, calc: '' }); saveBattle(); return drawPanel();
+  }
+  setSay(['Mist, es hat sich sofort befreit!', 'Fast! Es ist wieder ausgebrochen.', 'So knapp! Es war schon beinahe drin.'][shakes]); await wait(calm ? 300 : 900); if (S.battle !== B) return;
+  const r = step(B.state, [{ t: 'pass' }, aiChoose(B.state, 1)], crypto.getRandomValues(new Uint32Array(1))[0]); B.state = r.state; saveBattle();
+  await play(r.events, r.state); if (S.battle !== B) return; B.busy = false; saveBattle(); drawPanel(); auto();
+}
+async function ballShow(ok, shakes, mon) {
+  const sc = $('#scene'), m = $('#mfoe'); if (!sc || calm) return wait(300); const a = centre($('#mme')), z = centre(m), b = document.createElement('i'); b.className = 'cball'; b.style.left = `${z.x}px`; b.style.top = `${z.y}px`; sc.append(b);
+  const dx = a.x - z.x, dy = a.y - z.y; await anim(b, [{ transform: `translate(${dx}px,${dy}px) rotate(0)` }, { transform: `translate(${dx / 2}px,${dy / 2 - 110}px) rotate(400deg)`, offset: 0.5, easing: 'ease-in' }, { transform: 'translate(0,0) rotate(720deg)' }], { duration: 650, easing: 'ease-out' })?.finished;
+  Fx?.burst(mon.types[0], z.x, z.y, 26, 6); const pic = $('.spr', m); if (pic) { pic.style.opacity = 0; anim(pic, [{ transform: 'none', opacity: 1, filter: 'brightness(3)' }, { transform: 'scale(.05)', opacity: 1, filter: 'brightness(3)' }], { duration: 320 }); } await wait(360);
+  const floor = z.w * 0.7; await anim(b, [{ transform: 'none' }, { transform: `translateY(${floor}px)` }, { transform: `translateY(${floor - 16}px)` }, { transform: `translateY(${floor}px)` }], { duration: 480, fill: 'forwards', easing: 'ease-in' })?.finished;
+  for (let i = 0; i < shakes; i++) { await wait(330); navigator.vibrate?.(25); await anim(b, [0, -24, 20, 0].map(d => ({ transform: `translateY(${floor}px) rotate(${d}deg)` })), { duration: 420 })?.finished; }
+  await wait(300); if (ok) { Fx?.burst('party', z.x, z.y + floor, 40, 7); b.classList.add('ok'); await wait(500); return; }
+  b.remove(); Fx?.burst(mon.types[0], z.x, z.y, 30, 7); if (pic) { pic.style.opacity = ''; anim(pic, [{ transform: 'scale(.1)' }, { transform: 'none' }], { duration: 300 }); }
+}
+
+// ── Mitspieler live in der Welt (braucht den Abschnitt „world“ in database.rules.json) ──
+const Net = {
+  offs: [], at: 0, skew: 0, last: '',
+  join() {
+    if (this.on || Online.status !== 'an' || !Online.uid || document.hidden || W.net === 'regeln') return; this.on = true; const F = Online.f, me = Online.ref(`world/players/${Online.uid}`);
+    const no = () => { W.net = 'regeln'; this.leave(); drawWHud(); };
+    this.offs.push(F.onValue(Online.ref('.info/serverTimeOffset'), s => { this.skew = s.val() || 0; }));
+    this.offs.push(F.onValue(F.query(Online.ref('world/players'), F.orderByChild('at'), F.limitToLast(40)), s => {
+      const now = Date.now() + this.skew, seen = {}; W.net = 'an';
+      s.forEach(c => { const v = c.val(); if (c.key === Online.uid || now - v.at > 100000) return; const x = int(v.x, 0, MW - 1, 0), y = int(v.y, 0, MH - 1, 0), o = W.players[c.key]; seen[c.key] = Object.assign(o || { px: x, py: y, col: hash(c.key) }, { uid: c.key, n: str(v.n, 16) || 'Trainer', x, y, d: int(v.d, 0, 3, 2), busy: !!v.b, at: v.at }); });
+      W.players = seen; npcCache = null; drawWHud();
+    }, no));
+    this.offs.push(F.onValue(Online.ref(`world/calls/${Online.uid}`), s => { s.forEach(c => this.called(c.key, c.val())); }, no));
+    this.offs.push(F.onValue(Online.ref('.info/connected'), async s => { if (s.val() === true) try { await F.onDisconnect(me).remove(); this.send(true); } catch { /* Regeln fehlen */ } }));
+    this.beat = setInterval(() => { this.send(true); const now = Date.now() + this.skew; for (const k in W.players) if (now - W.players[k].at > 100000) { delete W.players[k]; npcCache = null; } }, 40000);
+  },
+  leave() { if (!this.on) return; this.on = false; clearInterval(this.beat); clearTimeout(this.late); this.offs.forEach(f => f()); this.offs = []; W.players = {}; npcCache = null; this.last = ''; if (Online.f) { const r = Online.ref(`world/players/${Online.uid}`); Online.f.onDisconnect(r).cancel().catch(() => {}); Online.f.remove(r).catch(() => {}); } },
+  // Höchstens zwei Meldungen je Sekunde, damit das kostenlose Kontingent reicht
+  send(force) {
+    if (!this.on) return; const v = { n: S.trainer, x: W.P.x, y: W.P.y, d: W.P.d, b: !!fighting() }, k = JSON.stringify(v); if (!force && k === this.last) return;
+    const gap = 500 - (Date.now() - this.at); clearTimeout(this.late); if (gap > 0) { this.late = setTimeout(() => this.send(force), gap); return; }
+    this.at = Date.now(); this.last = k; Online.f.set(Online.ref(`world/players/${Online.uid}`), { ...v, at: Online.f.serverTimestamp() }).catch(() => {});
+  },
+  async challenge(uid) {
+    const p = W.players[uid]; if (!p) return toast('Dieser Trainer ist gerade gegangen.'); if (S.duel) return toast('Du hast schon ein Duell offen.');
+    let code; const call = Online.ref(`world/calls/${uid}/${Online.uid}`), F = Online.f;
+    try { code = await Online.create({ team: team(), mode: S.mode, trainer: S.trainer, open: false }); await F.set(call, { n: S.trainer, c: code, at: F.serverTimestamp() }); F.onDisconnect(call).remove().catch(() => {}); }
+    catch { if (code) Online.cancel(code); return toast('Die Herausforderung ließ sich nicht senden.'); }
+    watchDuel(code); const D = S.duel; let off = () => {}; const end = async t => { off(); clearTimeout(timer); if (S.duel !== D || !D.wait) return; F.remove(call).catch(() => {}); await ACT.cancelDuel(); closeSheet(); toast(t); }, timer = setTimeout(() => end(`${p.n} antwortet nicht.`), 45000);
+    D.quit = () => end('Herausforderung zurückgezogen.');
+    openSheet(`<h2>Warte auf ${esc(p.n)}</h2><p>${S.mode === 'fair' ? 'Fairness-Modus: Level und Werte werden angeglichen.' : 'Freier Showkampf mit echten Leveln.'}</p><div class="btns">${btn('wquit', 'Zurückziehen')}</div>`, 'small');
+    off = F.onValue(call, s => { if (!s.exists()) setTimeout(() => end(`${p.n} hat gerade keine Zeit.`), 2500); }); // nach einer Zusage läuft das Duell dann schon
+  },
+  called(from, v) {
+    const r = Online.ref(`world/calls/${Online.uid}/${from}`), drop = () => Online.f.remove(r).catch(() => {}), code = str(v?.c, 6); if (this.asked === code) return; this.asked = code;
+    if (route() !== 'welt' || fighting() || S.duel || !team().length || $('#sheet').open || Date.now() + this.skew - v.at > 50000) return drop();
+    W.hold = null; W.path = []; navigator.vibrate?.([40, 60, 40]); let yes = false; const d = $('#sheet');
+    ask(`${str(v.n, 16) || 'Ein Trainer'} fordert dich heraus!`, `Du trittst mit ${team().map(x => x.name).join(', ')} an.`, 'Annehmen', async () => { yes = true; await tryJoin(code); drop(); });
+    d.addEventListener('close', () => setTimeout(() => { if (!yes) drop(); }), { once: true });
+  },
+};
+
+// ── Laufen ──
+const roamAt = (x, y) => W.roam.find(r => r.x === x && r.y === y);
+const blocked = (x, y) => SOLID.has(tileAt(x, y)) || !!npcAt(x, y);
+const nearPlayer = () => Object.values(W.players).map(p => ({ p, q: Math.abs(p.x - W.P.x) + Math.abs(p.y - W.P.y) })).filter(o => o.q <= 2).sort((a, b) => a.q - b.q)[0]?.p;
+function moveTo(d) {
+  const P = W.P, x = P.x + DIRS[d][0], y = P.y + DIRS[d][1]; P.d = d; const h = tileAt(x, y) === 'D' && HOUSES.find(q => q.dx === x && q.dy === y);
+  if (h) { W.hold = null; W.path = []; if (d === 0) h.go(); return; }
+  const r = roamAt(x, y); if (r && !S.duel) { W.lock = true; W.hold = null; W.path = []; r.hop = 1; setTimeout(() => route() === 'welt' && !fighting() ? meet(r.w) : (W.lock = false), 380); W.roam = W.roam.filter(q => q !== r).concat(r); return; }
+  if (blocked(x, y)) { W.path = []; return; }
+  W.pet = { x: P.x, y: P.y, fx: W.pet.x, fy: W.pet.y }; Object.assign(P, { fx: P.x, fy: P.y, x, y, t: 0 });
+}
+function arrive() {
+  const P = W.P, z = zoneAt(P.x, P.y); P.n++; savePos(); Net.send(); if (z !== W.zone) enterZone(z); if (W.calm > 0) W.calm--;
+  if (S.duel) return; const n = W.calm > 0 ? null : npcs().find(q => q.cpu && !beaten(q) && sees(q));
+  if (n) { W.lock = true; W.hold = null; W.path = []; W.bang = n; navigator.vibrate?.(30); setTimeout(() => { W.bang = null; W.lock = false; if (route() === 'welt' && !fighting()) talk(n); }, 750); return; }
+  if (tileAt(P.x, P.y) === 'G' && W.calm <= 0 && Math.random() < 0.09) { const w = ZONES[z].lv && pickWild(z); if (w) { W.lock = true; W.flash = performance.now(); W.hold = null; W.path = []; setTimeout(() => route() === 'welt' && !fighting() ? meet(w) : (W.lock = false), calm ? 0 : 620); } }
+}
+function sees(n) { let { x, y } = n; for (let i = 0; i < 3; i++) { x += DIRS[n.d][0]; y += DIRS[n.d][1]; if (blocked(x, y)) return false; if (x === W.P.x && y === W.P.y) return true; } return false; }
+function enterZone(z) { W.zone = z; W.roam = []; if (ZONES[z].lv) spawn(3); drawWHud(); const e = $('#wzone'); if (e) { e.innerHTML = `<b>${ZONES[z].n}</b><span>${ZONES[z].lv ? `Wilde Fakemon Level ${ZONES[z].lv.join('–')}` : 'Hier bist du zu Hause'}</span>`; anim(e, [{ opacity: 0, transform: 'translate(-50%,-14px)' }, { opacity: 1, transform: 'translate(-50%,0)', offset: 0.12 }, { opacity: 1, transform: 'translate(-50%,0)', offset: 0.85 }, { opacity: 0, transform: 'translate(-50%,-8px)' }], { duration: 2600 }); } }
+// Sichtbare wilde Fakemon im hohen Gras des aktuellen Gebiets
+function spawn(n) {
+  const [x0, y0, x1, y1] = ZONES[W.zone].r, spots = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (tileAt(x, y) === 'G' && Math.abs(x - W.P.x) + Math.abs(y - W.P.y) > 3 && !roamAt(x, y)) spots.push([x, y]);
+  const mine = wildGroups().filter(g => g.mine && g.zone === W.zone).map(g => ({ key: g.key, by: '', mine: true, got: false, mon: atLevel(g.forms[0], 1) })), near = p => Math.abs(p[0] - W.P.x) + Math.abs(p[1] - W.P.y) + Math.random() * 14;
+  for (let i = 0; i < n && spots.length; i++) { const w = mine.find(q => !W.roam.some(r => r.w.key === q.key)) || pickWild(W.zone, W.roam.map(r => r.w.key)); if (!w) return; const p = spots.splice(spots.indexOf([...spots].sort((a, b) => near(a) - near(b))[0]), 1)[0]; W.roam.push({ w, x: p[0], y: p[1], px: p[0], py: p[1], next: performance.now() + rand(600, 2200), flip: 1 }); }
+}
+function roamStep(now) {
+  for (const r of W.roam) {
+    r.px += (r.x - r.px) * 0.12; r.py += (r.y - r.py) * 0.12; if (now < r.next || W.lock) continue; r.next = now + rand(900, 2600);
+    const o = DIRS.map(([a, b]) => [r.x + a, r.y + b]).filter(([x, y]) => tileAt(x, y) === 'G' && zoneAt(x, y) === W.zone && !roamAt(x, y) && !(x === W.P.x && y === W.P.y)); if (o.length) { const [x, y] = o[Math.floor(Math.random() * o.length)]; if (x !== r.x) r.flip = x < r.x ? 1 : -1; r.x = x; r.y = y; }
+  }
+}
+function pathTo(tx, ty, near) {
+  const P = W.P, k = (x, y) => y * MW + x, from = new Map([[k(P.x, P.y), null]]), q = [[P.x, P.y]], ok = (x, y) => near ? Math.abs(x - tx) + Math.abs(y - ty) === 1 : x === tx && y === ty;
+  for (let i = 0; i < q.length; i++) { const [x, y] = q[i]; if (ok(x, y)) { const out = []; let c = k(x, y); while (from.get(c)) { const [p, d] = from.get(c); out.unshift(d); c = p; } return out; }
+    DIRS.forEach(([a, b], d) => { const u = x + a, v = y + b; if (tileAt(u, v) !== 'D' && !blocked(u, v) && !from.has(k(u, v)) && u >= 0 && v >= 0 && u < MW && v < MH) { from.set(k(u, v), [k(x, y), d]); q.push([u, v]); } }); }
+  return null;
+}
+function tapWorld(x, y) {
+  if (W.lock) return; const p = Object.values(W.players).find(o => Math.abs(o.x - x) + Math.abs(o.y - y) <= 0), h = HOUSES.find(o => x >= o.x && x < o.x + 4 && y >= o.y && y < o.y + 3), thing = p || npcAt(x, y) || tileAt(x, y) === 's' || roamAt(x, y), dist = Math.abs(x - W.P.x) + Math.abs(y - W.P.y);
+  if (h) { const l = pathTo(h.dx, h.dy + 1); if (l) { W.path = [...l, 0]; W.then = null; } return; }
+  if (p && dist <= 2) return greet(p);
+  const l = pathTo(x, y, !!thing); if (!l) return; W.path = l; W.then = thing ? () => { const d = DIRS.findIndex(([a, b]) => W.P.x + a === x && W.P.y + b === y); if (d >= 0) W.P.d = d; if (roamAt(x, y)) moveTo(d); else interact(); } : null; if (!l.length) { W.then?.(); W.then = null; }
+}
+function interact() {
+  if (W.lock || $('#sheet').open) return; const P = W.P, x = P.x + DIRS[P.d][0], y = P.y + DIRS[P.d][1], n = npcAt(x, y) || npcs().find(q => Math.abs(q.x - P.x) + Math.abs(q.y - P.y) === 1), s = SIGNS[`${x},${y}`], p = nearPlayer();
+  if (n) return talk(n); if (s) return openSheet(`<h2>Schild</h2><p>${esc(s)}</p><div class="btns">${btn('close', 'Weiter', '', 'main')}</div>`, 'small'); if (p) return greet(p); if (roamAt(x, y)) return moveTo(P.d);
+  const h = tileAt(x, y) === 'D' && HOUSES.find(q => q.dx === x && q.dy === y); if (h) return h.go(); toast('Hier ist nichts. Lauf durchs hohe Gras oder sprich Trainer an.');
+}
+function talk(n) {
+  if (beaten(n)) return toast(`${n.n}: Starker Kampf vorhin! Morgen gibt es eine Revanche.`); if (S.duel) return toast('Du wartest gerade auf ein Duell.');
+  if (S.team.every(f => hpOf(f) <= 0)) return toast('Dein Team ist erschöpft. Geh zuerst zur Heilstation.');
+  ask(n.n, `„${n.say}“${n.cpu ? '' : ` ${n.n} spielt gerade nicht, der Computer übernimmt das Team.`}`, 'Kämpfen', () => fightNpc(n)); W.calm = 5;
+}
+const greet = p => p.busy ? toast(`${p.n} kämpft gerade.`) : ask(p.n, `${p.n} ist gerade auch hier. ${S.mode === 'fair' ? 'Im Fairness-Modus kämpft ihr auf gleichem Level.' : 'Ihr kämpft mit euren echten Leveln.'}`, 'Herausfordern', () => setTimeout(() => Net.challenge(p.uid)));
+
+// ── Bild der Welt ──
+const pics = new Map();
+function picOf(m) { const u = spriteUrl(m).url; if (!pics.has(u)) { pics.set(u, null); loadImg(u).then(i => { const c = document.createElement('canvas'), n = 144, f = Math.min(n / i.width, n / i.height); c.width = c.height = n; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, (n - i.width * f) / 2, n - i.height * f, i.width * f, i.height * f); pics.set(u, c); }).catch(() => {}); } return pics.get(u); }
+function painter(px) { // zeichnet jede Kachel einmal vor; Einheit im Bild: 48 je Feld
+  const cache = new Map(), make = (key, h, f) => { if (!cache.has(key)) { const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / 48); const g = c.getContext('2d'); g.scale(px / 48, px / 48); g.lineCap = g.lineJoin = 'round'; f(g, prng(hash(key))); cache.set(key, c); } return cache.get(key); };
+  const ov = (g, x, y, a, b, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); }, blade = (g, x, y, h, c) => { g.strokeStyle = c; g.lineWidth = 3.4; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - 1, y - h * 0.6, x - 5, y - h); g.moveTo(x, y); g.quadraticCurveTo(x + 1, y - h * 0.6, x + 5, y - h * 0.9); g.stroke(); };
+  const grass = (g, z, from, to) => { const c = ZONES[z].tall; for (let y = from; y <= to; y += 11) for (let x = 5; x < 48; x += 10) blade(g, x + (y % 2 ? 4 : 0), y, 15, x % 20 === 5 ? c : `color-mix(in oklab,${c},#fff 18%)`); };
+  return {
+    ground: (z, c, v) => make(`g${z}${c}${v}`, 48, (g, r) => {
+      if (c === '~') { g.fillStyle = '#4aa8e0'; g.fillRect(0, 0, 48, 48); g.strokeStyle = '#8fd0f3'; g.lineWidth = 2.5; for (let i = 0; i < 2; i++) { const x = 6 + r() * 22, y = 10 + i * 22 + r() * 6; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 5, y - 4, x + 10, y); g.stroke(); } return; }
+      g.fillStyle = c === ',' ? '#ecd9ae' : ZONES[z].g[0]; g.fillRect(0, 0, 48, 48); for (let i = 0; i < 5; i++) ov(g, r() * 48, r() * 48, c === ',' ? 1.6 : 3 + r() * 3, c === ',' ? 1.2 : 1.6, c === ',' ? '#d6bf8c' : ZONES[z].g[1]);
+      if (c === 'f') for (let i = 0; i < 4; i++) { const x = 8 + r() * 32, y = 8 + r() * 32, q = ['#ff7d9c', '#ffd84a', '#fff', '#b98bff'][Math.floor(r() * 4)]; for (let k = 0; k < 5; k++) ov(g, x + Math.cos(k * 1.26) * 3.4, y + Math.sin(k * 1.26) * 3.4, 2.4, 2.4, q); ov(g, x, y, 2, 2, '#f09a1a'); }
+      if (c === 'G') grass(g, z, 14, 47);
+    }),
+    front: z => make(`f${z}`, 48, g => grass(g, z, 41, 47)),
+    thing: (z, c, v) => make(`o${z}${c}${v}`, 78, (g, r) => {
+      ov(g, 24, 70, 19, 6, '#17121f2e');
+      if (c === 'T') { const d = z === 'wald' || z === 'ruine', a = { wald: '#2f7f4a', ruine: '#5b5378', fels: '#7f9a4e', wein: '#7b9c3f' }[z] || '#48a24f', l = `color-mix(in oklab,${a},#fff 22%)`; g.fillStyle = '#7b5233'; g.fillRect(19, 52, 10, 19); if (d) { for (const [y, w] of [[60, 22], [44, 18], [29, 13]]) { g.fillStyle = a; g.beginPath(); g.moveTo(24, y - 27); g.lineTo(24 + w, y); g.lineTo(24 - w, y); g.fill(); g.fillStyle = l; g.beginPath(); g.moveTo(24, y - 27); g.lineTo(24 - w, y); g.lineTo(24 - w * 0.35, y); g.fill(); } } else { ov(g, 24, 38, 23, 21, a); ov(g, 14, 46, 13, 11, a); ov(g, 35, 47, 12, 10, a); ov(g, 18, 29, 11, 9, l); if (v === 1) for (let i = 0; i < 4; i++) ov(g, 10 + r() * 28, 28 + r() * 22, 2.8, 2.8, '#ff6b6b'); } }
+      else if (c === 'R') { g.fillStyle = '#8b8078'; g.beginPath(); g.moveTo(4, 71); g.lineTo(9, 46); g.lineTo(23, 36); g.lineTo(38, 43); g.lineTo(45, 71); g.fill(); g.fillStyle = '#aea399'; g.beginPath(); g.moveTo(9, 46); g.lineTo(23, 36); g.lineTo(27, 52); g.lineTo(12, 62); g.fill(); }
+      else if (c === 'V') { g.fillStyle = '#7b5233'; g.fillRect(4, 36, 4, 35); g.fillRect(40, 36, 4, 35); g.strokeStyle = '#a9835d'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 44); g.lineTo(48, 44); g.stroke(); for (let i = 0; i < 6; i++) ov(g, 4 + i * 8, 44 + (i % 2) * 5, 8, 9, i % 2 ? '#5d9a3a' : '#74b04a'); for (const x of [14, 33]) for (const [a, b] of [[0, 0], [5, 0], [2.5, 4.5], [0, 7], [4, 9]]) ov(g, x + a, 54 + b, 3, 3, '#6a3f8f'); }
+      else if (c === 'P') { g.fillStyle = '#c9c4d6'; g.fillRect(13, v ? 22 : 40, 22, v ? 46 : 28); g.fillStyle = '#e4e0ee'; g.fillRect(13, v ? 22 : 40, 7, v ? 46 : 28); g.fillStyle = '#b1abc2'; g.fillRect(9, 64, 30, 8); if (v) g.fillRect(9, 17, 30, 8); }
+      else if (c === 's') { g.fillStyle = '#7b5233'; g.fillRect(21, 52, 6, 19); g.fillStyle = '#c99657'; g.beginPath(); g.roundRect(5, 32, 38, 24, 5); g.fill(); g.fillStyle = '#7b5233'; g.fillRect(11, 39, 26, 3); g.fillRect(11, 46, 18, 3); }
+    }),
+  };
+}
+function drawGuy(g, x, y, d, phase, col, u) { // x, y = Fußpunkt in Pixeln, u = Feldgröße
+  const s = u / 48, hue = col % 360, sw = Math.sin(phase * Math.PI * 2) * 4, o = (a, b, w, h, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(a, b, w, h, 0, 0, 7); g.fill(); }, box = (a, b, w, h, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(a, b, w, h, r); g.fill(); };
+  g.save(); g.translate(x, y); g.scale(s, s); o(0, 0, 13, 4.5, '#17121f33'); g.translate(0, -Math.abs(sw) * 0.4); const shirt = `hsl(${hue} 72% 48%)`, cap = `hsl(${hue} 78% 40%)`; if (d === 3) g.scale(-1, 1); const side = d === 1 || d === 3;
+  box(-7.5, -11 + Math.max(0, sw) * -0.6, 6.5, 11, 3, '#2d3350'); box(1, -11 + Math.min(0, sw) * 0.6, 6.5, 11, 3, '#2d3350'); if (d === 0) box(-9, -25, 18, 16, 5, '#5b4a3c'); box(-9, -25, 18, 16, 6, shirt); box(-13, -23 + sw * 0.3, 5.5, 12, 3, shirt); if (!side) box(7.5, -23 - sw * 0.3, 5.5, 12, 3, shirt); if (d === 0) box(-6.5, -23, 13, 13, 4, '#f0c14a');
+  o(0, -34, 12.5, 11.5, '#f4c9a0'); if (d === 0) o(0, -34, 12.5, 11.5, '#6b4630'); else if (side) { o(-5, -33, 7.5, 10, '#6b4630'); o(6, -32, 1.8, 2.6, '#221a2e'); } else { o(-4.6, -32, 1.8, 2.6, '#221a2e'); o(4.6, -32, 1.8, 2.6, '#221a2e'); }
+  g.fillStyle = cap; g.beginPath(); g.ellipse(0, -38, 13.5, 10, 0, Math.PI, 0); g.fill(); if (d === 2) box(-11, -39.5, 22, 4, 2, cap); if (side) box(2, -39.5, 17, 4, 2, cap); if (d !== 0 && !side) o(0, -43, 3.2, 3, '#fff'); g.restore();
+}
+function drawHouse(g, h, x, y, u) {
+  const s = u / 48; g.save(); g.translate(x, y); g.scale(s, s); const R = (a, b, w, e, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(a, b, w, e, r); g.fill(); };
+  R(4, 136, 184, 12, 6, '#17121f2e'); R(8, 62, 176, 80, 6, '#fff6e6'); R(8, 126, 176, 16, 4, '#d9c7a6'); g.fillStyle = h.c; g.beginPath(); g.moveTo(-6, 72); g.lineTo(26, 4); g.lineTo(166, 4); g.lineTo(198, 72); g.fill(); g.fillStyle = '#ffffff30'; g.beginPath(); g.moveTo(-6, 72); g.lineTo(26, 4); g.lineTo(60, 4); g.lineTo(38, 72); g.fill();
+  R(56, 92, 32, 50, 5, '#5b3d2a'); g.fillStyle = '#f0c14a'; g.beginPath(); g.arc(81, 118, 2.6, 0, 7); g.fill(); R(112, 92, 48, 26, 5, '#8fd0f3'); R(134, 92, 4, 26, 0, '#fff6e6');
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(96, 38, 21, 0, 7); g.fill(); g.fillStyle = g.strokeStyle = h.c; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); if (h.i === 'plus') { g.fillRect(92, 26, 8, 24); g.fillRect(84, 34, 24, 8); } else if (h.i === 'stern') { for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 6 : 14; g.lineTo(96 + Math.cos(a) * r, 38 + Math.sin(a) * r); } g.fill(); } else { g.moveTo(87, 29); g.lineTo(105, 47); g.moveTo(105, 29); g.lineTo(87, 47); g.stroke(); }
+  g.font = '700 15px Lexend,sans-serif'; g.textAlign = 'center'; g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#fff6e6'; g.fillStyle = '#17121f'; g.strokeText(h.n, 96, 86); g.fillText(h.n, 96, 86); g.restore();
+}
+function label(g, t, x, y, c = '#17121fd0') { g.font = '700 13px Figtree,sans-serif'; g.textAlign = 'center'; const w = g.measureText(t).width + 14; g.fillStyle = c; g.beginPath(); g.roundRect(x - w / 2, y - 14, w, 19, 9.5); g.fill(); g.fillStyle = '#fff'; g.fillText(t, x, y); }
+
+function viewWelt() {
+  if (!team().length && W.wild.length) return `<header class="top"><h1>Welt</h1></header><section class="card empty"><h2>Wer begleitet dich?</h2><p>Dein Bestand ist leer. Wähle eines deiner Fakemon als ersten Begleiter.</p><div class="btns">${W.wild.map(m => btn('starter', esc(m.name), m.family, 'main')).join('')}</div></section>`;
+  if (!team().length) return `<header class="top"><h1>Welt</h1></header><section class="card empty"><h2>Zuerst brauchst du einen Begleiter</h2><p>Erschaffe dein erstes Fakemon. Es gehört sofort dir und startet auf Level 1. Alle weiteren fängst du in der Welt.</p>${btn('new', 'Fakemon erschaffen', '', 'main')}</section>`;
+  return `<div class="world" id="world"><canvas id="wcv" aria-label="Spielwelt. Laufen mit den Pfeiltasten oder durch Antippen, Ansprechen mit der Leertaste."></canvas><div class="wtop"><button type="button" class="wteam" id="wteam" data-act="team" aria-label="Team ändern"></button><div class="wright" id="wright"></div></div><div class="wzone" id="wzone"></div>
+    <div class="pad" id="pad" aria-hidden="true"><i></i><i></i><i></i><i></i><b id="nub"></b></div><button type="button" class="abtn" data-act="wtalk" aria-label="Ansprechen">A</button></div>`;
+}
+function drawWHud() {
+  const t = $('#wteam'), r = $('#wright'); if (!t || !r) return; const n = Object.keys(W.players).length;
+  t.innerHTML = team().map(m => { const h = hpOf(m.family); return `<span class="${h ? '' : 'out'}">${sprite(m)}<small>Lv ${m.level}</small><em><i style="width:${h * 100}%;background:${h > 0.5 ? '#22b35e' : h > 0.2 ? '#f0a400' : 'var(--hot)'}"></i></em></span>`; }).join('');
+  r.innerHTML = `<button type="button" class="wchip" data-act="wmap">Karte</button><span class="wchip"><i class="mball"></i>${W.balls}<span class="vh"> Fangbälle</span></span><button type="button" class="wchip" data-act="wnet"><i class="dot ${W.net === 'an' ? 'on' : ''}"></i>${W.net === 'an' ? `${n + 1} online` : 'Solo'}</button>`;
+}
+function paintWelt() {
+  const cv = $('#wcv'); if (!cv) return; const g = cv.getContext('2d'); let w = 0, h = 0, u = 44, dpr = 1, A = null, was = performance.now(), cam = { x: 0, y: 0 };
+  Object.assign(W, { hold: null, path: [], then: null, lock: false, bang: null, flash: 0 }); W.roam = []; W.zone = ''; npcCache = null;
+  const size = () => { const b = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); w = b.width; h = b.height; const n = Math.round(clamp(Math.min(w, h) / 8.5, 40, 64)); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); if (n !== u || !A) { u = n; A = painter(Math.round(u * dpr)); } };
+  size(); drawWHud(); enterZone(zoneAt(W.P.x, W.P.y)); Net.join(); Net.send(); if (!W.met) { W.met = true; saveW(); helpWelt(); }
+  const frame = now => {
+    if (!cv.isConnected) return; const dt = Math.min(60, now - was); was = now; if (Math.abs(cv.clientWidth - w) > 1 || Math.abs(cv.clientHeight - h) > 1) size();
+    const P = W.P, idle = $('#sheet').open || !$('#over').hidden;
+    if (P.t < 1) { P.t += dt / STEP_MS; if (P.t >= 1) { P.t = 1; arrive(); } }
+    if (P.t >= 1 && !W.lock && !idle) { if (W.hold !== null) { W.path = []; W.then = null; moveTo(W.hold); } else if (W.path.length) { moveTo(W.path.shift()); } else if (W.then) { const f = W.then; W.then = null; f(); } }
+    if (ZONES[W.zone]?.lv && !idle) { roamStep(now); if (W.roam.length < 3 && Math.random() < 0.004) spawn(1); }
+    draw(now); requestAnimationFrame(frame);
+  };
+  const draw = now => {
+    const P = W.P, mx = P.fx + (P.x - P.fx) * P.t, my = P.fy + (P.y - P.fy) * P.t, low = h > 560 ? 40 : 0; cam.x = clamp((mx + 0.5) * u - w / 2, 0, Math.max(0, MW * u - w)); cam.y = clamp((my + 0.5) * u - (h - low) / 2, 0, Math.max(0, MH * u - h));
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); const ox = Math.round(cam.x * dpr) / dpr, oy = Math.round(cam.y * dpr) / dpr, x0 = Math.floor(ox / u), y0 = Math.floor(oy / u), x1 = Math.ceil((ox + w) / u), y1 = Math.ceil((oy + h) / u) + 1;
+    for (let y = y0; y < y1; y++) for (let x = x0; x <= x1; x++) { const c = tileAt(x, y), z = zoneAt(x, y), v = (x * 7 + y * 13) % 3; g.drawImage(A.ground(z, ',Gf~'.includes(c) ? c : '.', c === '~' ? (v + Math.floor(now / 700)) % 3 : v), x * u - ox, y * u - oy, u + 0.5, u + 0.5); }
+    // Alles Stehende von hinten nach vorn
+    const L = [], X = x => (x + 0.5) * u - ox, Y = y => (y + 0.92) * u - oy, near = (x, y) => x > x0 - 2 && x < x1 + 1 && y > y0 - 2 && y < y1 + 1;
+    for (let y = Math.max(0, y0); y < Math.min(MH, y1 + 1); y++) for (let x = Math.max(0, x0); x <= Math.min(MW - 1, x1); x++) { const c = tileAt(x, y); if ('TRVPs'.includes(c)) L.push([y, () => g.drawImage(A.thing(zoneAt(x, y), c, (x * 5 + y * 3) % 2), x * u - ox, (y + 1) * u - oy - u * 78 / 48, u, u * 78 / 48)]); }
+    HOUSES.forEach(o => { if (near(o.x, o.y) || near(o.x + 3, o.y + 2)) L.push([o.y + 2, () => drawHouse(g, o, o.x * u - ox, o.y * u - oy, u)]); });
+    const mon = (m, x, y, k, flip, hop) => { const i = picOf(m); if (!i) return; const e = u * k, q = Math.abs(Math.sin(now / 260 + x)) * 2.5 + hop; g.fillStyle = '#17121f33'; g.beginPath(); g.ellipse(X(x), Y(y), e * 0.3, e * 0.09, 0, 0, 7); g.fill(); g.save(); g.translate(X(x), Y(y) - q); g.scale(flip, 1); g.drawImage(i, -e / 2, -e, e, e); g.restore(); };
+    const veil = (x, y) => { const c = Math.round(x), r = Math.round(y); if (tileAt(c, r) === 'G') g.drawImage(A.front(zoneAt(c, r)), c * u - ox, r * u - oy, u, u); };
+    W.roam.forEach(r => L.push([r.py, () => { mon(r.w.mon, r.px, r.py, 1.15, r.flip, r.hop ? 9 : 0); veil(r.px, r.py); if (r.w.mine) label(g, `Dein ${r.w.mon.name}`, X(r.px), Y(r.py) - u * 1.25, '#dd1f45'); else if (r.hop) label(g, '!', X(r.px), Y(r.py) - u * 1.25, '#dd1f45'); }]));
+    npcs().forEach(n => { if (!near(n.x, n.y)) return; L.push([n.y, () => { drawGuy(g, X(n.x), Y(n.y), n.d, 0, n.col, u); if (!beaten(n)) label(g, W.bang === n ? '!' : n.n, X(n.x), Y(n.y) - u * 1.06, W.bang === n ? '#dd1f45' : n.cpu ? undefined : '#2c5fd6'); }]); });
+    Object.values(W.players).forEach(p => { const far = Math.abs(p.x - p.px) + Math.abs(p.y - p.py), v = far > 6 ? 1 : 0.14; p.px += (p.x - p.px) * v; p.py += (p.y - p.py) * v; if (near(p.px, p.py)) L.push([p.py, () => { drawGuy(g, X(p.px), Y(p.py), p.d, far > 0.06 ? now / 370 % 1 : 0, p.col, u); label(g, p.busy ? `${p.n} kämpft` : p.n, X(p.px), Y(p.py) - u * 1.06, '#1f8a4c'); }]); });
+    const lead = team().find(m => hpOf(m.family) > 0), Q = W.pet, qx = Q.fx + (Q.x - Q.fx) * P.t, qy = Q.fy + (Q.y - Q.fy) * P.t; if (lead && (Q.x !== P.x || Q.y !== P.y)) L.push([qy - 0.01, () => { mon(lead, qx, qy, 0.95, P.x > Q.x ? -1 : 1, 0); veil(qx, qy); }]);
+    L.push([my, () => { drawGuy(g, X(mx), Y(my), P.d, P.t < 1 ? (P.n % 2 + P.t) / 2 : 0, Online.uid ? hash(Online.uid) : 350, u); veil(P.x, P.y); }]);
+    L.sort((a, b) => a[0] - b[0]).forEach(o => o[1]());
+    if (W.flash) { const k = (now - W.flash) / 620; if (k < 1.2) { g.fillStyle = `rgba(23,18,31,${k > 0.6 ? 1 : Math.abs(Math.sin(k * 15)) * 0.7})`; g.fillRect(0, 0, w, h); } }
+  };
+  cv.addEventListener('pointerdown', e => { const b = cv.getBoundingClientRect(); tapWorld(Math.floor((e.clientX - b.left + cam.x) / u), Math.floor((e.clientY - b.top + cam.y) / u)); });
+  const pad = $('#pad'), nub = $('#nub'), at = e => { const b = pad.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2, r = Math.hypot(x, y); W.hold = r < 14 ? null : Math.abs(x) > Math.abs(y) ? (x > 0 ? 1 : 3) : y > 0 ? 2 : 0; const k = Math.min(1, 38 / (r || 1)); nub.style.transform = `translate(${x * k}px,${y * k}px)`; }, off = () => { W.hold = null; nub.style.transform = ''; };
+  pad.addEventListener('pointerdown', e => { pad.setPointerCapture(e.pointerId); at(e); }); pad.addEventListener('pointermove', e => { if (pad.hasPointerCapture(e.pointerId)) at(e); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(t, off);
+  requestAnimationFrame(frame);
+}
+const KEYS = { ArrowUp: 0, w: 0, ArrowRight: 1, d: 1, ArrowDown: 2, s: 2, ArrowLeft: 3, a: 3 };
+addEventListener('keydown', e => { if (route() !== 'welt' || $('#sheet').open || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (own(KEYS, e.key)) { e.preventDefault(); W.hold = KEYS[e.key]; } else if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button,a')) { e.preventDefault(); interact(); } });
+addEventListener('keyup', e => { if (own(KEYS, e.key) && W.hold === KEYS[e.key]) W.hold = null; });
+addEventListener('blur', () => { W.hold = null; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { W.hold = null; Net.leave(); } else worldNet(); });
+// Sichtbar für andere ist man in der Welt und in der Arena, sonst nicht
+function worldNet() { const r = route(); if (r === 'welt') { Net.join(); Net.send(); } else if (r === 'arena' && fighting()) Net.send(); else Net.leave(); }
+
+// ── Dialoge der Welt ──
+function helpWelt() { openSheet(`${head('Willkommen in der Welt')}<ul class="notes"><li>Laufe mit dem Steuerkreuz oder tippe auf ein Ziel.</li><li>Im hohen Gras leben Fakemon, die Spieler erschaffen haben. Schwäche sie und wirf einen Fangball.</li><li>Sprich Trainer mit A an. Blaue Namen sind Mitspieler, die gerade nicht da sind, grüne sind live in der Welt.</li><li>Die Heilstation im Dorf macht dein Team wieder fit und füllt deine Fangbälle auf.</li></ul><div class="btns">${btn('close', 'Los geht’s', '', 'main')}</div>`, 'small'); }
+function mapSheet() {
+  const G = wildGroups(); openSheet(`${head('Karte')}<canvas id="mini" width="${MW * 6}" height="${MH * 6}" role="img" aria-label="Übersicht der Welt mit deinem Standort"></canvas><div class="zlist">${Object.entries(ZONES).filter(([, z]) => z.lv).map(([k, z]) => { const l = G.filter(g => g.zone === k), mine = l.filter(g => g.mine), got = l.filter(g => g.got).length; return `<div><div class="row"><b>${z.n}</b><span>Level ${z.lv.join('–')}</span></div><div class="tags">${z.t.map(typeTag).join('')}</div><p class="muted">${got} von ${l.length} gefangen${mine.length ? `. Hier wartet: <b>${mine.map(g => esc(g.forms[0].name)).join(', ')}</b>` : ''}</p></div>`; }).join('')}</div><div class="btns">${btn('whelp', 'So geht’s')}</div>`);
+  const c = $('#mini').getContext('2d'); MAP.forEach((r, y) => r.forEach((t, x) => { const z = zoneAt(x, y); c.fillStyle = { ',': '#ecd9ae', G: ZONES[z].tall, '~': '#4aa8e0', H: '#e4506b', D: '#5b3d2a', T: '#3c8a4a', R: '#8b8078', P: '#c9c4d6', V: '#5d9a3a' }[t] || ZONES[z].g[0]; c.fillRect(x * 6, y * 6, 6, 6); }));
+  const dot = (x, y, r, f) => { c.fillStyle = f; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x * 6 + 3, y * 6 + 3, r, 0, 7); c.fill(); c.stroke(); }; Object.values(W.players).forEach(p => dot(p.x, p.y, 5, '#1f8a4c')); dot(W.P.x, W.P.y, 7, '#dd1f45');
+}
+function netSheet() {
+  const l = Object.values(W.players); openSheet(`${head('Trainer online')}${W.net === 'an' ? l.length ? `<div class="zlist">${l.map(p => `<div class="row"><span><b>${esc(p.n)}</b><br><small>${ZONES[zoneAt(p.x, p.y)].n}${p.busy ? ', kämpft gerade' : ''}</small></span>${p.busy ? '' : btn('wcall', 'Herausfordern', p.uid, 'small')}</div>`).join('')}</div>` : '<p>Gerade bist du allein unterwegs. Sobald andere die Welt betreten, siehst du sie hier und auf der Karte.</p>' : `<p>${W.net === 'regeln' ? 'Live-Treffen sind noch nicht freigeschaltet: Die neuen Datenbankregeln fehlen in Firebase. Fangen und Trainerkämpfe gehen trotzdem.' : 'Du spielst gerade ohne Verbindung. Fangen und Trainerkämpfe gehen trotzdem.'}</p>`}<div class="btns">${btn('settings', 'Trainername ändern')}</div>`, 'small');
+}
+// Freilassen: legt alle Stufen einer Reihe in die Datenbank, damit andere sie treffen und fangen können
+const formsAny = f => own(S.partners, f) ? forms(f) : W.wild.filter(m => m.family === f);
+async function setFree(f, on) {
+  const l = formsAny(f); if (!Online.uid) throw new Error('offline');
+  for (const m of l) { if (on) await Online.publish(own(S.partners, f) ? ready(m, S.partners[f].level) : m, S.trainer); else await Online.unpublish(m.id); }
+  const ids = l.map(m => m.id); S.published = on ? [...new Set([...S.published, ...ids])] : S.published.filter(x => !ids.includes(x)); persist();
+}
+const isFree = f => formsAny(f).some(m => S.published.includes(m.id));
+const freeBtn = f => btn('free', isFree(f) ? 'Nur noch für mich' : 'Für alle freilassen', f);
+function wildCards() {
+  if (!W.wild.length) return ''; return `<section class="card wildbox"><h2>Noch nicht gefangen</h2><p class="muted">Diese Fakemon hast du erschaffen. Fang sie in der Welt, dann kannst du mit ihnen kämpfen.</p>${W.wild.map(m => `<div class="wrow">${sprite(m)}<div><b>${esc(m.name)}</b><small>${ZONES[habitat(m)].n}${isFree(m.family) ? ' · für alle' : ''}</small></div><div class="btns">${btn('edit', 'Bearbeiten', m.id, 'small')}${Online.status === 'an' ? freeBtn(m.family).replace('class="btn ', 'class="btn small ') : ''}${btn('wdel', 'Löschen', m.id, 'ghost small')}</div></div>`).join('')}${btn('goto', 'Zur Welt', 'welt', 'main')}</section>`;
+}
+function revealWild(m) {
+  return overlay(`<div class="xp" style="${skin(m)}"><i class="rays"></i><h2>${esc(m.name)} lebt jetzt in der Welt</h2><div class="flipin">${card(m, 'tilt')}</div><p>Du findest es hier: <b>${ZONES[habitat(m)].n}</b>. Fang es, um es zu benutzen.</p><div class="btns">${Online.status === 'an' && !isFree(m.family) ? btn('next', 'Auch für andere freilassen', 'frei') : ''}${btn('next', 'Los, fangen!', 'welt', 'main')}</div></div>`)
+    .then(async v => { if (v === 'frei') await ACT.free(m.family); go('welt'); });
+}
+
+// ───────────────────────── 9. NAVIGATION UND START ─────────────────────────
+const VIEWS = { welt: viewWelt, roster: viewRoster, lobby: viewLobby, arena: viewArena, builder: viewBuilder };
+function route() { const h = location.hash.slice(1); return h === 'builder' && !S.draft ? 'roster' : own(VIEWS, h) ? h : S.roster.length ? 'welt' : 'roster'; }
 function go(v) { if (location.hash === `#${v}`) render(); else location.hash = v; }
 let last = '';
 function render() {
+  if (route() === 'welt' && fighting()) history.replaceState(null, '', '#arena'); // ein laufender Kampf geht vor
   const r = route(), app = $('#app'); app.innerHTML = VIEWS[r](); app.dataset.view = r; app.classList.toggle('enter', last !== r); document.body.classList.toggle('building', r === 'builder'); document.body.classList.remove('fighting');
-  const tab = r === 'builder' ? 'roster' : r, i = ['roster', 'lobby', 'arena'].indexOf(tab); $('nav').style.setProperty('--n', i); document.querySelectorAll('nav a').forEach(a => a.setAttribute('aria-current', a.hash === `#${tab}` ? 'page' : 'false'));
+  const tab = r === 'builder' ? 'roster' : r, i = ['welt', 'roster', 'lobby', 'arena'].indexOf(tab); $('nav').style.setProperty('--n', i); document.querySelectorAll('nav a').forEach(a => a.setAttribute('aria-current', a.hash === `#${tab}` ? 'page' : 'false'));
+  if (r === 'welt') paintWelt(); worldNet();
   if (r === 'arena') { paintArena(); auto(); }
   if (r === 'roster' && $('#deck')) { $('#deck').addEventListener('scroll', onDeck, { passive: true }); toSlide(S.slide); }
   if (last !== r) scrollTo(0, 0); last = r;
