@@ -10,8 +10,11 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Eigene ungefangene Fakemon erscheinen immer auf Level 1.
 - In jedem Gebiet steht eine Arena (`GYMS`). Sechs Orden öffnen die Liga. Leiter nehmen einmal am Tag eine Revanche an.
 - In der Welt kämpft jedes Fakemon höchstens mit dem Budget seiner Stufe (`capMon`, `CAP`). Gespeicherte Werte bleiben unverändert, im Freien Showkampf unter „Kämpfen“ gelten sie weiterhin voll.
-- `epNeed` und `epGain` bestimmen, wie schnell Fakemon leveln.
-- Jeder Sieg bringt Münzen (`PAY`, `lootOf`), Trainer, Arenaleiter und Mitspieler geben dazu Fangbälle. Der Laden in Startheim (`shopSheet`) verkauft Bälle zu den Preisen in `PACKS`. Neue Spieler starten mit `BALLS` Fangbällen und `COINS` Münzen. Die Heilstation heilt nur noch.
+- `epNeed` und `epGain` bestimmen, wie schnell Fakemon leveln. In der Welt gibt ein Sieg das Anderthalbfache, wer nur zusieht, bekommt 70 Prozent.
+- Gegner: `aiChoose` nimmt meist die stärkste Attacke, wilde Fakemon handeln in drei von zehn Runden nach Gefühl. Arenaleiter spielen mit `denke` jede Möglichkeit mehrmals zu Ende, ohne deine Wahl zu kennen. In `GYMS` stehen dafür eigene Attacken (`team`, `:2` = zweimal einsetzbar), `klug` (Anteil der durchdachten Runden), `traenke`, `gern` (Lieblingsattacken), `taktik` und `tipp` für die Anzeige und Zurufe in `ruf`. Eingestellt ist das auf rund die Hälfte gewonnener Kämpfe mit einem zufälligen Team auf dem Level des Leiters.
+- Gegenstände stehen in `ITEMS`, die Vorräte in `W.items`. `mitItem` wendet sie vor der Runde an, danach setzt die Seite aus. Das geht nur in Kämpfen der Welt (`state.tasche`), gegen Trainer höchstens `TASCHE_MAX`-mal. Online-Duelle kennen keine Gegenstände, darum bleibt `ENGINE_V` gleich.
+- Eine Niederlage gegen Trainer oder ein ganz erschöpftes Team kostet `verlust()`. Kämpfe der Geschichte und mit Linde kosten nichts.
+- Jeder Sieg bringt Münzen (`PAY`, `lootOf`), Trainer, Arenaleiter und Mitspieler geben dazu Fangbälle. Der Laden in Startheim (`shopSheet`) verkauft Bälle zu den Preisen in `PACKS` und Gegenstände aus `ITEMS`. Neue Spieler starten mit `BALLS` Fangbällen und `COINS` Münzen. Die Heilstation heilt nur noch.
 - Trainer und Arenaleiter zahlen einmal am Tag. Ein Mitspieler zahlt im Duell einmal am Tag voll, danach wie ein wildes Fakemon.
 
 ## Geschichte
@@ -40,7 +43,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - `gewächs` entscheidet für jedes Baumfeld, ob dort ein Baum, ein Busch, ein Zaun (`zaunAn`) oder eine Bank steht. `LAND` nennt die Pflanzen je Gebiet.
 - `figur-l` und `leiter-l` zeigen Linde, `figur-r` und `leiter-r` Kilian. Beide stehen nur, darum hat ihr Bogen eine Spalte.
 - `figur-a`, `-b`, `-k` sind Spielfiguren mit neun Schritten in fünf Richtungen, jede Zelle 152 × 208 bei 132 Bildpunkten je Feld (`FW`, `FH`). Die Dateien mit `-m` zeigen, welche Stellen `umfaerben` einfärbt, sie müssen verlustfrei bleiben. `leiter-a`, `-c`, `-k` zeigen sie gross für Avatar und Arena. `szene-…` sind die Kampflandschaften.
-- `ball` und `muenze` sind die Symbole für Tasche, Laden und Belohnung.
+- `ball` und `muenze` sind die Symbole für Tasche, Laden und Belohnung. `dinge` zeigt die Gegenstände nebeneinander in der Reihenfolge von `ITEMS`.
 - `karte` ist ein Luftbild der Welt. Wer `ZONES`, `HOUSES` oder die Wege ändert, muss es neu erzeugen, sonst zeigt die Karte den alten Stand.
 
 ## Figuren, Effekte und Ton
@@ -49,7 +52,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - `Sound` erzeugt Musik, Effekte und Rufe im Browser. Es gibt keine Tondateien.
 
 ## Spielstand
-- Im Browser: `fakemon.v1` (Bestand), `fakemon.welt` (Ungefangene, Herkunft, KP, Bälle, Münzen, Orden), `fakemon.pos` (Standort), `fakemon.cloud` (Sicherungscode), `fakemon.hide` (Ausgeblendetes), `fakemon.ton`.
+- Im Browser: `fakemon.v1` (Bestand), `fakemon.welt` (Ungefangene, Herkunft, KP, Bälle, Münzen, Gegenstände, Orden), `fakemon.pos` (Standort), `fakemon.cloud` (Sicherungscode), `fakemon.hide` (Ausgeblendetes), `fakemon.ton`.
 - Online: `Cloud` sichert den Stand unter `saves/CODE`. Der zwölfstellige Code ist der einzige Schlüssel, wer ihn kennt, kann den Stand laden und überschreiben.
 
 ## Melden

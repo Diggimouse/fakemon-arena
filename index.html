@@ -104,6 +104,7 @@ dialog{border:0;background:linear-gradient(#fbfaf1,#efedde);color:var(--ink);pad
 #mini{width:100%;height:auto;border-radius:20px}.zlist{display:grid;gap:10px}.zlist>div{background:#fffef8;box-shadow:inset 0 0 0 1px var(--line);border-radius:18px;padding:12px 14px;display:grid;gap:6px}.zlist>.row{display:flex}.zlist .btn{background:#fff}
 .wallet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wallet>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px;background:#fffef8;box-shadow:inset 0 0 0 1px var(--line);border-radius:20px;padding:12px 14px;line-height:1.2}.wallet i{width:40px;height:40px;grid-row:1/3}.wallet b{font:800 24px/1.1 var(--head)}.wallet small{color:var(--mut);font-size:14px}
 .offers{display:grid;gap:10px}.offer{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fffef8;box-shadow:inset 0 0 0 1px var(--line);border-radius:20px;padding:10px 12px}.offer .pile{display:flex;flex-wrap:wrap;justify-content:center;padding:4px 6px 0 0}.offer .pile i{width:28px;height:28px;margin:-6px -6px 0 0}.offer b{display:block;font:700 17px/1.25 var(--head)}.offer small{color:var(--mut);font-size:14px}.offer .btn{display:flex;align-items:center;gap:7px;min-width:88px;justify-content:center}.offer .btn .coin{width:22px;height:22px}.btn.main:disabled{background:#d9d3dd;color:#5e5668;opacity:1;box-shadow:none}.btn:disabled :is(.coin,.mball){filter:grayscale(1);opacity:.6}.won{display:flex;flex-wrap:wrap;gap:8px}.won span{display:inline-flex;align-items:center;gap:7px;background:#ffffffc0;border-radius:99px;padding:6px 14px 6px 8px;font-weight:700}.won i{width:24px;height:24px}.earn{display:grid;gap:6px}.earn p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.earn p b{white-space:nowrap}
+.ding{display:block;aspect-ratio:1;background:url(bilder/dinge.webp?v=1) calc(var(--k)*100%/3) 0/400% 100% no-repeat}.offer .ding{width:62px;margin:auto}.offer .btn:not(.main):disabled{opacity:.4}.tile .ding{width:54px}.tile small{color:var(--mut)}.won .ding{width:28px}@media(max-width:380px){.tile:has(.ding){grid-template-columns:40px minmax(0,1fr);gap:6px}.tile .ding{width:40px}.offer{grid-template-columns:62px minmax(0,1fr) auto;gap:10px}.offer .ding{width:54px}}.taktik{background:#fffef8;box-shadow:inset 0 0 0 1px var(--line);border-radius:16px;padding:10px 14px;display:grid;gap:4px}.taktik b{font-family:var(--head)}
 .wildbox{margin-top:16px}.wrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 12px;align-items:center;background:#fff;border-radius:18px;padding:10px}.wrow small{display:block;color:var(--mut)}.wrow .btns{grid-column:1/-1}.wrow .btn:not(.ghost){background:var(--soft)!important}
 .scene .cball{position:absolute;width:34px;height:34px;margin:-17px;z-index:4}.scene .cball::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px #1f2618}.scene .cball.open{background:linear-gradient(var(--hot) 0 30%,#fff 30% 70%,#eee 70%);box-shadow:0 0 0 2px #1f2618,0 0 26px 12px #ffd9c8}.scene .cball.ok{filter:brightness(1.15) drop-shadow(0 0 10px #ffd84a)}.catch{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:2px}.catch .btn.main{min-height:52px;font-size:17px}
 .gym{display:flex;align-items:center;gap:14px;border-radius:24px;padding:10px 16px;color:#fff;background:linear-gradient(140deg,var(--c),color-mix(in oklab,var(--c),#1f2618 45%))}.gym canvas{width:138px;height:138px;flex:none}.gym>div{display:grid;gap:4px;justify-items:start}.gym b{font:700 22px/1.15 var(--head)}.gym .badge{width:58px}.gym small{font-size:14px;font-weight:600}
@@ -525,8 +526,8 @@ function legal(s, i) {
   s.teams[i].forEach((x, k) => { if (x.hp > 0 && k !== s.active[i]) out.push({ t: 'switch', i: k }); });
   return out;
 }
-// Nur in Kämpfen gegen wilde Fakemon (s.wild, nie online) darf eine Seite aussetzen, etwa nach einem Ballwurf
-const sane = (s, i, a) => { if (s.wild && a?.t === 'pass') return a; const l = legal(s, i); return l.find(x => a && x.t === a.t && x.i === a.i) || l[0]; };
+// Nur in Kämpfen der Welt (s.wild oder s.tasche, nie online) darf eine Seite aussetzen, etwa nach einem Ballwurf oder einem Trank
+const sane = (s, i, a) => { if ((s.wild || s.tasche) && a?.t === 'pass') return a; const l = legal(s, i); return l.find(x => a && x.t === a.t && x.i === a.i) || l[0]; };
 
 // Nachvollziehbare Schadensrechnung. roll = 0.85 … 1
 function damage(s, i, move, roll, crit) {
@@ -702,10 +703,27 @@ function ready(m, level = m.level, wins = 0) {
 const atLevel = (m, level) => ready({ ...m, moves: m.moves.map(x => ({ ...x, on: false })) }, level);
 const evoLevel = m => { const q = /(?:level|lv\.?|lvl)\s*(\d+)/i.exec(m.evo); return q ? +q[1] : 0; };
 
+// ── Gegenstände für Kämpfe in der Welt. Sie wirken vor der Runde und kosten den eigenen Zug, deshalb bleiben die Kampfregeln selbst unberührt ──
+// m = „der“ Trank · hp = heilt diesen Anteil der KP · status = heilt Statusprobleme · weck = holt ein erschöpftes Fakemon mit diesem Anteil zurück
+const ITEMS = {
+  trank: { n: 'Trank', p: 'Tränke', t: 'Heilt 40 % der KP', m: true, c: 40, hp: 0.4 },
+  super: { n: 'Supertrank', p: 'Supertränke', t: 'Heilt 80 % der KP', m: true, c: 120, hp: 0.8 },
+  beere: { n: 'Heilbeere', p: 'Heilbeeren', t: 'Heilt Gift, Brand, Schlaf, Frost und Paralyse', c: 30, status: true },
+  bluete: { n: 'Weckblüte', p: 'Weckblüten', t: 'Weckt ein erschöpftes Fakemon mit halber Kraft', c: 180, weck: 0.5 },
+};
+const passtItem = (it, b) => it.weck ? b.hp <= 0 : b.hp > 0 && (it.hp ? b.hp < b.max : !!b.status);
+// Gibt den neuen Zustand und die Meldung dazu zurück. k = Platz im Team der Seite i
+function mitItem(prev, i, key, k) {
+  const s = JSON.parse(JSON.stringify(prev)), it = ITEMS[key], b = s.teams[i][k]; if (!it || !b || !passtItem(it, b)) return null;
+  const was = b.hp; if (it.status) { b.status = ''; b.sleep = 0; } else { b.hp = clamp(b.hp + Math.round(b.max * (it.hp || it.weck)), 1, b.max); if (it.weck) b.status = ''; }
+  const text = `${s.names[i]} gibt ${b.mon.name} ${it.m ? 'einen' : 'eine'} ${it.n}. ${it.status ? 'Es ist wieder gesund!' : it.weck ? 'Es ist wieder wach!' : `Es erholt sich um ${b.hp - was} KP.`}`;
+  return { state: s, event: { text, fx: k === s.active[i] ? 'heal' : '', side: i, turn: s.turn, item: key, v: view(s), nm: [act(s, 0).mon.name, act(s, 1).mon.name] } };
+}
+
 // ── Computergegner ──
 function aiChoose(s, i) {
   const opts = legal(s, i), b = act(s, i), o = act(s, 1 - i);
-  if (s.phase === 'replace') return opts.reduce((best, a) => { const m = s.teams[i][a.i]?.mon, q = m ? Math.max(0, ...activeMoves(m).filter(x => x.power).map(x => effect(x.type, o.mon.types) * x.power)) : 0; return q > best.q ? { a, q } : best; }, { a: opts[0], q: -1 }).a;
+  if (s.phase === 'replace') return opts.reduce((best, a) => { const m = s.teams[i][a.i], q = m ? Math.max(0, ...m.moves.filter(x => x.power).map(x => effect(x.type, o.mon.types) * x.power)) : 0; return q > best.q ? { a, q } : best; }, { a: opts[0], q: -1 }).a;
   const score = a => {
     if (a.t === 'switch') return effect(o.mon.types[0], b.mon.types) > 1 && b.hp / b.max > 0.5 ? 12 * Math.random() : 0;
     if (a.i < 0) return 5;
@@ -722,6 +740,27 @@ function aiChoose(s, i) {
     return 1;
   };
   return opts.map(a => [score(a), a]).sort((x, y) => y[0] - x[0])[0][1];
+}
+
+// Arenaleiter denken voraus: Sie spielen jede eigene Möglichkeit viele Male gegen wahrscheinliche Antworten zu Ende und nehmen die beste.
+// Deine Wahl kennen sie dabei nicht. stil: traenke = wie viele noch da sind, gern = Lieblingsattacken { Name: Vorliebe }, runden = Mindestzahl der Durchläufe, ms = Zeit dafür
+const schlank = s => ({ ...s, teams: s.teams.map(t => t.map(b => ({ ...b, mon: { name: '', level: b.mon.level, types: b.mon.types, abilities: b.mon.abilities } }))) });
+function lage(s, i) {
+  const [a, b] = s.teams.map(t => t.reduce((n, x) => n + (x.hp > 0 ? 0.4 + 0.6 * x.hp / x.max - (x.status ? 0.08 : 0) : 0), 0) / t.length);
+  return s.phase === 'end' ? (s.winner === i ? 1 : s.winner < 0 ? 0 : -1) + (i ? b - a : a - b) * 0.3 : (i ? b - a : a - b);
+}
+function denke(s, i, stil = {}) {
+  const S0 = schlank(s), b = act(s, i), L = legal(S0, i).map(a => ({ a, v: 0, n: 0 })); if (stil.traenke > 0 && s.tasche && s.phase === 'choose' && b.charge < 0 && !b.rest && b.hp < b.max * 0.45) L.push({ a: { t: 'pass', item: stil.trank || 'trank' }, v: 0, n: 0 });
+  if (L.length < 2) return L[0].a; const t0 = Date.now(), min = stil.runden || 8, wert = o => o.v / o.n + (o.a.t === 'move' && stil.gern?.[b.moves[o.a.i]?.name] || 0);
+  for (let r = 0; r < 60 && (r < min || Date.now() - t0 < (stil.ms ?? 60)); r++) {
+    if (r === 6 && L.length > 3) L.sort((x, y) => wert(y) - wert(x)).splice(3);
+    for (const o of L) {
+      let q = S0; const acts = []; acts[i] = o.a; acts[1 - i] = aiChoose(q, 1 - i); if (o.a.item) q = mitItem(q, i, o.a.item, q.active[i]).state;
+      q = step(q, acts, Math.random() * 4294967296).state; for (let t = 0; t < 14 && q.phase !== 'end'; t++) q = step(q, [aiChoose(q, 0), aiChoose(q, 1)], Math.random() * 4294967296).state;
+      o.v += lage(q, i); o.n++;
+    }
+  }
+  return L.sort((x, y) => wert(y) - wert(x))[0].a;
 }
 
 // Sucht einen Trainingsgegner: spielt je Level zehn Probekämpfe durch und senkt das Level, bis mindestens vier gewonnen werden.
@@ -1820,12 +1859,13 @@ function drawPanel() {
   setSay(rep ? 'Wen schickst du als Nächstes?' : B.panel === 'switch' ? 'Wen möchtest du einwechseln? Das kostet deine Runde.' : `Was soll ${esc(me.mon.name)} tun?`);
   const status = B.gone ? '<p class="hint">Dein Gegner ist gerade nicht verbunden.</p>' : '';
   if (rep || B.panel === 'switch') { p.innerHTML = `${status}<div class="swap">${s.teams[i].map((b, k) => `<button type="button" class="tile" data-act="switch" data-arg="${k}"${sw.some(a => a.i === k) ? '' : ' disabled'}>${sprite(b.mon)}<span><b>${esc(b.mon.name)}</b><small>${b.hp}/${b.max} KP${b.status ? ` · ${STATUS[b.status]}` : ''}${k === s.active[i] ? ' · im Kampf' : ''}</small></span></button>`).join('')}</div>${rep ? '' : `<div class="btns">${btn('back', 'Zurück')}</div>`}`; return; }
+  if (B.panel.startsWith('tasche')) { p.innerHTML = taschenPanel(B); return; }
   const foe = act(s, 1 - i), struggle = L[0]?.i === -1, wild = B.src?.world?.wild;
   const tip = wild?.tour && W.tour < 2 && !wild.got; const weak = foe.hp < foe.max; if (tip) setSay(!weak ? 'Schwäche es zuerst: Tippe auf eine Attacke.' : 'Jetzt ist es geschwächt. Wirf den Fangball!');
   p.innerHTML = `${status}${wild ? `<div class="catch${tip && weak ? ' now' : ''}"><button type="button" class="btn main" data-act="ball"${wild.got || !W.balls ? ' disabled' : ''}><i class="mball"></i>${wild.got ? 'Schon gefangen' : W.balls ? `Fangball (${W.balls})` : 'Keine Fangbälle'}</button>${btn('flee', 'Fliehen')}</div>` : ''}<div class="attacks">${struggle ? '<button type="button" class="atk" data-act="move" data-arg="-1"><b>Verzweifler</b><small>Alle Attacken sind aufgebraucht</small></button>' : me.moves.map((m, k) => { const ok = L.some(a => a.t === 'move' && a.i === k), f = forecast(s, i, m), e = f?.lo.eff;
     const info = !me.pp[k] ? 'Aufgebraucht' : !ok ? 'Heil-Limit erreicht' : !f ? fxText(m) : !e ? 'Keine Wirkung' : e > 1 ? 'Sehr effektiv' : e < 1 ? 'Wenig Wirkung' : 'Normale Wirkung';
     return `<button type="button" class="atk${ok && f && e > 1 ? ' super' : ''}" style="${tcol(m.type)};--i:${k}" data-act="move" data-arg="${k}"${ok ? '' : ' disabled'}><b>${esc(m.name)}</b><small>${TYPES[m.type].n}${me.pp[k] && me.pp[k] <= 5 ? `, noch ${me.pp[k]}-mal` : ''}</small><small class="eff">${esc(info)}</small></button>`; }).join('')}</div>
-    <div class="btns">${s.teams[i].length > 1 ? btn('swapui', 'Wechseln', '', 'small') : ''}${btn('details', `Details ${badge(compare(me.mon, foe.mon).badge)}`, '', 'small')}${wild ? '' : btn('forfeit', 'Aufgeben', '', 'ghost small')}</div>`;
+    <div class="btns">${s.teams[i].length > 1 ? btn('swapui', 'Wechseln', '', 'small') : ''}${s.tasche && !tip ? btn('tasche', 'Tasche', '', 'small') : ''}${btn('details', `Details ${badge(compare(me.mon, foe.mon).badge)}`, '', 'small')}${wild ? '' : btn('forfeit', 'Aufgeben', '', 'ghost small')}</div>`;
 }
 function paintArena() {
   const B = S.battle; if (!B || !$('#scene')) return; Fx = particles($('#fx')); Fx.size(); S.pup = {}; const wild = B.src?.world?.wild; S.entry = S.intro && !calm ? (wild ? 150 : 1250) : -1; if (S.intro) { S.intro = false; if (!wild) intro(B); }
@@ -1942,14 +1982,34 @@ async function play(events, next, fast) {
   }
   S.back?.(); S.back = null;
 }
-async function choose(a) {
+// Wilde Fakemon handeln oft nach Gefühl, Trainer nehmen meist die beste Attacke, Arenaleiter und Kilian denken voraus
+function gegnerZug(B) {
+  const s = B.state, i = 1 - B.me, w = B.src?.world, g = w?.gym ? GYMS[w.gym] : w?.story > 1 ? { klug: 0.6 } : null;
+  if (w?.wild && s.phase === 'choose' && Math.random() < 0.3) { const l = legal(s, i).filter(a => a.t === 'move'); if (l.length) return l[Math.floor(Math.random() * l.length)]; }
+  return g && Math.random() < (g.klug ?? 1) ? denke(s, i, { ...g, traenke: (g.traenke || 0) - (w.traenke || 0) }) : aiChoose(s, i);
+}
+// Eine Runde. gabe = Gegenstand, den du statt einer Attacke eingesetzt hast (Ergebnis von mitItem)
+async function choose(a, gabe) {
   const B = S.battle; if (!B || B.busy) return;
   B.busy = true; B.panel = 'moves';
   if (B.online) return onlineTurn(a);
-  drawPanel(); const acts = []; acts[B.me] = a; acts[1 - B.me] = aiChoose(B.state, 1 - B.me);
-  const r = step(B.state, acts, crypto.getRandomValues(new Uint32Array(1))[0]); B.state = r.state; saveBattle();
-  await play(r.events, r.state); if (S.battle !== B) return;
+  drawPanel(); await wait(0); const acts = [], z = gegnerZug(B), vor = []; acts[B.me] = a; acts[1 - B.me] = z; let st = B.state;
+  if (gabe) { st = gabe.state; vor.push(gabe.event); }
+  if (z.item) { const q = mitItem(st, 1 - B.me, z.item, st.active[1 - B.me]); if (q) { st = q.state; vor.push(q.event); B.src.world.traenke = (B.src.world.traenke || 0) + 1; } }
+  const r = step(st, acts, crypto.getRandomValues(new Uint32Array(1))[0]); B.state = r.state; saveBattle();
+  await play([...vor, ...r.events], r.state); if (S.battle !== B) return;
   B.busy = false; saveBattle(); drawPanel(); auto();
+}
+const TASCHE_MAX = 2, taschenrest = B => B.src?.world?.wild ? Infinity : TASCHE_MAX - (B.src?.world?.genommen || 0); // gegen Trainer und Arenaleiter höchstens zwei Gegenstände je Kampf
+function nimmItem(k) {
+  const B = S.battle, key = B?.panel.split(':')[1]; if (!B || B.busy || B.over || B.state.phase !== 'choose' || !W.items[key] || taschenrest(B) < 1) return;
+  const q = mitItem(B.state, B.me, key, +k); if (!q) return; W.items[key]--; saveW(); B.src.world.genommen = (B.src.world.genommen || 0) + 1; choose({ t: 'pass' }, q);
+}
+function taschenPanel(B) {
+  const s = B.state, T = s.teams[B.me], key = B.panel.split(':')[1], it = ITEMS[key], rest = taschenrest(B);
+  if (it) { setSay(`${it.n}: Wer soll ${it.m ? 'ihn' : 'sie'} bekommen?`); return `<div class="swap">${T.map((b, k) => `<button type="button" class="tile" data-act="nimm" data-arg="${k}"${passtItem(it, b) ? '' : ' disabled'}>${sprite(b.mon)}<span><b>${esc(b.mon.name)}</b><small>${b.hp}/${b.max} KP${b.status ? ` · ${STATUS[b.status]}` : ''}</small></span></button>`).join('')}</div><div class="btns">${btn('tasche', 'Zurück')}</div>`; }
+  setSay(rest < 1 ? 'Mehr als zwei Gegenstände je Kampf sind gegen Trainer nicht erlaubt.' : Object.values(W.items).some(Boolean) ? 'Was möchtest du einsetzen? Das kostet deine Runde.' : 'Deine Tasche ist leer. Im Laden in Startheim gibt es Nachschub.');
+  return `<div class="swap">${Object.entries(ITEMS).map(([k, x]) => `<button type="button" class="tile" data-act="tasche" data-arg="${k}"${W.items[k] && rest > 0 && T.some(b => passtItem(x, b)) ? '' : ' disabled'}>${dingBild(k)}<span><b>${x.n}</b><small>${W.items[k] ? `Noch ${W.items[k]}` : 'Keine da'}</small></span></button>`).join('')}</div>${rest < 9 ? `<p class="hint">Noch ${Math.max(0, rest)} von ${TASCHE_MAX} Gegenständen in diesem Kampf.</p>` : ''}<div class="btns">${btn('back', 'Zurück')}</div>`;
 }
 // Runden ohne echte Wahl laufen von selbst: Abtauchen beenden, auf gegnerischen Wechsel warten
 function auto() { const B = S.battle; if (!B || B.busy || B.over || B.state.phase === 'end') return; const l = legal(B.state, B.me); if (l[0]?.t === 'pass' || (B.state.phase === 'choose' && (act(B.state, B.me).charge >= 0 || act(B.state, B.me).rest))) choose(l[0]); }
@@ -1960,10 +2020,10 @@ function finish(B) {
   if (B.paid || !B.src || B.over?.void) return; B.paid = true;
   const win = B.over ? B.over.win : B.state.winner === B.me, early = B.over && !B.over.caught && B.state.turn < 3; // früh aufgegebene Kämpfe bringen nichts
   if (B.online) { const p = store.get('fakemon.paid') || []; if (p.includes(B.online.code)) return; store.set('fakemon.paid', [...p, B.online.code].slice(-50)); }
-  if (!early && win && !B.over?.caught) { B.loot = lootOf(B); W.coins = Math.min(MAXCOINS, W.coins + B.loot.coins); W.balls = Math.min(99, W.balls + B.loot.balls); saveW(); }
+  if (!early && win && !B.over?.caught) { B.loot = lootOf(B); W.coins = Math.min(MAXCOINS, W.coins + B.loot.coins); W.balls = Math.min(99, W.balls + B.loot.balls); gibItems(B.loot.items); saveW(); }
   saveBattle(); if (early) return; if (B.loot) setTimeout(() => Sound.fx('coin'), 500);
   const rows = [...new Set(B.src.mine)].map((f, i) => {
-    const p = S.partners[f]; if (!p) return null; const m = byId(p.form), was = { level: p.level, ep: p.ep }, gain = p.level >= MAXLV ? 0 : epGain(p.level, B.src.foes, (win ? 1 : 0.35) * (B.used.includes(i) ? 1 : 0.5) * (B.src.world?.boss ? 2 : B.src.world?.npc ? 1.5 : 1)), now = addEp(p.level, p.ep, gain);
+    const p = S.partners[f]; if (!p) return null; const m = byId(p.form), was = { level: p.level, ep: p.ep }, gain = p.level >= MAXLV ? 0 : epGain(p.level, B.src.foes, (B.src.world ? (win ? 1.5 : 0.5) : win ? 1 : 0.35) * (B.used.includes(i) ? 1 : 0.7) * (B.src.world?.boss ? 2 : B.src.world?.npc ? 1.5 : 1)), now = addEp(p.level, p.ep, gain);
     Object.assign(p, now, { wins: p.wins + (win ? 1 : 0) }); const w0 = p.wins - (win ? 1 : 0), learned = m.moves.filter(x => knows(x, now.level, p.wins) && !knows(x, was.level, w0)), full = [];
     learned.forEach(x => { if (x.on) return; const ready4 = m.moves.filter(q => q.on && knows(q, now.level, p.wins)); if (ready4.length < 4) { m.moves.forEach(q => { q.on = q === x || ready4.includes(q); }); } else full.push(x.name); });
     return { f, id: m.id, gain, was, now, learned: learned.map(x => ({ n: x.name, tm: x.tm && !(x.lvl > was.level && x.lvl <= now.level) ? x.tm : '' })), full, a: realStats({ ...m, level: was.level }), b: realStats({ ...m, level: now.level }) };
@@ -2041,7 +2101,7 @@ const ACT = {
   gym: k => { closeSheet(); setTimeout(() => fightGym(k)); }, vertrauen: () => vertrauenSheet(), wbadge: badgeSheet, wgo: walkTo,
   sound: soundSheet, ton: k => { Sound.on[k] = !Sound.on[k]; Sound.save(); if (k === 'm') { const n = Sound.song; Sound.song = ''; Sound.play(n); } else Sound.fx('up'); soundSheet(); },
   // Welt
-  wtalk: interact, bag: bagSheet, buy: buyBalls, toShop: () => walkHouse(shop(), 'Laden in Startheim'), wmap: mapSheet, wnet: netSheet, whelp: helpWelt, goal: goGoal, tourskip: () => tourTo(9), wcall: u => { closeSheet(); setTimeout(() => Net.challenge(u)); }, wquit: () => S.duel?.quit?.(), ball: throwBall,
+  wtalk: interact, bag: bagSheet, buy: buyBalls, buyItem, gib: gibSheet, gibAn, toShop: () => walkHouse(shop(), 'Laden in Startheim'), wmap: mapSheet, wnet: netSheet, whelp: helpWelt, goal: goGoal, tourskip: () => tourTo(9), wcall: u => { closeSheet(); setTimeout(() => Net.challenge(u)); }, wquit: () => S.duel?.quit?.(), ball: throwBall,
   flee: () => { const B = S.battle; if (!B || B.busy) return; B.over = { win: false, void: true, text: 'Du bist entkommen.' }; B.state.phase = 'end'; worldAfter(B); S.battle = null; store.del('fakemon.battle'); go('welt'); },
   free: async f => { const on = !isFree(f), m = formsAny(f)[0]; try { await setFree(f, on); if (insp && $('#sheet').open) drawInspect(); if (route() === 'roster') render(); toast(on ? `${m.name} lebt jetzt für alle in der Welt.` : `${m.name} ist für andere nicht mehr zu sehen.`); } catch { toast('Das hat nicht geklappt. Prüfe die Verbindung.'); } },
   wdel: id => ask('Fakemon löschen?', `${anyId(id).name} verschwindet aus der Welt. Das lässt sich nicht rückgängig machen.`, 'Löschen', () => { if (S.published.includes(id) && Online.uid) Online.unpublish(id).catch(() => {}); S.published = S.published.filter(x => x !== id); W.wild = W.wild.filter(m => m.id !== id); saveW(); persist(); render(); }),
@@ -2091,10 +2151,10 @@ const ACT = {
   mnew: () => { const d = S.draft; if (d.moves.length >= 20) return toast('Die Lernliste fasst höchstens 20 Attacken.'); d.moves.push(normMove({ name: 'Neue Attacke', type: d.types[0], power: 60, lvl: isNew() ? 1 : d.level, on: activeMoves(d).length < 4 })); builderMoves.open = d.moves.length - 1; touch('moves'); $('#mf-name').select(); },
   anew: () => { S.draft.abilities.push({ name: 'Neue Fähigkeit', note: '', hook: 'thick', p: '' }); touch('abil'); }, adel: i => { S.draft.abilities.splice(+i, 1); touch('abil'); },
   // Arena
-  move: i => choose({ t: 'move', i: +i }), switch: i => choose({ t: 'switch', i: +i }), swapui: () => { S.battle.panel = 'switch'; drawPanel(); }, back: () => { S.battle.panel = 'moves'; drawPanel(); }, skip: () => skip(),
+  move: i => choose({ t: 'move', i: +i }), switch: i => choose({ t: 'switch', i: +i }), swapui: () => { S.battle.panel = 'switch'; drawPanel(); }, back: () => { S.battle.panel = 'moves'; drawPanel(); }, tasche: k => { S.battle.panel = k ? `tasche:${k}` : 'tasche'; drawPanel(); }, nimm: nimmItem, skip: () => skip(),
   insMe: () => { const B = S.battle; inspect(sideMon(B.me).mon, { eq: B.state.mode === 'fair', foe: sideMon(1 - B.me).mon, mode: 'frei' }); }, insFoe: () => { const B = S.battle; inspect(sideMon(1 - B.me).mon, { eq: B.state.mode === 'fair', foe: sideMon(B.me).mon, mode: 'frei', ...foeSource(B) }); },
   details: battleSheet, cmp: () => { ACT.insMe(); insp.tab = 'ba'; drawInspect(); },
-  forfeit: () => ask('Kampf aufgeben?', 'Der Kampf zählt dann als Niederlage.', 'Aufgeben', async () => { const B = S.battle; if (!B) return; if (B.online) { try { await Online.out(B.online.code, 'forfeit'); } catch { toast('Aufgeben hat nicht geklappt. Prüfe die Verbindung.'); } } else { B.over = { win: false, text: 'Du hast aufgegeben.' }; saveBattle(); drawPanel(); } }),
+  forfeit: () => ask('Kampf aufgeben?', `Der Kampf zählt dann als Niederlage.${umGeld(S.battle?.src?.world) ? ` Das kostet dich ${verlust()} Münzen.` : ''}`, 'Aufgeben', async () => { const B = S.battle; if (!B) return; if (B.online) { try { await Online.out(B.online.code, 'forfeit'); } catch { toast('Aufgeben hat nicht geklappt. Prüfe die Verbindung.'); } } else { B.over = { win: false, text: 'Du hast aufgegeben.' }; saveBattle(); drawPanel(); } }),
   claim: async () => { try { await Online.out(S.battle.online.code, 'claim'); } catch { toast('Das geht erst, wenn dein Gegner eine Minute lang nicht verbunden ist.'); } },
   resume: () => { S.battle.busy = true; resumeTurns(); },
   again: () => { const { foes, mode, trainer, mine } = S.battle.src, T = mine.map(cur).filter(Boolean); if (T.length) startLocal(foes, mode, trainer, T); },
@@ -2254,15 +2314,17 @@ const SPOTS = Object.fromEntries(Object.keys(CPU).map(z => {
 // ── Spielstand der Welt ──
 // story: s = Schritt der Geschichte, t = was Floria und du in dieser Stufe schon erlebt habt, w = Wahl bei den Entwicklungen, spaeter = Linde soll warten
 function normStory(x) { const o = x && typeof x === 'object' ? x : {}, t = o.t && typeof o.t === 'object' ? o.t : {}, n = k => int(t[k], 0, 99, 0); return { s: int(o.s, 0, 8, 0), t: { ort: Array.isArray(t.ort) ? t.ort.filter(z => own(ZONES, z)) : [], kampf: n('kampf'), pflege: n('pflege'), knapp: n('knapp'), orden: n('orden'), rivale: n('rivale') }, w: Array.isArray(o.w) ? o.w.slice(0, 2).map(q => pick({ heil: 1, stark: 1 }, q, 'heil')) : [], pech: !!o.pech, waage: !!o.waage, vor: !!o.vor, spaeter: !!o.spaeter, warte: int(o.warte, -1, 9, -1) }; }
+// Gegenstände in der Tasche. Wer noch keine hat, bekommt eine kleine Grundausstattung
+const normItems = x => Object.fromEntries(Object.keys(ITEMS).map(k => [k, int(x ? x[k] : { trank: 2, beere: 1 }[k], 0, 20, 0)]));
 // wild = eigene, noch nicht gefangene Fakemon · caught = Herkunft → { f: Reihe, by: Erschaffer } · hp = Rest-KP als Anteil
 const W0 = store.get('fakemon.welt') || {};
-const W = { wild: (saved && !(saved.rev >= 5) ? ins3d : l => l)((Array.isArray(W0.wild) ? W0.wild : []).map(normMon)), caught: W0.caught || {}, hp: W0.hp || {}, badges: W0.badges && typeof W0.badges === 'object' ? W0.badges : {}, hall: Array.isArray(W0.hall) ? W0.hall : [], story: normStory(W0.story), uids: Array.isArray(W0.uids) ? W0.uids : [], balls: int(W0.balls, 0, 99, BALLS), coins: int(W0.coins, 0, MAXCOINS, COINS), beat: W0.beat || {}, met: !!W0.met, tour: int(W0.tour, 0, 9, W0.met ? 9 : 0),
+const W = { wild: (saved && !(saved.rev >= 5) ? ins3d : l => l)((Array.isArray(W0.wild) ? W0.wild : []).map(normMon)), caught: W0.caught || {}, hp: W0.hp || {}, badges: W0.badges && typeof W0.badges === 'object' ? W0.badges : {}, hall: Array.isArray(W0.hall) ? W0.hall : [], story: normStory(W0.story), uids: Array.isArray(W0.uids) ? W0.uids : [], balls: int(W0.balls, 0, 99, BALLS), coins: int(W0.coins, 0, MAXCOINS, COINS), items: normItems(W0.items), beat: W0.beat || {}, met: !!W0.met, tour: int(W0.tour, 0, 9, W0.met ? 9 : 0),
   P: { ...HOME, ...store.get('fakemon.pos') }, hold: null, path: [], then: null, lock: false, stuck: 0, calm: 4, roam: [], players: {}, net: 'aus', zone: '' };
 if (SOLID.has(tileAt(W.P.x, W.P.y)) || tileAt(W.P.x, W.P.y) === 'D') Object.assign(W.P, HOME);
 // px, py = genauer Ort, x, y = Feld darunter, w = gelaufene Strecke, n = betretene Felder. Das Begleit-Fakemon folgt der Spur.
 function put({ x, y, d = W.P.d }) { Object.assign(W.P, { x, y, d, px: x, py: y, v: 0, go: false }); W.P.w ??= 0; W.P.n ??= 0; W.trail = [[x, y, W.P.w]]; W.pet = { x, y, f: 1 }; }
 put(W.P);
-const saveW = () => { onSave(); if (!store.set('fakemon.welt', { wild: W.wild, caught: W.caught, hp: W.hp, balls: W.balls, coins: W.coins, beat: W.beat, met: W.met, tour: W.tour, badges: W.badges, hall: W.hall, story: W.story, uids: W.uids })) toast('Speichern fehlgeschlagen. Der Speicher des Browsers ist voll oder gesperrt.'); };
+const saveW = () => { onSave(); if (!store.set('fakemon.welt', { wild: W.wild, caught: W.caught, hp: W.hp, balls: W.balls, coins: W.coins, items: W.items, beat: W.beat, met: W.met, tour: W.tour, badges: W.badges, hall: W.hall, story: W.story, uids: W.uids })) toast('Speichern fehlgeschlagen. Der Speicher des Browsers ist voll oder gesperrt.'); };
 const savePos = () => store.set('fakemon.pos', { x: W.P.x, y: W.P.y, d: W.P.d });
 const anyId = id => byId(id) || W.wild.find(m => m.id === id);
 const mustCatch = m => !S.partners[m.family] && families().length >= FREE_STARTS;
@@ -2329,7 +2391,7 @@ function npcTeam(n) {
 // ── Kämpfe aus der Welt heraus ──
 function worldBattle(foes, trainer, world) {
   const T = team(), hp = T.map(m => hpOf(m.family)), first = hp.findIndex(h => h > 0); if (first < 0) { blackout(); return render(); }
-  const state = createBattle([T, foes].map(l => l.map(capMon)), 'frei', [S.trainer, trainer]); if (world.wild) state.wild = true;
+  const state = createBattle([T, foes].map(l => l.map(capMon)), 'frei', [S.trainer, trainer]); if (world.wild) state.wild = true; state.tasche = true;
   state.teams[0].forEach((b, i) => { b.hp = hp[i] > 0 ? Math.max(1, Math.round(b.max * hp[i])) : 0; }); state.active[0] = first;
   W.hold = null; W.path = []; W.lock = false; W.calm = 4;
   begin({ state, me: 0, log: [], used: [first], src: { foes, trainer, mode: 'frei', mine: T.map(m => m.family), world: { z: W.zone, ...world } } });
@@ -2344,9 +2406,12 @@ function worldAfter(B) {
   if (w.npc && win) { beatToday(w.npc); const g = w.gym; w.first = !!g && !W.badges[g];
     if (w.first) { W.badges[g] = Date.now(); w.award = g; } if (g === 'liga') { W.hall = [{ d: new Date().toLocaleDateString('de-CH'), t: B.src.mine.map(cur).filter(Boolean).map(m => ({ n: m.name, l: m.level })) }, ...W.hall].slice(0, 10); w.award = g; } Net.send(true); }
   if (w.wild?.tour && win && !B.over?.caught) w.note = 'Besiegte Fakemon lassen sich nicht fangen. Wirf den Fangball beim nächsten Mal, bevor es umfällt.';
-  if (S.team.every(f => hpOf(f) <= 0)) { blackout(); w.note = 'Dein Team ist erschöpft. Du wachst in der Heilstation auf, alle sind wieder fit.'; }
+  const aus = S.team.every(f => hpOf(f) <= 0), weg = !win && !B.over?.void && (w.npc ? umGeld(w) : aus && W.tour >= 2) ? verlust() : 0; W.coins -= weg;
+  if (aus) { blackout(); w.note = `Dein Team ist erschöpft. Du wachst in der Heilstation auf, alle sind wieder fit.${weg ? ` Verloren: ${weg} Münzen.` : ''}`; } else if (weg) w.note = `${B.src.trainer} bekommt ${weg} Münzen von dir.`;
   storyNach(B, win); saveW(); saveBattle();
 }
+const verlust = () => Math.min(300, Math.ceil(W.coins * 0.2)); // Eine Niederlage kostet ein Fünftel der Münzen, höchstens 300. Kämpfe der Geschichte und mit Linde kosten nichts
+const umGeld = w => !!w?.npc && !w.story && !w.npc.startsWith('linde');
 function blackout() { put(HOME); W.hp = {}; W.roam = []; W.zone = ''; savePos(); saveW(); }
 function healTeam() {
   const T = team(); if (S.team.includes(FLO) && hpOf(FLO) < 1) tat('pflege'); W.hp = {}; saveW(); navigator.vibrate?.(20); const text = 'Dein Team ist wieder fit.'; if (calm) { drawWHud(); return toast(text); }
@@ -2359,26 +2424,47 @@ function healTeam() {
 const PACKS = [[1, 20], [5, 90], [10, 170]], shop = () => HOUSES.find(h => h.i === 'muenze');
 const beatToday = k => { W.beat = Object.fromEntries(Object.entries(W.beat).filter(([, d]) => d === dayKey())); W.beat[k] = dayKey(); };
 // l = höchstes Level im Team des Gegners. Mitspieler zahlen im Duell einmal am Tag voll, danach wie ein wildes Fakemon
-const PAY = { wild: l => ({ coins: 8 + 2 * l, balls: 0 }), npc: l => ({ coins: 40 + 5 * l, balls: 1 }), duel: () => ({ coins: 100, balls: 2 }), gym: l => ({ coins: 100 + 10 * l, balls: 2 }), first: l => ({ coins: 200 + 20 * l, balls: 5 }) };
+const PAY = { wild: l => ({ coins: 8 + 2 * l, balls: 0 }), npc: l => ({ coins: 40 + 5 * l, balls: 1 }), duel: () => ({ coins: 100, balls: 2 }), gym: l => ({ coins: 100 + 10 * l, balls: 2 }), first: l => ({ coins: 200 + 20 * l, balls: 5, items: l < 20 ? { trank: 2, beere: 1 } : l < 40 ? { super: 1, beere: 2 } : { super: 2, bluete: 1 } }) };
 function lootOf(B) {
   const w = B.src.world, o = B.online, l = Math.max(1, ...B.src.foes.map(m => m.level)); if (w) return PAY[w.first ? 'first' : w.gym ? 'gym' : w.npc ? 'npc' : 'wild'](l);
   if (o) { const k = `duell-${o.foeUid}`, once = W.beat[k] !== dayKey(); beatToday(k); return once ? PAY.duel() : PAY.wild(Math.min(l, topLevel())); }
   return PAY.wild(Math.min(l, topLevel() + 2)); // freie Kämpfe: starke Gegner auf angeglichenem Level zählen nicht mehr als das eigene
 }
 const ballWord = n => n === 1 ? '1 Fangball' : `${n} Fangbälle`;
-const lootHtml = l => l ? `<p class="won"><span><i class="coin"></i>+${l.coins} Münzen</span>${l.balls ? `<span><i class="mball d3"></i>+${ballWord(l.balls)}</span>` : ''}</p>` : '';
+const lootHtml = l => l ? `<p class="won"><span><i class="coin"></i>+${l.coins} Münzen</span>${l.balls ? `<span><i class="mball d3"></i>+${ballWord(l.balls)}</span>` : ''}${Object.entries(l.items || {}).map(([k, n]) => `<span>${dingBild(k)}+${itemWort(k, n)}</span>`).join('')}</p>` : '';
+const dingBild = k => `<i class="ding" style="--k:${Object.keys(ITEMS).indexOf(k)}"></i>`, itemWort = (k, n) => `${n} ${n === 1 ? ITEMS[k].n : ITEMS[k].p}`, ITEM_MAX = 20; // dinge.webp: Bilder nebeneinander in der Reihenfolge von ITEMS
+const gibItems = l => { for (const k in l) W.items[k] = Math.min(ITEM_MAX, W.items[k] + l[k]); };
+const itemListe = l => { const t = Object.entries(l || {}).map(([k, n]) => itemWort(k, n)); return t.length > 1 ? `${t.slice(0, -1).join(', ')} und ${t[t.length - 1]}` : t[0] || ''; };
 const wallet = () => `<div class="wallet"><div><i class="mball d3"></i><b>${W.balls}</b><small>${W.balls === 1 ? 'Fangball' : 'Fangbälle'}</small></div><div><i class="coin"></i><b>${W.coins}</b><small>Münzen</small></div></div>`;
-const earnHtml = () => `<h3>So verdienst du Münzen</h3><div class="earn"><p><span>Wildes Fakemon besiegen</span><b>ab ${PAY.wild(1).coins}</b></p><p><span>Trainer besiegen, jeder einmal am Tag</span><b>ab ${PAY.npc(1).coins} und 1 Ball</b></p><p><span>Duell gegen einen Mitspieler gewinnen</span><b>${PAY.duel().coins} und ${PAY.duel().balls} Bälle</b></p><p><span>Orden gewinnen</span><b>ab ${PAY.first(GYMS.wiese.team[1][1]).coins} und ${PAY.first(1).balls} Bälle</b></p></div><p class="muted">Je höher das Level des Gegners, desto mehr. Wer verliert, behält alle Münzen.</p>`;
-function bagSheet() { openSheet(`${head('Deine Tasche')}${wallet()}<p>Neue Fangbälle kaufst du im Laden in Startheim.</p>${earnHtml()}<div class="btns">${btn('toShop', 'Zum Laden laufen', '', 'main')}</div>`, 'small'); }
+const earnHtml = () => `<h3>So verdienst du Münzen</h3><div class="earn"><p><span>Wildes Fakemon besiegen</span><b>ab ${PAY.wild(1).coins}</b></p><p><span>Trainer besiegen, jeder einmal am Tag</span><b>ab ${PAY.npc(1).coins} und 1 Ball</b></p><p><span>Duell gegen einen Mitspieler gewinnen</span><b>${PAY.duel().coins} und ${PAY.duel().balls} Bälle</b></p><p><span>Orden gewinnen</span><b>ab ${PAY.first(GYMS.wiese.team[1][1]).coins} und ${PAY.first(1).balls} Bälle</b></p></div><p class="muted">Je höher das Level des Gegners, desto mehr. Eine Niederlage kostet dich ein Fünftel deiner Münzen, höchstens 300.</p>`;
+function bagSheet() {
+  openSheet(`${head('Deine Tasche')}${wallet()}<div class="offers">${Object.entries(ITEMS).map(([k, x]) => { const n = W.items[k], da = team().some(m => ausserhalb(x, m.family)); return `<div class="offer">${dingBild(k)}<span><b>${itemWort(k, n)}</b><small>${x.t}</small></span>${!n ? '' : x.status ? '<small>Nur im Kampf</small>' : `<button type="button" class="btn" data-act="gib" data-arg="${k}"${da ? '' : ' disabled'}>Geben</button>`}</div>`; }).join('')}</div><p class="muted">Fangbälle, Tränke und Beeren kaufst du im Laden in Startheim. Gegen Trainer darfst du je Kampf zwei Gegenstände einsetzen.</p>${earnHtml()}<div class="btns">${btn('toShop', 'Zum Laden laufen', '', 'main')}</div>`, 'small');
+}
+// Tränke und Blüten wirken auch unterwegs. Dort zählt nur, wie viel Kraft übrig ist
+const ausserhalb = (it, f) => it.weck ? hpOf(f) <= 0 : !!it.hp && hpOf(f) > 0 && hpOf(f) < 1;
+function gibSheet(k) {
+  const it = ITEMS[k]; if (!it || !W.items[k]) return bagSheet();
+  openSheet(`${head(it.n)}<p>${it.t}. Wer soll ${it.m ? 'ihn' : 'sie'} bekommen?</p><div class="swap">${team().map(m => `<button type="button" class="tile" data-act="gibAn" data-arg="${k} ${m.family}"${ausserhalb(it, m.family) ? '' : ' disabled'}>${sprite(m)}<span><b>${esc(m.name)}</b><small>${Math.round(hpOf(m.family) * 100)} % Kraft</small></span></button>`).join('')}</div><div class="btns">${btn('bag', 'Zurück')}</div>`, 'small');
+}
+function gibAn(a) {
+  const [k, f] = a.split(' '), it = ITEMS[k]; if (!W.items[k] || !S.team.includes(f) || !ausserhalb(it, f)) return;
+  W.items[k]--; W.hp[f] = Math.min(1, hpOf(f) + (it.hp || it.weck)); if (W.hp[f] >= 1) delete W.hp[f]; if (f === FLO) tat('pflege'); saveW(); Sound.fx('heal'); navigator.vibrate?.(20); drawWHud(); toast(`${cur(f).name} hat wieder ${Math.round(hpOf(f) * 100)} % Kraft.`); bagSheet();
+}
 function shopSheet() {
-  openSheet(`${head('Laden')}<div class="gym" style="--c:#1f9a86"><canvas id="gymc" width="300" height="300"></canvas><div><b>Mo</b><small>„Frische Fangbälle! Was darf es sein?“</small></div></div>${wallet()}
-    <div class="offers">${PACKS.map(([n, c]) => { const full = W.balls + n > 99, no = c - W.coins; return `<div class="offer"><span class="pile" aria-hidden="true">${'<i class="mball d3"></i>'.repeat(n)}</span><span><b>${ballWord(n)}</b><small>${full ? 'Mehr als 99 passen nicht in die Tasche' : no > 0 ? `Dir fehlen ${no} Münzen` : n > 1 ? `Du sparst ${n * PACKS[0][1] - c} Münzen` : 'Für zwischendurch'}</small></span><button type="button" class="btn main" data-act="buy" data-arg="${n}" aria-label="${ballWord(n)} für ${c} Münzen kaufen"${full || no > 0 ? ' disabled' : ''}><i class="coin"></i>${c}</button></div>`; }).join('')}</div>${earnHtml()}`);
+  openSheet(`${head('Laden')}<div class="gym" style="--c:#1f9a86"><canvas id="gymc" width="300" height="300"></canvas><div><b>Mo</b><small>„Bälle, Tränke, Beeren! Was darf es sein?“</small></div></div>${wallet()}
+    <h3>Fangbälle</h3><div class="offers">${PACKS.map(([n, c]) => { const full = W.balls + n > 99, no = c - W.coins; return `<div class="offer"><span class="pile" aria-hidden="true">${'<i class="mball d3"></i>'.repeat(n)}</span><span><b>${ballWord(n)}</b><small>${full ? 'Mehr als 99 passen nicht in die Tasche' : no > 0 ? `Dir fehlen ${no} Münzen` : n > 1 ? `Du sparst ${n * PACKS[0][1] - c} Münzen` : 'Für zwischendurch'}</small></span><button type="button" class="btn main" data-act="buy" data-arg="${n}" aria-label="${ballWord(n)} für ${c} Münzen kaufen"${full || no > 0 ? ' disabled' : ''}><i class="coin"></i>${c}</button></div>`; }).join('')}</div>
+    <h3>Für dein Team</h3><div class="offers">${Object.entries(ITEMS).map(([k, x]) => { const n = W.items[k], no = x.c - W.coins; return `<div class="offer">${dingBild(k)}<span><b>${x.n}</b><small>${n >= ITEM_MAX ? 'Mehr passen nicht in die Tasche' : no > 0 ? `Dir fehlen ${no} Münzen` : `${x.t}. Du hast ${n}.`}</small></span><button type="button" class="btn main" data-act="buyItem" data-arg="${k}" aria-label="${x.n} für ${x.c} Münzen kaufen"${n >= ITEM_MAX || no > 0 ? ' disabled' : ''}><i class="coin"></i>${x.c}</button></div>`; }).join('')}</div>${earnHtml()}`);
   drawLeader($('#gymc'), { hair: '#5a3a24', cape: '#1f9a86', top: '#fff6df' }, 3);
 }
 function buyBalls(n) {
   const [k, c] = PACKS.find(p => p[0] === +n) || []; if (!k || W.coins < c || W.balls + k > 99) return;
   W.coins -= c; W.balls += k; saveW(); Sound.fx('coin'); navigator.vibrate?.(20); const y = $('#sheet').scrollTop; shopSheet(); $('#sheet').scrollTop = y; drawWHud(); toast(`${ballWord(k)} gekauft. Du hast jetzt ${W.balls}.`);
   anim($('.wallet .mball'), [{ transform: 'none' }, { transform: 'translateY(-8px) scale(1.25) rotate(20deg)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+}
+
+function buyItem(k) {
+  const it = ITEMS[k]; if (!it || W.coins < it.c || W.items[k] >= ITEM_MAX) return;
+  W.coins -= it.c; W.items[k]++; saveW(); Sound.fx('coin'); navigator.vibrate?.(20); const y = $('#sheet').scrollTop; shopSheet(); $('#sheet').scrollTop = y; drawWHud(); toast(`${it.n} gekauft. Du hast jetzt ${W.items[k]}.`);
 }
 
 // Fangchance: weniger KP und ein Statusproblem helfen, höhere Stufen und Level wehren sich stärker
@@ -2849,21 +2935,23 @@ function worldNet() { const r = route(); if (r === 'welt') { Net.join(); Net.sen
 
 // ── Arenen: in jedem Gebiet ein Leiter mit Orden, am Ende die Liga ──
 const GYMS = {
-  wiese: { who: 'Flora', badge: 'Blütenorden', where: 'Blumenwiese', c: '#e4609f', team: [['zwirpel', 5], ['flauschel', 6]], spaet: [['bluetling', 40], ['zwirpel', 41], ['wolkwidder', 42]], look: { hair: '#f0b6d2', cape: '#e4609f', top: '#fff3f8' }, say: 'Zwischen Blumen wächst die beste Freundschaft. Zeig mir eure!', again: 'Meine Wiese hat noch ein paar Tricks. Kämpfen wir?',
+  wiese: { who: 'Flora', badge: 'Blütenorden', where: 'Blumenwiese', c: '#e4609f', team: [['zwirpel', 5, ['Windstoß', 'Heuler', 'Ruckzuckhieb']], ['flauschel', 6, ['Tackle', 'Heuler', 'Herzwärme:2']]], spaet: [['bluetling', 40, ['Schlafpuder', 'Gigasauger', 'Mondgewalt', 'Sonnentag']], ['zwirpel', 41, ['Aero-Ass', 'Luftschnitt', 'Ruckzuckhieb', 'Schwerttanz']], ['wolkwidder', 42, ['Luftschnitt', 'Bodyslam', 'Schwerttanz', 'Genießer-Pause:2']]],
+    klug: 0.3, taktik: 'Flora hält durch: Sie schwächt deinen Angriff und pflegt ihr Team.', tipp: 'Greif an, bevor sie heilen kann.', ruf: { letztes: 'Jetzt zählt jede Blüte. Halt durch, mein Kleines!' }, look: { hair: '#f0b6d2', cape: '#e4609f', top: '#fff3f8' }, say: 'Zwischen Blumen wächst die beste Freundschaft. Zeig mir eure!', again: 'Meine Wiese hat noch ein paar Tricks. Kämpfen wir?',
     skript: { // Texte für die Textbox im Kampf: höchstens zwei Zeilen auf einem schmalen Handy
       vor: [['flora', 'Willkommen auf meiner Wiese! Schuhe aus, Herz auf.'], ['du', 'Ich bin nur wegen des Ordens hier.'], ['flora', 'Das sagen alle. Wer gut ist, bleibt für die Blumen.'], ['flora', 'Zwirpel, Flauschel! Zeigt mal, wie der Frühling kämpft.']],
       heil: 'Du pflegst dein Team mitten im Kampf? Schön!', stark: 'Autsch, mitten in die Blüte! Du hast gut aufgepasst.',
       sieg: [['flora', 'Verloren, und ich strahle trotzdem. Merkst du das?'], ['flora', 'Der Blütenorden gehört dir. Halt ihn in die Sonne!']], weg: [['flora', 'Heute war die Wiese stärker. Morgen vielleicht nicht.'], ['flora', 'Ruh dein Team aus. Ich halte dir den Platz warm.']] } },
-  wald: { who: 'Silvan', badge: 'Moosorden', where: 'Flüsterwald', c: '#3f8f4d', team: [['unkel', 11], ['dornigel', 12]], look: { hair: '#4b7a3a', cape: '#2f6b3b', top: '#d9e8b0' }, say: 'Der Wald prüft jeden, der hindurch will. Heute prüft er dich.', again: 'Der Wald erinnert sich an dich. Noch einmal?' },
-  see: { who: 'Marina', badge: 'Tropfenorden', where: 'Spiegelsee', c: '#2f86d8', team: [['pinguffel', 16], ['voltuhu', 17], ['blubbel', 18]], look: { hair: '#6fc6ea', cape: '#2368b0', top: '#eaf8ff' }, say: 'Der See sieht ruhig aus. Mein Team ist es nicht.', again: 'Die Flut kommt immer wieder. Ich auch!' },
-  wein: { who: 'Vinzenz', badge: 'Traubenorden', where: 'Sonniger Weinberg', c: '#8a4bb5', team: [['buddel', 22], ['glutmops', 23], ['funkfuchs', 24]], look: { hair: '#7a3d2a', cape: '#6d3596', top: '#f6e3b8' }, say: 'Gute Trauben brauchen Sonne, gute Trainer brauchen Feuer.', again: 'Ein neuer Jahrgang ist reif. Kostprobe?' },
-  fels: { who: 'Petra', badge: 'Donnerorden', where: 'Donnerfels', c: '#b5722b', team: [['knuffo', 30], ['nietling', 31], ['kristor', 32]], look: { hair: '#d8d2cc', cape: '#8a5a2c', top: '#ffd98a' }, say: 'Hier oben gewinnt, wer nicht umfällt. Fester Stand?', again: 'Der Berg steht noch. Du auch?' },
-  ruine: { who: 'Morwen', badge: 'Schattenorden', where: 'Alte Ruine', c: '#6a4fc0', team: [['laternix', 39], ['spukling', 40], ['schattkatz', 42]], look: { hair: '#2c2145', cape: '#4a3590', top: '#d7ccff' }, say: 'Diese Mauern haben hundert Herausforderer gesehen. Und hundert gehen.', again: 'Du schon wieder. Die Schatten freuen sich.' },
-  liga: { who: 'Champion Valerian', badge: 'Champion-Krone', where: 'Liga', c: '#d99a1c', team: [['voltuhu', 45], ['krakuma', 46], ['drakel', 48]], look: { hair: '#f4efe6', cape: '#b51f3d', top: '#ffe9b0', crown: true }, say: 'Sechs Orden, sechs Prüfungen. Jetzt fehlt nur noch die schwerste.', again: 'Ein Champion muss sich jeden Tag beweisen. Ich bin bereit.' },
+  wald: { who: 'Silvan', badge: 'Moosorden', where: 'Flüsterwald', c: '#3f8f4d', team: [['unkel', 11, ['Toxin', 'Säure', 'Aquaknarre', 'Geduld']], ['dornigel', 12, ['Toxin', 'Eisenabwehr', 'Rankenhieb', 'Rasierblatt']]], klug: 0.75, traenke: 1, gern: { Toxin: 0.15 }, taktik: 'Silvan vergiftet zuerst und wartet dann ab.', tipp: 'Heilbeeren heilen Gift.', ruf: { art: 'Das Moos hat Zeit. Das Gift auch.', trank: 'Der Wald sorgt für seine Kinder.', letztes: 'Noch steht ein Baum.', stark: 'Das ging bis in die Wurzeln.', heil: 'Heilen ist klug. Der Wald wartet.' }, look: { hair: '#4b7a3a', cape: '#2f6b3b', top: '#d9e8b0' }, say: 'Der Wald prüft jeden, der hindurch will. Heute prüft er dich.', again: 'Der Wald erinnert sich an dich. Noch einmal?' },
+  see: { who: 'Marina', badge: 'Tropfenorden', where: 'Spiegelsee', c: '#2f86d8', team: [['pinguffel', 16, ['Regentanz', 'Eissplitter', 'Eishieb', 'Lehmschelle']], ['voltuhu', 17, ['Donnerwelle', 'Donnerschock', 'Windstoß', 'Ruckzuckhieb']], ['blubbel', 18, ['Regentanz', 'Blubbstrahl', 'Wasserdüse', 'Eissplitter']]], klug: 0.75, traenke: 1, gern: { Regentanz: 0.2 }, taktik: 'Marina ruft Regen. Darin sind ihre Wasser-Attacken stärker und Blubbel doppelt so schnell.', tipp: 'Regen hält nur fünf Runden.', ruf: { art: 'Regen! Jetzt wird es hier lebendig.', trank: 'Einmal tief durchatmen, dann weiter.', letztes: 'Die letzte Welle ist immer die höchste.', stark: 'Puh, das hat Wellen geschlagen.' }, look: { hair: '#6fc6ea', cape: '#2368b0', top: '#eaf8ff' }, say: 'Der See sieht ruhig aus. Mein Team ist es nicht.', again: 'Die Flut kommt immer wieder. Ich auch!' },
+  wein: { who: 'Vinzenz', badge: 'Traubenorden', where: 'Sonniger Weinberg', c: '#8a4bb5', team: [['buddel', 22, ['Sonnentag', 'Schaufler', 'Lehmschelle', 'Steinwurf']], ['glutmops', 23, ['Protzer', 'Feuerzahn', 'Kopfnuss', 'Glut']], ['funkfuchs', 24, ['Irrlicht', 'Feuerzahn', 'Ruckzuckhieb', 'Sonnentag']]], klug: 0.75, traenke: 1, gern: { Sonnentag: 0.2 }, taktik: 'Vinzenz wartet auf Sonne. Dann brennen seine Feuer-Attacken um die Hälfte stärker.', tipp: 'Ruf selbst anderes Wetter oder bring Wasser und Boden mit.', ruf: { art: 'Da ist sie ja, meine Sonne!', trank: 'Ein Schluck, und der Jahrgang lebt.', letztes: 'Den besten Wein gibt es zum Schluss.', stark: 'Das war Frost für meine Reben.' }, look: { hair: '#7a3d2a', cape: '#6d3596', top: '#f6e3b8' }, say: 'Gute Trauben brauchen Sonne, gute Trainer brauchen Feuer.', again: 'Ein neuer Jahrgang ist reif. Kostprobe?' },
+  fels: { who: 'Petra', badge: 'Donnerorden', where: 'Donnerfels', c: '#b5722b', team: [['nietling', 30, ['Sandsturm', 'Eisenabwehr', 'Eisenschädel', 'Käferbiss']], ['knuffo', 31, ['Konter', 'Durchbruch', 'Protzer', 'Steinhagel']], ['kristor', 32, ['Eisenabwehr', 'Steinhagel', 'Eishieb', 'Erdbeben']]], klug: 0.95, traenke: 2, gern: { Sandsturm: 0.15 }, taktik: 'Petra baut eine Mauer auf, lässt den Sandsturm arbeiten und schlägt mit Konter zurück.', tipp: 'Spezial-Attacken gehen an ihrer Abwehr vorbei.', ruf: { art: 'Sand in den Augen? Gewöhn dich daran.', trank: 'Risse flickt man, bevor sie wachsen.', letztes: 'Jetzt stehst du vor dem Kern des Berges.', stark: 'Ein Riss. Den hat lange keiner geschafft.' }, look: { hair: '#d8d2cc', cape: '#8a5a2c', top: '#ffd98a' }, say: 'Hier oben gewinnt, wer nicht umfällt. Fester Stand?', again: 'Der Berg steht noch. Du auch?' },
+  ruine: { who: 'Morwen', badge: 'Schattenorden', where: 'Alte Ruine', c: '#6a4fc0', team: [['laternix', 39, ['Irrlicht', 'Spukball', 'Flammenwurf', 'Konfusion']], ['spukling', 40, ['Toxin', 'Donnerwelle', 'Spukball', 'Genesung:2']], ['schattkatz', 42, ['Schwerttanz', 'Nachthieb', 'Schattenstoß', 'Durchbruch']]], klug: 1, traenke: 2, trank: 'super', gern: { Irrlicht: 0.1, Donnerwelle: 0.1 }, taktik: 'Morwen verteilt Brand, Gift und Paralyse. Am Ende wartet ein schneller Angreifer.', tipp: 'Nimm Heilbeeren mit und spar dir ein gesundes Fakemon auf.', ruf: { art: 'Spürst du es? Die Mauern greifen zu.', trank: 'Schatten vergehen nicht so schnell.', letztes: 'Nun kommt, was im Dunkeln wartet.', stark: 'Licht. Davon gab es hier lange keins.' }, look: { hair: '#2c2145', cape: '#4a3590', top: '#d7ccff' }, say: 'Diese Mauern haben hundert Herausforderer gesehen. Und hundert gehen.', again: 'Du schon wieder. Die Schatten freuen sich.' },
+  liga: { who: 'Champion Valerian', badge: 'Champion-Krone', where: 'Liga', c: '#d99a1c', team: [['voltuhu', 45, ['Donnerwelle', 'Donnerblitz', 'Luftschnitt', 'Ruckzuckhieb']], ['blubbel', 46, ['Regentanz', 'Surfer', 'Eisstrahl', 'Wasserdüse']], ['drakel', 48, ['Protzer', 'Drachenklaue', 'Luftschnitt', 'Erdbeben']]], klug: 0.9, traenke: 2, trank: 'super', taktik: 'Valerian denkt voraus, wechselt im richtigen Moment und passt sich deinem Team an.', tipp: 'Ein Team mit drei verschiedenen Typen lässt ihm weniger Auswege.', ruf: { trank: 'Ein Champion gibt sein Team nicht auf.', letztes: 'Alles oder nichts. So mag ich es.', stark: 'Gut gelesen. Weiter so!' }, look: { hair: '#f4efe6', cape: '#b51f3d', top: '#ffe9b0', crown: true }, say: 'Sechs Orden, sechs Prüfungen. Jetzt fehlt nur noch die schwerste.', again: 'Ein Champion muss sich jeden Tag beweisen. Ich bin bereit.' },
 };
 const AREAS = Object.keys(GYMS).filter(k => k !== 'liga'), badgeCount = () => AREAS.filter(k => W.badges[k]).length, isChamp = () => !!W.badges.liga, nextGym = () => AREAS.find(k => !W.badges[k]) || (isChamp() ? '' : 'liga');
 const gymHouse = k => HOUSES.find(h => h.gym === k);
-const teamAus = l => l.map(([a, lv]) => { const c = COMMUNITY.find(q => q.mon.id === `c-${a}`).mon, l = COMMUNITY.filter(q => q.mon.family === c.family).map(q => normMon(q.mon)).sort((p, q) => p.stage - q.stage); return atLevel(formAt(l, lv), lv); });
+// Dritter Eintrag im Team: eigene Attacken, mit „:2“ dahinter nur zweimal einsetzbar
+const teamAus = l => l.map(([a, lv, zug]) => { const c = COMMUNITY.find(q => q.mon.id === `c-${a}`).mon, l = COMMUNITY.filter(q => q.mon.family === c.family).map(q => normMon(q.mon)).sort((p, q) => p.stage - q.stage); const m = atLevel(formAt(l, lv), lv); return zug ? { ...m, moves: zug.map(z => { const [n, pp] = z.split(':'), q = M(n); return { ...q, fx: { ...q.fx }, ...(pp ? { pp: +pp } : {}), lvl: 1, on: true }; }) } : m; });
 const gymTeam = k => teamAus(GYMS[k].spaet && W.badges[k] && W.story.s >= 5 ? GYMS[k].spaet : GYMS[k].team);
 // Umriss eines Ordens um den Nullpunkt mit Radius r
 function badgePath(g, k, r) {
@@ -2881,6 +2969,7 @@ function gymSheet(k) {
   openSheet(`${head(k === 'liga' ? 'Liga' : `Arena ${g.where}`)}<div class="gym" style="--c:${g.c}"><canvas id="gymc" width="300" height="300"></canvas><div>${badgePic(k, got)}<b>${g.who}</b><small>${got ? `${g.badge} gewonnen` : `Hier gibt es ${k === 'liga' ? 'die' : 'den'} ${g.badge}`}</small></div></div>
     <p>„${shut ? `Das Tor zur Liga öffnet sich erst mit allen 6 Orden. Dir fehlen noch ${6 - n}.` : done ? 'Was für ein Kampf! Komm morgen wieder, dann gibt es eine Revanche.' : got ? g.again : g.say}“</p>
     <p class="muted">${T.length} Fakemon, Level ${Math.min(...lv)} bis ${Math.max(...lv)}. ${[...new Set(T.flatMap(m => m.types))].map(typeTag).join(' ')}</p>${!shut && !done && mine < Math.max(...lv) - 4 ? `<p class="hint">Dein stärkstes Fakemon hat Level ${mine}. Trainiere vielleicht noch etwas.</p>` : ''}
+    ${shut || done ? '' : `<div class="taktik"><b>Taktik</b><p>${g.taktik}</p><p class="muted">Tipp: ${g.tipp}</p></div>`}
     <div class="btns">${shut || done || S.duel ? '' : out ? '<p>Dein Team ist erschöpft. Geh zuerst zur Heilstation.</p>' : btn('gym', 'Herausfordern', k, 'main')}${btn('close', 'Später')}</div>`, 'small');
   drawLeader($('#gymc'), g.look, hash(g.who));
 }
@@ -2898,7 +2987,7 @@ function walkTo(k) { walkHouse(gymHouse(k), GYMS[k].where); }
 // Überreichung nach dem Sieg
 async function award(k, loot) {
   const g = GYMS[k], T = team(); Sound.play('orden');
-  if (k !== 'liga') { const n = badgeCount(); await overlay(`<div class="xp" style="--t:${g.c};--t2:${g.c};--on:#fff"><i class="rays"></i><h2>Du hast den ${g.badge} gewonnen!</h2><div class="bigbadge">${badgePic(k, true)}</div><p>${g.who} schenkt dir dazu ${ballWord(loot.balls)} und ${loot.coins} Münzen. ${n < 6 ? `Noch ${6 - n} ${n === 5 ? 'Orden' : 'Orden'} bis zur Liga.` : 'Das Tor zur Liga nördlich der Alten Ruine steht jetzt offen!'}</p><div class="btns">${btn('next', 'Weiter', '', 'main')}</div></div>`, async () => { await wait(calm ? 0 : 500); OFx.confetti(); OFx.add('wave', '#ffffff', innerWidth / 2, innerHeight * 0.42, { l: 40, s: 180 }); navigator.vibrate?.([40, 60, 120]); }); }
+  if (k !== 'liga') { const n = badgeCount(); await overlay(`<div class="xp" style="--t:${g.c};--t2:${g.c};--on:#fff"><i class="rays"></i><h2>Du hast den ${g.badge} gewonnen!</h2><div class="bigbadge">${badgePic(k, true)}</div><p>${g.who} schenkt dir dazu ${loot.coins} Münzen, ${ballWord(loot.balls)}${loot.items ? `, ${itemListe(loot.items)}` : ''}. ${n < 6 ? `Noch ${6 - n} ${n === 5 ? 'Orden' : 'Orden'} bis zur Liga.` : 'Das Tor zur Liga nördlich der Alten Ruine steht jetzt offen!'}</p><div class="btns">${btn('next', 'Weiter', '', 'main')}</div></div>`, async () => { await wait(calm ? 0 : 500); OFx.confetti(); OFx.add('wave', '#ffffff', innerWidth / 2, innerHeight * 0.42, { l: 40, s: 180 }); navigator.vibrate?.([40, 60, 120]); }); }
   else await overlay(`<div class="xp hall" style="--t:#d99a1c;--t2:#7a1f3d;--on:#fff"><i class="rays"></i><h2>Willkommen in der Ruhmeshalle!</h2><div class="podium">${T.map((m, i) => `<div style="--i:${i}"><div class="xpic">${sprite(m)}</div><b>${esc(m.name)}</b><small>Lv ${m.level}</small></div>`).join('')}</div><p>${esc(S.trainer)} ist der neue Champion. ${T.length > 1 ? 'Diese Fakemon haben' : 'Dieses Fakemon hat'} es möglich gemacht.</p><div class="btns">${btn('next', 'Weiter', '', 'main')}</div></div>`, async (o, ok) => { T.forEach((m, i) => setTimeout(() => ok() && Sound.cry(m), 700 + i * 700)); for (let i = 0; i < 4 && ok(); i++) { OFx.confetti(); await wait(900); } });
   tune();
 }
@@ -3050,8 +3139,8 @@ function storyZiel() {
 // ── Kämpfe ──
 // Zurufe aus dem Kampfskript, jeder höchstens einmal pro Kampf. Merkt sich nebenbei, ob Floria geheilt hat
 function zuruf(B, e) {
-  const w = B.src?.world, g = w?.gym && GYMS[w.gym], k = g?.skript, heil = e.fx === 'heal' && e.side === B.me, stark = e.fx === 'hit' && e.eff > 1 && e.mt && e.side !== B.me; if (!w || !(heil || stark)) return '';
-  if (heil && B.src.mine[e.v.active[B.me]] === FLO) w.gepflegt = 1; const a = heil ? 'heil' : 'stark'; if (!k || B.rief?.[a]) return ''; B.rief = { ...B.rief, [a]: 1 }; return `${esc(g.who)}: „${esc(k[a])}“`;
+  const w = B.src?.world, g = w?.gym && GYMS[w.gym], k = g && { ...g.ruf, ...g.skript }, ich = e.side === B.me, heil = e.fx === 'heal' && ich, stark = e.fx === 'hit' && e.eff > 1 && e.mt && !ich, trank = e.item && !ich, art = !ich && e.fx === 'cast' && g?.gern?.[e.mn], letztes = !ich && e.fx === 'in' && B.state.teams[1 - B.me].length > 1 && alive(B.state.teams[1 - B.me]) < 2; if (!w || !(heil || stark || trank || art || letztes)) return '';
+  if (heil && B.src.mine[e.v.active[B.me]] === FLO) w.gepflegt = 1; const a = trank ? 'trank' : art ? 'art' : letztes ? 'letztes' : heil ? 'heil' : 'stark'; if (!k?.[a] || B.rief?.[a]) return ''; B.rief = { ...B.rief, [a]: 1 }; return `${esc(g.who)}: „${esc(k[a])}“`;
 }
 // Läuft einmal nach jedem Kampf aus der Welt, vor dem Speichern
 function storyNach(B, win) {
@@ -3067,7 +3156,7 @@ async function storyDanach(B) {
 }
 
 // ── Dialoge der Welt ──
-function helpWelt() { openSheet(`${head('So geht’s')}<ul class="notes"><li>Laufe mit dem Steuerkreuz in jede Richtung, auch schräg, oder tippe auf ein Ziel. Leicht gezogen gehst du langsamer.</li><li>Oben steht dein nächstes Ziel. Tippe darauf, dann läufst du hin.</li><li>Im hohen Gras leben Fakemon, die Spieler erschaffen haben. Schwäche sie und wirf einen Fangball.</li><li>Sprich Trainer mit A an. Blaue Namen sind Mitspieler, die gerade nicht da sind, grüne sind live in der Welt.</li><li>In jedem Gebiet steht eine Arena. Besiege alle sechs Leiter, dann öffnet sich die Liga im Norden.</li><li>Die Heilstation im Dorf macht dein Team wieder fit.</li><li>Linde, die Gärtnerin im Dorf, erzählt dir die Geschichte von Floria und der Sonnenkrone.</li><li>Jeder gewonnene Kampf bringt Münzen, Trainer schenken dir dazu Fangbälle. Weitere Fangbälle kaufst du im Laden im Dorf.</li></ul><div class="btns">${btn('close', 'Alles klar', '', 'main')}</div>`, 'small'); }
+function helpWelt() { openSheet(`${head('So geht’s')}<ul class="notes"><li>Laufe mit dem Steuerkreuz in jede Richtung, auch schräg, oder tippe auf ein Ziel. Leicht gezogen gehst du langsamer.</li><li>Oben steht dein nächstes Ziel. Tippe darauf, dann läufst du hin.</li><li>Im hohen Gras leben Fakemon, die Spieler erschaffen haben. Schwäche sie und wirf einen Fangball.</li><li>Sprich Trainer mit A an. Blaue Namen sind Mitspieler, die gerade nicht da sind, grüne sind live in der Welt.</li><li>In jedem Gebiet steht eine Arena. Besiege alle sechs Leiter, dann öffnet sich die Liga im Norden.</li><li>Arenaleiter denken voraus und haben ihre eigene Taktik. Sie steht am Eingang jeder Arena.</li><li>Die Heilstation im Dorf macht dein Team wieder fit. Unterwegs und im Kampf helfen Tränke und Beeren aus deiner Tasche.</li><li>Eine Niederlage kostet dich ein Fünftel deiner Münzen, höchstens 300.</li><li>Linde, die Gärtnerin im Dorf, erzählt dir die Geschichte von Floria und der Sonnenkrone.</li><li>Jeder gewonnene Kampf bringt Münzen, Trainer schenken dir dazu Fangbälle. Bälle, Tränke und Beeren kaufst du im Laden im Dorf.</li></ul><div class="btns">${btn('close', 'Alles klar', '', 'main')}</div>`, 'small'); }
 const KP = 16; // Bildpunkte je Feld auf der Karte
 function mapSheet() {
   const G = wildGroups(); openSheet(`${head('Karte')}<canvas id="mini" width="${MW * KP}" height="${MH * KP}" role="img" aria-label="Übersicht der Welt mit deinem Standort"></canvas><div class="zlist">${Object.entries(ZONES).filter(([, z]) => z.lv).map(([k, z]) => { const l = G.filter(g => g.zone === k), mine = l.filter(g => g.mine), got = l.filter(g => g.got).length; return `<div><div class="row"><b>${z.n}</b><span>Level ${z.lv.join('–')}</span></div><div class="tags">${z.t.map(typeTag).join('')}</div><p class="muted">Arena: ${GYMS[k].who}, ${GYMS[k].badge}${W.badges[k] ? ' gewonnen' : ` (Level ${Math.max(...GYMS[k].team.map(q => q[1]))})`}</p><p class="muted">${got} von ${l.length} gefangen${mine.length ? `. Hier wartet: <b>${mine.map(g => esc(g.forms[0].name)).join(', ')}</b>` : ''}</p></div>`; }).join('')}</div><div class="btns">${btn('wbadge', 'Orden ansehen')}${btn('whelp', 'So geht’s')}</div>`);
@@ -3100,12 +3189,12 @@ function revealWild(m) {
 // ───────────────────────── 8b. SPIELSTAND ONLINE: Sicherung unter einem geheimen Code ─────────────────────────
 // saves/CODE enthält den Stand als Text (s) und jedes Bild einmal (img/Prüfsumme). Wer den Code kennt, kann ihn laden. Auflisten lässt sich nichts.
 const imgKey = i => `${hash(i).toString(36)}${hash(`${i.length}${i.slice(-900)}`).toString(36)}`;
-function snapshot() { return { v: 1, rev: 5, roster: S.roster, partners: S.partners, team: S.team, trainer: S.trainer, mode: S.mode, published: S.published, wild: W.wild, caught: W.caught, hp: W.hp, balls: W.balls, coins: W.coins, beat: W.beat, met: W.met, tour: W.tour < 9 ? W.tour : undefined, badges: W.badges, hall: W.hall, story: W.story, uids: [...new Set([...W.uids, ...(Online.uid ? [Online.uid] : [])])].slice(-20), pos: { x: W.P.x, y: W.P.y, d: W.P.d } }; }
+function snapshot() { return { v: 1, rev: 5, roster: S.roster, partners: S.partners, team: S.team, trainer: S.trainer, mode: S.mode, published: S.published, wild: W.wild, caught: W.caught, hp: W.hp, balls: W.balls, coins: W.coins, items: W.items, beat: W.beat, met: W.met, tour: W.tour < 9 ? W.tour : undefined, badges: W.badges, hall: W.hall, story: W.story, uids: [...new Set([...W.uids, ...(Online.uid ? [Online.uid] : [])])].slice(-20), pos: { x: W.P.x, y: W.P.y, d: W.P.d } }; }
 function applySnapshot(x) {
   const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), list = v => (Array.isArray(v) ? v : []), roster = list(Array.isArray(x) ? x : x?.roster), wild = list(x?.wild); if (!roster.length && !wild.length) throw new Error('leer');
   S.battle = null; store.del('fakemon.battle'); S.draft = null; store.del('fakemon.draft'); const neu = x.rev >= 5 ? l => l : ins3d; S.roster = neu(roster.map(normMon)); S.partners = obj(x.partners); S.team = list(x.team).map(String); if (x.trainer) S.trainer = str(x.trainer, 16) || S.trainer; if (['fair', 'frei'].includes(x.mode)) S.mode = x.mode; S.ask = []; S.given = false; S.slide = 0;
   const uids = list(x.uids).map(String), same = !uids.length || uids.includes(Online.uid); S.published = x.published ? (same ? list(x.published).map(String) : []) : S.published;
-  Object.assign(W, { wild: neu(wild.map(normMon)), caught: obj(x.caught), hp: obj(x.hp), balls: int(x.balls, 0, 99, BALLS), coins: int(x.coins, 0, MAXCOINS, COINS), beat: obj(x.beat), met: x.met !== false, tour: int(x.tour, 0, 9, 9), badges: Object.fromEntries(Object.entries(obj(x.badges)).filter(([k]) => own(GYMS, k))), hall: list(x.hall).slice(0, 10).map(h => ({ d: str(h?.d, 12), t: list(h?.t).slice(0, 3).map(q => ({ n: str(q?.n, 16), l: int(q?.l, 1, 100, 1) })) })), story: normStory(x.story), uids });
+  Object.assign(W, { wild: neu(wild.map(normMon)), caught: obj(x.caught), hp: obj(x.hp), balls: int(x.balls, 0, 99, BALLS), coins: int(x.coins, 0, MAXCOINS, COINS), items: normItems(x.items && obj(x.items)), beat: obj(x.beat), met: x.met !== false, tour: int(x.tour, 0, 9, 9), badges: Object.fromEntries(Object.entries(obj(x.badges)).filter(([k]) => own(GYMS, k))), hall: list(x.hall).slice(0, 10).map(h => ({ d: str(h?.d, 12), t: list(h?.t).slice(0, 3).map(q => ({ n: str(q?.n, 16), l: int(q?.l, 1, 100, 1) })) })), story: normStory(x.story), uids });
   const P = { x: int(x.pos?.x, 0, MW - 1, HOME.x), y: int(x.pos?.y, 0, MH - 1, HOME.y), d: int(x.pos?.d, 0, 3, 2) }; if (SOLID.has(tileAt(P.x, P.y)) || tileAt(P.x, P.y) === 'D') Object.assign(P, HOME); put(P); savePos(); npcCache = null; persist(); pruneCaught();
 }
 const Cloud = {
