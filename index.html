@@ -1850,10 +1850,19 @@ const PANE = [
   () => `<section class="card" id="babil">${builderAbil()}</section>`,
 ];
 const picHtml = () => S.draft.img ? `${sprite(S.draft, false, 'float')}<span class="dhint">${icon('up')} Anderes Bild</span>` : `<span class="ring">${icon('up')}</span><b>Bild auswählen</b><span>Foto, Zeichnung oder PNG. Einfarbiger Hintergrund wird entfernt.</span>`;
+// Selbst erstellte Attacken stehen in den eigenen Fakemon, darum braucht die Sammlung keinen eigenen Speicher. Gleicher Name: die zuletzt angelegte zählt
+function eigeneAttacken() {
+  const l = new Map(); for (const m of [...S.roster, ...W.wild, ...reihe()]) if (m.family !== FLO && !origin(m.family)) for (const x of m.moves) if (!M(x.name) && !['Neue Attacke', 'Attacke'].includes(x.name)) l.set(x.name, x);
+  return [...l.values()];
+}
+function attackenListe(d) {
+  const da = new Set(d.moves.map(x => x.name)), zeile = l => l.filter(x => !da.has(x.name)).sort((a, b) => a.name.localeCompare(b.name, 'de')).map(x => `<option value="${esc(x.name)}">${esc(x.name)} (${TYPES[x.type].n}${x.power ? `, ${x.power}` : ''})</option>`).join(''), eigen = zeile(eigeneAttacken());
+  return eigen ? `<optgroup label="Deine Attacken">${eigen}</optgroup><optgroup label="Alle Attacken">${zeile(MOVES)}</optgroup>` : zeile(MOVES);
+}
 function builderMoves() {
   const d = S.draft, n = activeMoves(d).length, lv = isNew() ? 1 : S.partners[d.family].level, wn = S.partners[d.family]?.wins || 0;
   return `<div class="row"><h2>Attacken</h2><span class="pill">${n} von 4 aktiv</span></div><p class="muted">Vier Attacken sind im Kampf aktiv. Alle anderen lernt dein Fakemon beim Leveln.</p>${btn('suggest', 'Passende Attacken vorschlagen', '', d.moves.length ? 'small' : 'main')}${d.moves.map((m, i) => `<div class="mrow" style="${tcol(m.type)}"><label class="chk"><input type="checkbox" id="mo-${i}" data-m="${i}.on"${m.on ? ' checked' : ''}><span>${knows(m, lv, wn) ? 'aktiv' : m.lvl ? `ab ${m.lvl}` : m.tm}</span></label><button type="button" class="mname" data-act="mopen" data-arg="${i}"><b>${esc(m.name)}</b> ${typeTag(m.type)}<small>${[m.lvl ? `Lv ${m.lvl}` : '', m.tm].filter(Boolean).join(' oder ')} · ${CATS[m.cat]}${m.power ? ` · Stärke ${powOf(m)}` : ''} · ${esc(fxText(m))}</small></button><button type="button" class="x" data-act="mdel" data-arg="${i}" aria-label="${esc(m.name)} entfernen">×</button>${builderMoves.open === i ? moveForm(m, i) : ''}</div>`).join('')}
-    <div class="addrow"><label>Aus der Liste<select id="b-lib"><option value="">Attacke wählen …</option>${[...MOVES].sort((a, b) => a.name.localeCompare(b.name, 'de')).map(m => `<option>${esc(m.name)}</option>`).join('')}</select></label>${btn('mnew', 'Eigene Attacke')}</div>`;
+    <div class="addrow"><label>Aus der Liste<select id="b-lib"><option value="">Attacke wählen …</option>${attackenListe(d)}</select></label>${btn('mnew', 'Eigene Attacke')}</div>`;
 }
 function moveForm(m, i) {
   const e = EFFECTS[m.fx.k], N = (l, k, v, a, b) => `<label>${l}<input type="number" inputmode="numeric" id="mf-${k.replace('.', '-')}" min="${a}" max="${b}" data-m="${i}.${k}" value="${v}"></label>`;
@@ -1914,7 +1923,7 @@ function onBuilder(e) {
     if (p.length > 1) m.fx[p[1]] = v; else m[p[0]] = v;
     if (t.tagName === 'SELECT') { d.moves[i] = normMove({ ...m, power: m.power || 40 }); touch('moves'); $(`#${t.id}`)?.focus(); } else touch();
   } else if (t.dataset.a) { const [i, k] = t.dataset.a.split('.'); d.abilities[i][k] = t.value; if (t.tagName === 'SELECT') { d.abilities = normMon(d).abilities; touch('abil'); $(`#${t.id}`)?.focus(); } else touch(); }
-  else if (t.id === 'b-lib' && t.value) { if (d.moves.length >= 20) return toast('Die Lernliste fasst höchstens 20 Attacken.'); d.moves.push(normMove({ ...M(t.value), lvl: isNew() ? 1 : d.level, on: activeMoves(d).length < 4 })); touch('moves'); }
+  else if (t.id === 'b-lib' && t.value) { if (d.moves.length >= 20) return toast('Die Lernliste fasst höchstens 20 Attacken.'); const x = M(t.value) || eigeneAttacken().find(q => q.name === t.value); if (!x) return; d.moves.push(normMove({ ...structuredClone(x), tm: '', win: 0, lvl: isNew() ? 1 : d.level, on: activeMoves(d).length < 4 })); touch('moves'); }
 }
 // Schlägt Attacken passend zu Typ und Kampfstil vor, verteilt über die Level
 function suggest(d = S.draft) {
