@@ -10,7 +10,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Eigene ungefangene Fakemon erscheinen immer auf Level 1.
 - In jedem Gebiet steht eine Arena (`GYMS`). Sechs Orden öffnen die Liga. Leiter nehmen einmal am Tag eine Revanche an.
 - In der Welt kämpft jedes Fakemon höchstens mit dem Budget seiner Stufe (`capMon`, `CAP`). Gespeicherte Werte bleiben unverändert, im Freien Showkampf unter „Kämpfen“ gelten sie weiterhin voll.
-- `epNeed` und `epGain` bestimmen, wie schnell Fakemon leveln. In der Welt gibt ein Sieg das Anderthalbfache, wer nur zusieht, bekommt 70 Prozent.
+- `epNeed` und `epGain` bestimmen, wie schnell Fakemon leveln. In der Welt gibt ein Sieg das Anderthalbfache, wer nur zusieht, geht ohne EP-Teiler leer aus.
 - Gegner: `aiChoose` nimmt meist die stärkste Attacke, wilde Fakemon handeln in drei von zehn Runden nach Gefühl. Arenaleiter spielen mit `denke` jede Möglichkeit mehrmals zu Ende, ohne deine Wahl zu kennen. In `GYMS` stehen dafür eigene Attacken (`team`, `:2` = zweimal einsetzbar), `klug` (Anteil der durchdachten Runden), `traenke`, `gern` (Lieblingsattacken), `taktik` und `tipp` für die Anzeige und Zurufe in `ruf`. Eingestellt ist das auf rund die Hälfte gewonnener Kämpfe mit einem zufälligen Dreierteam auf dem Level des Leiters.
 - Gegenstände stehen in `ITEMS`, die Vorräte in `W.items`. `mitItem` wendet sie vor der Runde an, danach setzt die Seite aus. Das geht nur in Kämpfen der Welt (`state.tasche`), gegen Trainer höchstens `TASCHE_MAX`-mal. Online-Duelle kennen keine Gegenstände, darum bleibt `ENGINE_V` gleich.
 - Eine Niederlage gegen Trainer oder ein ganz erschöpftes Team kostet `verlust()`. Kämpfe der Geschichte und mit Linde kosten nichts.
@@ -56,6 +56,9 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 
 ## Einstieg und Bedienung
 - Neue Fakemon entstehen auf einer Seite mit Bild, Name und Typ (`viewQuick`, Kennzeichen `quick` am Entwurf). `fillDraft` schlägt Werte, Attacken und Fähigkeit vor. „Anpassen“ und „Bearbeiten“ öffnen den ausführlichen Builder mit sechs Schritten.
+- Alle drei Stufen einer Reihe entstehen in einem Zug. `S.draft` ist die Stufe, die gerade offen ist, `S.draft.mit` enthält die Entwürfe der anderen, `zuStufe` wechselt zwischen ihnen. „Fertig“ speichert alle zusammen, leere Plätze fallen weg. Was in einer Stufe fehlt (Name, Typ, Werte, Attacken), kommt aus `quelle`.
+- Hat eine Stufe schon ein Bild, fragt `neuesFoto` nach, ob das neue Foto für eine freie Stufe ist oder das vorhandene ersetzt.
+- Wer ein Fakemon erst fangen muss, kann seine Stufen trotzdem schon ergänzen (`wildCards`). In `W.wild` stehen dann mehrere Einträge mit derselben `family`.
 - Die Einführung läuft in der Welt mit (`W.tour`: 0 laufen, 1 ins Gras und fangen, 2 geschafft, 9 vorbei). `tourWild` wählt den ersten Gegner passend zum eigenen Typ, der Fangball trifft dabei immer. Trainer sprechen einen erst danach an. Wer die Welt schon kannte, sieht die Einführung nicht.
 - Die Figur läuft stufenlos in jede Richtung (`stride`, `walk`, Tempo in `SPEED`). Genauer Ort ist `W.P.px/py`; `W.P.x/y` ist das Feld darunter und gilt für Gras, Trainer, Spielstand und Netz. Wege (`pathTo`) sind Listen von Feldern.
 - `nextGoal` bestimmt das eine Ziel, das in der Welt oben steht. Antippen läuft hin. Der Kasten öffnet sich bei einem neuen Ziel für ein paar Sekunden (`zielAuf`) und wird dann zur schmalen Zeile, der Pfeil rechts klappt ihn ganz ein (`zielklapp`).

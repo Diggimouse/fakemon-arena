@@ -46,7 +46,7 @@ label{display:grid;gap:5px;font-size:15px;font-weight:700}input,select,textarea{
 .hname{position:relative;display:grid;gap:9px}.hname h2{font-size:34px;font-weight:800;letter-spacing:-.03em;overflow-wrap:anywhere;text-shadow:0 2px 14px #10180a99}.hero .pill{background:#141c0b80;color:#fff}
 .hpic{position:relative;border:0;background:none;padding:0;width:min(230px,66%);margin:auto}.shadow{position:absolute;left:14%;right:14%;bottom:-1%;height:9%;border-radius:50%;background:radial-gradient(closest-side,#10180a99,#10180a00)}.hpic .spr{position:relative}
 .hbox{position:relative;background:#fffef6e0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid #ffffffb3;color:var(--ink);border-radius:24px;padding:14px;display:grid;gap:12px}.hbox .btn{flex:1;white-space:nowrap;padding-inline:12px}.ep{display:grid;gap:6px;font-size:15px}.ep span{color:var(--mut)}.ep .track i{background:linear-gradient(90deg,#ffb020,var(--hot))}
-.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stages button{border:2px solid transparent;border-radius:16px;background:var(--soft);padding:6px 4px;display:grid;justify-items:center;align-content:center;gap:2px;min-height:84px;font-weight:700;line-height:1.2}.stages .spr{width:50px}.stages .cur{border-color:var(--ink)}.stages .lock .spr{filter:brightness(0) opacity(.28)}.stages .st0{border:2px dashed #b9afb9;background:none;color:var(--mut)}.stages.big .spr{width:74px}.stages.big button{min-height:130px;background:#fff}.stages.big .cur{border-color:var(--hot)}
+.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stages button{border:2px solid transparent;border-radius:16px;background:var(--soft);padding:6px 4px;display:grid;justify-items:center;align-content:center;gap:2px;min-height:84px;font-weight:700;line-height:1.2}.stages .spr{width:50px}.stages .cur{border-color:var(--ink)}.stages .lock .spr{filter:brightness(0) opacity(.28)}.stages .st0{border:2px dashed #b9afb9;background:none;color:var(--mut)}.stages.big .spr{width:74px}.stages.big button{min-height:130px;background:#fff}.stages.big .cur{border-color:var(--hot)}.reihe3.big button{min-height:96px}.reihe3.big .spr{width:54px}.reihe3 .ic{width:26px;height:26px}.reihe3.big .st0:not(.cur){background:none}.fotowahl{display:block;margin:0 auto;max-width:100%;max-height:min(260px,34vh);border-radius:22px}.stapel{display:grid;gap:10px}
 .addhero{border:2px dashed #8b9276;background:var(--karte);color:var(--ink);grid-template-rows:auto;align-content:center;justify-items:center;text-align:center;font-size:16px}.addhero b{font:700 24px var(--head)}.ring{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--rot);box-shadow:0 0 0 7px #d5263f2e;color:#fff;margin-bottom:8px}.ring .ic{width:38px;height:38px}
 .dots{display:flex;justify-content:center}.dots button{border:0;background:none;padding:10px 5px}.dots button::before{content:"";display:block;width:9px;height:9px;border-radius:9px;background:#cfc5cd;transition:width .3s}.dots .on::before{width:26px;background:var(--ink)}.foot{justify-content:center}
 /* Kämpfen */
@@ -118,7 +118,7 @@ dialog{border:0;background:linear-gradient(#fbfaf1,#efedde);color:var(--ink);pad
 .wallet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wallet>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px;background:#fffef8;box-shadow:inset 0 0 0 1px var(--line);border-radius:20px;padding:12px 14px;line-height:1.2}.wallet i{width:40px;height:40px;grid-row:1/3}.wallet b{font:800 24px/1.1 var(--head)}.wallet small{color:var(--mut);font-size:14px}
 .offers{display:grid;gap:10px}.offer{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fffef8;box-shadow:inset 0 0 0 1px var(--line);border-radius:20px;padding:10px 12px}.offer .pile{display:flex;flex-wrap:wrap;justify-content:center;padding:4px 6px 0 0}.offer .pile i{width:28px;height:28px;margin:-6px -6px 0 0}.offer b{display:block;font:700 17px/1.25 var(--head)}.offer small{color:var(--mut);font-size:14px}.offer .btn{display:flex;align-items:center;gap:7px;min-width:88px;justify-content:center}.offer .btn .coin{width:22px;height:22px}.btn.main:disabled{background:#d9d3dd;color:#5e5668;opacity:1;box-shadow:none}.btn:disabled :is(.coin,.mball){filter:grayscale(1);opacity:.6}.won{display:flex;flex-wrap:wrap;gap:8px}.won span{display:inline-flex;align-items:center;gap:7px;background:#ffffffc0;border-radius:99px;padding:6px 14px 6px 8px;font-weight:700}.won i{width:24px;height:24px}.earn{display:grid;gap:6px}.earn p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.earn p b{white-space:nowrap}
 .ding{display:block;aspect-ratio:1;background:url(bilder/dinge.webp?v=16) calc(var(--k)*25%) 0/500% 100% no-repeat}.offer .ding{width:62px;margin:auto}.offer .btn:not(.main):disabled{opacity:.4}.tile .ding{width:54px}.tile small{color:var(--mut)}.won .ding{width:28px}@media(max-width:380px){.tile:has(.ding){grid-template-columns:40px minmax(0,1fr);gap:6px}.tile .ding{width:40px}.offer{grid-template-columns:62px minmax(0,1fr) auto;gap:10px}.offer .ding{width:54px}}.taktik{background:#fffef8;box-shadow:inset 0 0 0 1px var(--line);border-radius:16px;padding:10px 14px;display:grid;gap:4px}.taktik b{font-family:var(--head)}
-.wildbox{margin-top:16px}.wrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 12px;align-items:center;background:#fff;border-radius:18px;padding:10px}.wrow small{display:block;color:var(--mut)}.wrow .btns{grid-column:1/-1}.wrow .btn:not(.ghost){background:var(--soft)!important}
+.wildbox{margin-top:16px}.wrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 12px;align-items:center;background:#fff;border-radius:18px;padding:10px}.wrow small{display:block;color:var(--mut)}.wrow :is(.btns,.stages){grid-column:1/-1}.wrow .stages button{min-height:72px;min-width:0}.wrow .stages small{color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.wrow .btn:not(.ghost){background:var(--soft)!important}
 .scene .cball{position:absolute;width:34px;height:34px;margin:-17px;z-index:4}.scene .cball::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px #1f2618}.scene .cball.open{background:linear-gradient(var(--hot) 0 30%,#fff 30% 70%,#eee 70%);box-shadow:0 0 0 2px #1f2618,0 0 26px 12px #ffd9c8}.scene .cball.ok{filter:brightness(1.15) drop-shadow(0 0 10px #ffd84a)}.catch{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:2px}.catch .btn.main{min-height:52px;font-size:17px}
 .gym{display:flex;align-items:center;gap:14px;border-radius:24px;padding:10px 16px;color:#fff;background:linear-gradient(140deg,var(--c),color-mix(in oklab,var(--c),#1f2618 45%))}.gym canvas{width:138px;height:138px;flex:none}.gym>div{display:grid;gap:4px;justify-items:start}.gym b{font:700 22px/1.15 var(--head)}.gym .badge{width:58px}.gym small{font-size:14px;font-weight:600}
 .badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.badges button{border:0;border-radius:22px;background:#fffef8;box-shadow:inset 0 0 0 1px var(--line);padding:12px 8px;display:grid;justify-items:center;gap:3px;text-align:center;line-height:1.25}.badges button:last-child{grid-column:1/-1}.badges .badge{width:84px}.badge{display:block;aspect-ratio:1;background:url(bilder/orden.webp?v=16) calc(var(--k)*100%/6) 0/700% 100% no-repeat}.badge.offen{filter:grayscale(1) contrast(.8) brightness(1.08);opacity:.62}.bigbadge{width:min(230px,60vw)}.bigbadge .badge{width:100%;filter:drop-shadow(0 14px 22px #1f261855)}
@@ -1441,7 +1441,7 @@ const S = {
   roster: (saved?.roster || []).map(normMon), partners: saved?.partners || {}, trainer: saved?.trainer || 'Trainer', mode: saved?.mode || 'fair', team: saved?.team || [], published: saved?.published || [], ask: saved?.ask || [], given: !!saved?.given, invite: store.get('fakemon.invite'),
   filter: { stage: '', type: '', lmin: 1, lmax: 100, fair: '' }, draft: store.get('fakemon.draft'), step: 0, slide: 0, duel: null, battle: null,
 };
-if (S.draft && !own(S.partners, S.draft.family) && !S.roster.some(m => m.family === S.draft.family)) S.draft.level = 1;
+if (S.draft && !own(S.partners, S.draft.family) && !S.roster.some(m => m.family === S.draft.family)) for (const d of [S.draft, ...(S.draft.mit || [])]) d.level = 1;
 const byId = id => S.roster.find(m => m.id === id);
 const families = () => [...new Set(S.roster.map(m => m.family))];
 const forms = f => S.roster.filter(m => m.family === f).sort((a, b) => a.stage - b.stage);
@@ -1783,23 +1783,46 @@ Online.onchange = () => { if (Online.status === 'an') Cloud.sync(); cloudRefresh
 const STEPS = ['Bild', 'Pokédex', 'Entwicklung', 'Werte', 'Attacken', 'Fähigkeiten'];
 const ROLES = { Angreifer: [0.9, 1.4, 0.8, 1, 0.8, 1.1], Magier: [0.9, 0.7, 0.8, 1.45, 1.05, 1.1], Verteidiger: [1.25, 0.85, 1.35, 0.75, 1.2, 0.6], Flitzer: [0.85, 1.1, 0.7, 1.1, 0.75, 1.5], Ausgewogen: [1, 1, 1, 1, 1, 1] };
 const blank = () => ({ ...normMon({ id: newId(), family: newId(), nr: Math.max(0, ...S.roster.concat(W.wild).map(m => m.nr)) + 1, name: 'Neues Fakemon', types: ['normal'], stage: 1, evo: 'ab Level 16', level: 1, filter: 'orig', base: { hp: 50, atk: 50, def: 50, spa: 50, spd: 50, ini: 50 }, moves: [], abilities: [] }), name: '', quick: true, untyped: true }); // quick = nur Bild, Name und Typ, den Rest ergänzt fillDraft
-let rawFile = null, cutOn = true, stepDir = 1;
+let rawFile = null, cutOn = true, stepDir = 1; const rohe = new Map(); // rohe = Originaldatei je Entwurf, solange die Seite offen ist
 const applyRole = (d, r) => { const [lo, hi] = BUDGET[d.stage], g = Math.round((lo + hi) / 2 / 6); Object.keys(STATS).forEach((s, i) => { d.base[s] = Math.round(g * ROLES[r][i] / 5) * 5; }); };
-// Schlägt alles vor, was der schnelle Einstieg nicht abfragt. Eine weitere Stufe bringt Werte und Attacken schon mit.
-function fillDraft() {
-  const d = S.draft; if (!d.quick) return; delete d.quick; delete d.untyped; const t = TYPES[d.types[0]].n, r = prng(hash(d.id)), l = Object.keys(ROLES);
-  if (!d.moves.length) { applyRole(d, l[Math.floor(r() * l.length)]); d.height = Math.round(3 + r() * 7) / 10; d.weight = Math.round(20 + r() * 130) / 10; d.abilities = [{ name: `${t}kraft`, note: '', hook: 'pinch', p: d.types[0] }]; suggest(); }
-  if (!d.species) d.species = `${t}-Fakemon`; store.set('fakemon.draft', d);
+// Eine Reihe wird zusammen bearbeitet: S.draft ist die Stufe, die gerade offen ist, S.draft.mit sind die Entwürfe der anderen
+const reihe = () => [S.draft, ...(S.draft.mit || [])].sort((a, b) => a.stage - b.stage), fertigDa = n => formsAny(S.draft.family).find(m => m.stage === n), stufe = n => reihe().find(d => d.stage === n) || fertigDa(n);
+const leer = d => !!d.quick && !d.img && !str(d.name, 16);
+// Woher eine Stufe Typ, Werte und Attacken nimmt: von der nächsten darunter, sonst von einer fertigen darüber
+const quelle = d => [d.stage - 1, d.stage - 2, d.stage + 1, d.stage + 2].map(stufe).find(q => q && (q.stage < d.stage ? !leer(q) : !q.quick));
+const stufenName = d => { const q = quelle(d), n = q && (str(q.name, 16) || stufenName(q)); return n ? `${n.replace(/ \d$/, '').slice(0, 13).trim()} ${d.stage}` : ''; };
+function neueStufe(f, n) {
+  const alle = [...formsAny(f), ...(S.draft?.family === f ? reihe() : [])], q = alle.find(m => m.stage === n - 1) || alle[0];
+  return { ...blank(), family: f, nr: Math.max(0, ...S.roster.concat(W.wild, alle).map(m => m.nr)) + 1, stage: n, evo: n < 3 ? `ab Level ${n * 18}` : '', level: S.partners[f]?.level || 1, ...(q && !q.untyped ? { types: [...q.types], untyped: undefined } : {}) };
+}
+// Andere Stufe öffnen. Was in der bisherigen steht, bleibt im Entwurf
+function zuStufe(n) {
+  n = +n; if (n === S.draft.stage) return; if (takeImage.busy) return toast('Das Bild wird noch verarbeitet. Einen Moment.');
+  const alle = reihe(), da = alle.find(d => d.stage === n), d = da || structuredClone(fertigDa(n) || neueStufe(S.draft.family, n)), q = alle.find(x => !x.untyped); if (d.untyped && q) { d.types = [...q.types]; delete d.untyped; }
+  const mit = alle.filter(x => x !== d && !(leer(x) && x.stage > 1)); for (const x of mit) delete x.mit; stepDir = n > S.draft.stage ? 1 : -1; S.draft = d; d.mit = mit; S.step = 0; rawFile = rohe.get(d.id) || null; builderMoves.open = -1; touch(); render(); scrollTo(0, 0);
+}
+function stufeWeg() { const l = reihe().filter(d => d !== S.draft); if (!l.length) return; for (const d of l) delete d.mit; S.draft = l[0]; S.draft.mit = l.slice(1); rawFile = rohe.get(l[0].id) || null; S.step = 0; touch(); render(); }
+const stufenLeiste = () => `<div class="stages big reihe3" role="group" aria-label="Stufen dieser Reihe">${[1, 2, 3].map(n => { const q = stufe(n), voll = q && (q.img || !q.quick), lv = n > 1 && stufe(n - 1) ? evoLevel(stufe(n - 1)) : 0; return `<button type="button" class="${n === S.draft.stage ? 'cur' : ''}${voll ? '' : ' st0'}" data-act="zuStufe" data-arg="${n}" aria-pressed="${n === S.draft.stage}">${voll ? sprite(q) : icon('plus')}<small>Stufe ${n}${lv ? `<br>ab Level ${lv}` : ''}</small></button>`; }).join('')}</div>`;
+// Schlägt alles vor, was der schnelle Einstieg nicht abfragt. Eine weitere Stufe übernimmt Werte und Attacken von der anderen, passend zu ihrem Budget
+function fillDraft(d = S.draft) {
+  if (!d.quick) return; const q = quelle(d); if (q?.quick) fillDraft(q);
+  if (d.untyped && q) d.types = [...q.types]; if (!str(d.name, 16)) d.name = stufenName(d); delete d.quick; delete d.untyped; const t = TYPES[d.types[0]].n, r = prng(hash(d.id)), l = Object.keys(ROLES);
+  if (!d.moves.length && q) {
+    const k = (BUDGET[d.stage][0] + BUDGET[d.stage][1]) / 2 / bst(q), hoch = d.stage > q.stage, n = Math.abs(d.stage - q.stage), g = normMon(q); for (const s in STATS) d.base[s] = clamp(Math.round(g.base[s] * k / 5) * 5, 1, 255);
+    Object.assign(d, { moves: g.moves, abilities: g.abilities, species: g.species, height: Math.round(g.height * (hoch ? 1.5 : 0.6) ** n * 10) / 10, weight: Math.round(g.weight * (hoch ? 2 : 0.45) ** n * 10) / 10 });
+  } else if (!d.moves.length) { applyRole(d, l[Math.floor(r() * l.length)]); d.height = Math.round(3 + r() * 7) / 10; d.weight = Math.round(20 + r() * 130) / 10; d.abilities = [{ name: `${t}kraft`, note: '', hook: 'pinch', p: d.types[0] }]; suggest(d); }
+  if (!d.species) d.species = `${t}-Fakemon`; store.set('fakemon.draft', S.draft);
 }
 const typePick = () => `<div class="tpick">${Object.keys(TYPES).map(t => `<button type="button" class="type" style="${tcol(t)}" aria-pressed="${!S.draft.untyped && S.draft.types.includes(t)}" data-act="type" data-arg="${t}">${TYPES[t].n}</button>`).join('')}</div>`;
 function viewQuick() {
-  const d = S.draft, more = d.moves.length > 0;
-  return `<header class="top"><h1>${more ? `Stufe ${d.stage} hinzufügen` : 'Neues Fakemon'}</h1><button type="button" class="chip whole" data-act="discard">Abbrechen</button></header>
-  <form class="builder quick" data-form="save"><label class="drop" id="bpic" style="${skin(d)}">${picHtml()}<input type="file" id="b-file" accept="image/*"></label>
-    ${bf('Name', 'name', 'maxlength="16" required autocomplete="off" placeholder="Wie heißt es?"')}
+  const d = S.draft, da = formsAny(d.family).length > 0, q = quelle(d), auto = stufenName(d), weg = reihe().length > 1 && !leer(d);
+  return `<header class="top"><h1>${da ? `Stufe ${d.stage} hinzufügen` : 'Neues Fakemon'}</h1><button type="button" class="chip whole" data-act="discard">Abbrechen</button></header>
+  <form class="builder quick" data-form="save">${stufenLeiste()}
+    <label class="drop" id="bpic" style="${skin(d)}">${picHtml()}<input type="file" id="b-file" accept="image/*"></label>
+    ${bf('Name', 'name', `maxlength="16" autocomplete="off" placeholder="${auto ? `Ohne Eingabe: ${esc(auto)}` : 'Wie heißt es?'}"`)}
     <div class="stack"><b>Typ <span class="muted">(einer oder zwei)</span></b>${typePick()}</div>
     ${d.img ? lookPick(d, !!rawFile) : ''}
-    <p class="muted">${more ? 'Werte und Attacken übernimmt die App von der anderen Stufe und passt die Stärke an.' : 'Werte, Attacken und Fähigkeit schlägt die App vor. Alles lässt sich später ändern.'}</p>
+    <p class="muted">${q ? 'Werte und Attacken übernimmt die App von der anderen Stufe und passt die Stärke an.' : 'Tippe oben auf Stufe 2 oder 3, wenn du gleich weitere Fotos hinzufügen willst. Das geht auch später. Werte und Attacken schlägt die App vor.'}</p>${weg ? btn('stufeWeg', `Stufe ${d.stage} weglassen`, '', 'ghost') : ''}
     <div class="live" id="live">${live()}</div></form>`;
 }
 function viewBuilder() {
@@ -1814,11 +1837,12 @@ const isNew = () => !S.partners[S.draft.family];
 // Im Fakemon-Look wird der Hintergrund immer entfernt, sonst nach Wahl
 const lookPick = (d, cut) => `<label>Look<select id="b-filter" data-f="filter">${opts(LOOKS, d.filter === 'fertig' ? 'orig' : d.filter)}</select></label>${IN3D.has(d.filter) || !cut ? '' : `<label class="sw"><input type="checkbox" id="b-cut"${cutOn ? ' checked' : ''}${rawFile ? '' : ' disabled'}><span>Hintergrund entfernen</span></label>`}`;
 const PANE = [
-  () => { const d = S.draft; return `<label class="drop" id="bpic" style="${skin(d)}">${picHtml()}<input type="file" id="b-file" accept="image/*"></label>
+  () => { const d = S.draft; return `${stufenLeiste()}<label class="drop" id="bpic" style="${skin(d)}">${picHtml()}<input type="file" id="b-file" accept="image/*"></label>
     <section class="card">${bf('Name', 'name', 'maxlength="16" required')}${d.img ? `<div class="opts2">${lookPick(d, true)}${btn('noimg', 'Bild entfernen', '', 'ghost')}</div>` : ''}</section>`; },
   () => { const d = S.draft; return `<section class="card"><h2>Typ</h2><p class="muted">Wähle einen oder zwei Typen.</p>${typePick()}</section>
     <section class="card"><h2>Pokédex-Eintrag</h2><label>Beschreibung<textarea id="b-desc" data-f="desc" maxlength="280" rows="4" placeholder="Was macht dein Fakemon besonders?">${esc(d.desc)}</textarea></label><div class="grid">${bf('Nummer', 'nr', nu(0, 9999))}${bf('Spezies', 'species', 'maxlength="32" placeholder="z. B. Weinberg-Fakemon"')}${bf('Größe (m)', 'height', nu(0, 99, 0.1))}${bf('Gewicht (kg)', 'weight', nu(0, 9999, 0.1))}</div><details><summary>Fertigen Pokédex-Text einfügen</summary><p class="muted">Schreib oder kopier Zeilen wie „Typ: Pflanze/Boden“ oder „Größe: 1,6 m“. Die App füllt die Felder daraus.</p><textarea id="b-paste" rows="6" placeholder="Name: …&#10;Typ: …&#10;Größe: …&#10;Gewicht: …&#10;Beschreibung: …"></textarea>${btn('paste', 'Felder ausfüllen')}</details></section>`; },
-  () => { const d = S.draft, l = forms(d.family).filter(m => m.id !== d.id), n = isNew(); return `<section class="card"><h2>Entwicklung</h2><p class="muted">Eine Reihe hat bis zu drei Stufen mit eigenem Bild. Die weiteren Stufen lädst du nach dem Speichern hoch.</p><div class="stages big">${[1, 2, 3].map(s => { const q = l.find(m => m.stage === s); return `<button type="button" class="${s === d.stage ? 'cur' : ''}" data-act="setstage" data-arg="${s}"${q ? ' disabled' : ''}>${q ? sprite(q) : s === d.stage ? sprite(d) : icon('plus')}<small>Stufe ${s}<br>${STAGE[s]}</small></button>`; }).join('')}</div>
+  () => { const d = S.draft, n = isNew(), frei = [1, 2, 3].filter(x => x === d.stage || !stufe(x)); return `<section class="card"><h2>Entwicklung</h2><p class="muted">Eine Reihe hat bis zu drei Stufen mit eigenem Bild. Tippe auf eine Stufe, um ihr Bild hinzuzufügen oder zu ändern.</p>${stufenLeiste()}
+    ${frei.length > 1 ? `<label>Dieses Bild ist<select id="b-stage">${frei.map(x => `<option value="${x}"${x === d.stage ? ' selected' : ''}>Stufe ${x}, ${STAGE[x]}</option>`).join('')}</select></label>` : ''}
     ${d.stage < 3 ? bf('Entwickelt sich weiter …', 'evo', 'maxlength="40" placeholder="z. B. ab Level 36"') + '<p class="muted">Mit „ab Level 36“ schaltet das Training die nächste Stufe frei. Bei anderen Bedingungen, etwa einem Stein, entscheidest du selbst.</p>' : ''}</section>
     <section class="card"><h2>Level</h2>${n ? '<p>Dein Fakemon startet auf <b>Level 1</b> und steigt durch Kämpfe auf.</p>' : `<p>Diese Reihe ist auf <b>Level ${S.partners[d.family].level}</b>. Es steigt durch Kämpfe.</p>`}</section>`; },
   () => { const d = S.draft; return `<section class="card"><h2>Kampfstil</h2><div class="btns roles">${Object.keys(ROLES).map(r => btn('role', r, r, 'small')).join('')}</div><div id="bradar">${radar(d)}</div>${Object.keys(STATS).map(s => `<label class="slide"><span>${STATS[s]}</span><input id="b-${s}" type="range" min="1" max="200" data-stat="${s}" value="${d.base[s]}"><input id="bn-${s}" type="number" inputmode="numeric" min="1" max="255" data-stat="${s}" value="${d.base[s]}" aria-label="${STATS[s]} als Zahl"></label>`).join('')}${btn('fit', 'Auf Stufen-Budget bringen')}</section>`; },
@@ -1851,8 +1875,16 @@ function touch(part) {
   store.set('fakemon.draft', S.draft); const put = (s, h) => { const e = $(s); if (e) e.innerHTML = h; }; put('#live', live());
   if (part === 'moves') put('#bmoves', builderMoves()); if (part === 'abil') put('#babil', builderAbil()); if (part === 'radar') put('#bradar', radar(S.draft));
 }
-function edit(m) { S.draft = structuredClone(m); S.step = 0; stepDir = 1; rawFile = null; builderMoves.open = -1; live.open = false; store.set('fakemon.draft', S.draft); closeSheet(); go('builder'); scrollTo(0, 0); }
-async function takeImage(file) { const d = S.draft; takeImage.busy = true; try { const r = await importImage(file, cutOn); if (S.draft !== d) return; rawFile = file; if (!d.img || d.filter === 'fertig') d.filter = 'orig'; d.img = r.img; if (cutOn && !r.cut) toast('Der Hintergrund ist nicht einfarbig, deshalb bleibt er im Bild.'); touch(); render(); anim($('#bpic .spr'), [{ transform: 'scale(.3) rotate(-14deg)', opacity: 0 }, { transform: 'scale(1.1) rotate(3deg)', opacity: 1, offset: 0.65 }, { transform: 'none' }], { duration: 650 }); } catch (e) { toast(e.message); } finally { takeImage.busy = false; } }
+function edit(m) { S.draft = structuredClone(m); S.step = 0; stepDir = 1; rawFile = null; rohe.clear(); builderMoves.open = -1; live.open = false; store.set('fakemon.draft', S.draft); closeSheet(); go('builder'); scrollTo(0, 0); }
+async function takeImage(file) { const d = S.draft; takeImage.busy = true; try { const r = await importImage(file, cutOn); if (S.draft !== d) return; rawFile = file; rohe.set(d.id, file); if (!d.img || d.filter === 'fertig') d.filter = 'orig'; d.img = r.img; if (cutOn && !r.cut) toast('Der Hintergrund ist nicht einfarbig, deshalb bleibt er im Bild.'); touch(); render(); anim($('#bpic .spr'), [{ transform: 'scale(.3) rotate(-14deg)', opacity: 0 }, { transform: 'scale(1.1) rotate(3deg)', opacity: 1, offset: 0.65 }, { transform: 'none' }], { duration: 650 }); } catch (e) { toast(e.message); } finally { takeImage.busy = false; } }
+// Hat die Stufe schon ein Bild, fragt die App erst nach, damit ein Foto für die nächste Stufe nicht das vorhandene ersetzt
+let foto = null;
+function neuesFoto(file) {
+  const d = S.draft, frei = [1, 2, 3].filter(n => n !== d.stage && !(stufe(n) && (stufe(n).img || !stufe(n).quick))); if (!(d.img || !d.quick) || !frei.length) return takeImage(file);
+  if (foto) URL.revokeObjectURL(foto.url); foto = { file, url: URL.createObjectURL(file) }; $('#b-file').value = '';
+  openSheet(`${head('Wofür ist das Foto?')}<img class="fotowahl" src="${foto.url}" alt="Gewähltes Foto"><div class="stapel">${frei.sort((a, b) => (a < d.stage) - (b < d.stage) || a - b).map((n, i) => btn('fotoFuer', `Für Stufe ${n}`, n, i ? '' : 'main')).join('')}${btn('fotoFuer', `Bild von Stufe ${d.stage} ersetzen`, d.stage, 'ghost')}</div>`, 'small');
+}
+function fotoFuer(n) { const f = foto; foto = null; closeSheet(); if (!f || !S.draft) return; URL.revokeObjectURL(f.url); zuStufe(n); takeImage(f.file); }
 // Liest „Feld: Wert“-Zeilen aus einem Pokédex-Text
 function readDex(text) {
   const d = S.draft, hit = [], T = Object.keys(TYPES), key = /^\s*[-•*]?\s*(name|nr|nummer|pokédex-nr|spezies|kategorie|art|typ(?:en)?|größe|gewicht|beschreibung|pokédex(?:-eintrag)?|entwicklung|level|fähigkeit(?:en)?|kp|angriff|verteidigung|spez\.?-?\s?(?:angriff|angr\.?)|spezial-?angriff|spez\.?-?\s?(?:verteidigung|vert\.?)|spezial-?verteidigung|initiative)\s*[:=]\s*(.*)$/i; let last = '';
@@ -1870,7 +1902,7 @@ function readDex(text) {
   return hit;
 }
 function onBuilder(e) {
-  const t = e.target, d = S.draft; if (!d) return;
+  const t = e.target, d = S.draft; if (!d) return; if (t.id === 'b-stage') return ACT.setstage(t.value);
   if (t.id === 'b-cut') { cutOn = t.checked; if (rawFile) takeImage(rawFile); }
   else if (t.dataset.f) { const k = t.dataset.f, v = t.value; if (['nr', 'height', 'weight', 'level'].includes(k)) { if (v !== '') d[k] = +v; } else d[k] = v; touch(); if (k === 'filter') { render(); $('#b-filter')?.focus({ preventScroll: true }); } }
   else if (t.dataset.stat) { const s = t.dataset.stat; if (t.value === '') return; d.base[s] = clamp(+t.value, 1, 255); (t.type === 'range' ? $(`#bn-${s}`) : $(`#b-${s}`)).value = d.base[s]; touch('radar'); }
@@ -1885,8 +1917,8 @@ function onBuilder(e) {
   else if (t.id === 'b-lib' && t.value) { if (d.moves.length >= 20) return toast('Die Lernliste fasst höchstens 20 Attacken.'); d.moves.push(normMove({ ...M(t.value), lvl: isNew() ? 1 : d.level, on: activeMoves(d).length < 4 })); touch('moves'); }
 }
 // Schlägt Attacken passend zu Typ und Kampfstil vor, verteilt über die Level
-function suggest() {
-  const d = S.draft, phys = d.base.atk >= d.base.spa, fit = MOVES.filter(m => d.types.includes(m.type) || m.type === 'normal'), dmg = fit.filter(m => m.power && m.fx.k !== 'recharge' && m.fx.k !== 'level' && (m.cat === (phys ? 'phys' : 'spez') || d.types.includes(m.type))).sort((a, b) => a.power - b.power || a.name.localeCompare(b.name)), st = fit.filter(m => !m.power && !['heal', 'bide', 'counter'].includes(m.fx.k)), other = MOVES.filter(m => m.power >= 75 && m.power <= 90 && !fit.includes(m) && m.cat === (phys ? 'phys' : 'spez'));
+function suggest(d = S.draft) {
+  const phys = d.base.atk >= d.base.spa, fit = MOVES.filter(m => d.types.includes(m.type) || m.type === 'normal'), dmg = fit.filter(m => m.power && m.fx.k !== 'recharge' && m.fx.k !== 'level' && (m.cat === (phys ? 'phys' : 'spez') || d.types.includes(m.type))).sort((a, b) => a.power - b.power || a.name.localeCompare(b.name)), st = fit.filter(m => !m.power && !['heal', 'bide', 'counter'].includes(m.fx.k)), other = MOVES.filter(m => m.power >= 75 && m.power <= 90 && !fit.includes(m) && m.cat === (phys ? 'phys' : 'spez'));
   const list = [...new Set([M('Tackle'), ...dmg.filter(m => d.types.includes(m.type)).slice(0, 5), ...dmg.filter(m => m.type === 'normal').slice(0, 3), ...st.slice(0, 2), other[hash(d.name) % other.length]])].filter(m => !d.moves.some(x => x.name === m.name)).slice(0, 10).sort((a, b) => (a.power || 50) - (b.power || 50));
   d.moves = [...d.moves, ...list.map((m, i) => normMove({ ...m, lvl: i < 3 ? 1 : Math.min(60, Math.round((m.power || 45) * 0.62 - 20 + i)), on: false }))].slice(0, 20); let n = activeMoves(d).length; const lv = isNew() ? 1 : S.partners[d.family].level;
   [...d.moves].sort((a, b) => (b.lvl <= lv) - (a.lvl <= lv) || (b.lvl <= lv ? b.lvl - a.lvl : a.lvl - b.lvl)).forEach(m => { if (!m.on && n < 4 && m.lvl <= lv && knows(m, lv)) { m.on = true; n++; } }); touch('moves');
@@ -2193,7 +2225,7 @@ async function evolveShow(f) {
   if (moment) await nachMoment(moment, yes, b);
 }
 function reveal(m) {
-  const first = families().length === 1 && forms(m.family).length === 1, more = m.stage < 3 && !forms(m.family).some(x => x.stage === m.stage + 1);
+  const first = families().length === 1 && forms(m.family)[0] === m, more = m.stage < 3 && !forms(m.family).some(x => x.stage === m.stage + 1);
   return overlay(`<div class="xp" style="${skin(m)}"><i class="rays"></i><h2>${esc(m.name)} ist da!</h2><div class="flipin">${card(m, 'tilt')}</div><div class="btns">${S.invite ? btn('next', 'Zum Duell', 'duell', 'main') : first ? btn('next', 'Ab in die Welt', 'welt', 'main') : btn('next', 'Fertig', '', 'main')}${first || !more ? btn('next', 'Pokédex ergänzen', 'dex') : btn('next', `Stufe ${m.stage + 1} hochladen`, 'stage')}</div></div>`, async () => { await wait(calm ? 0 : 620); OFx?.confetti(); Sound.fx('caught'); Sound.cry(m); })
     .then(v => { if (v === 'stage') ACT.stage(`${m.family}:${m.stage + 1}`); else if (v === 'dex') { edit(byId(m.id)); S.step = 1; render(); } else if (v === 'welt') go('welt'); else if (S.invite) askInvite(S.invite.c); });
 }
@@ -2252,13 +2284,13 @@ const ACT = {
   wtalk: interact, zielklapp, profil: profilSheet, bag: bagSheet, teilerAn: () => { teilerAn(); bagSheet(); }, buy: buyBalls, buyItem, gib: gibSheet, gibAn, toShop: () => walkHouse(shop(), 'Laden in Startheim'), wmap: mapSheet, wnet: netSheet, whelp: helpWelt, goal: goGoal, tourskip: () => tourTo(9), wcall: u => { closeSheet(); setTimeout(() => Net.challenge(u)); }, wquit: () => S.duel?.quit?.(), ball: throwBall,
   flee: () => { const B = S.battle; if (!B || B.busy) return; B.over = { win: false, void: true, text: 'Du bist entkommen.' }; B.state.phase = 'end'; worldAfter(B); S.battle = null; store.del('fakemon.battle'); go('welt'); },
   free: async f => { const on = !isFree(f), m = formsAny(f)[0]; try { await setFree(f, on); if (insp && $('#sheet').open) drawInspect(); if (route() === 'roster') render(); toast(on ? `${m.name} lebt jetzt für alle in der Welt.` : `${m.name} ist für andere nicht mehr zu sehen.`); } catch { toast('Das hat nicht geklappt. Prüfe die Verbindung.'); } },
-  wdel: id => ask('Fakemon löschen?', `${anyId(id).name} verschwindet aus der Welt. Das lässt sich nicht rückgängig machen.`, 'Löschen', () => { if (S.published.includes(id) && Online.uid) Online.unpublish(id).catch(() => {}); S.published = S.published.filter(x => x !== id); W.wild = W.wild.filter(m => m.id !== id); saveW(); persist(); render(); }),
+  wdel: f => { const l = formsAny(f); ask('Fakemon löschen?', `${l[0].name} verschwindet ${l.length > 1 ? 'mit allen Stufen ' : ''}aus der Welt. Das lässt sich nicht rückgängig machen.`, 'Löschen', () => { for (const { id } of l) { if (S.published.includes(id) && Online.uid) Online.unpublish(id).catch(() => {}); S.published = S.published.filter(x => x !== id); } W.wild = W.wild.filter(m => m.family !== f); saveW(); persist(); render(); }); },
   starter: f => { const l = W.wild.filter(m => m.family === f); if (!l.length || families().length >= FREE_STARTS) return; adopt({ key: `own/${f}`, mine: true, mon: { ...l[0], level: 1 } }, 1); render(); },
   close: closeSheet, goto: v => { if (v === 'freunde') Online.connect(); go(v); }, itab: a => { insp.tab = a; drawInspect(); }, confirm: () => { const f = confirmDo; closeSheet(); f?.(); }, next: v => done?.(v), slide: i => toSlide(+i, true),
   own: id => { const m = byId(id); if (m) { const p = S.partners[m.family]; inspect(p.form === id ? cur(m.family) : ready(imGlanz(m), m.stage < p.stage ? p.level : Math.max(p.level, evoLevel(forms(m.family).find(x => x.stage === m.stage - 1) || m) || m.level)), { own: true }); } },
-  new: () => edit(blank()), edit: id => edit(anyId(id)),
-  stage: a => { const o = origin(a.split(':')[0]); if (o) return toast(`Weitere Stufen kann nur ${o.by} zeichnen.`); const [f, st] = a.split(':'), l = forms(f), n = +st, src = l.find(m => m.stage === n - 1) || l.find(m => m.stage === n + 1) || l[0], k = (BUDGET[n][0] + BUDGET[n][1]) / 2 / bst(src);
-    edit({ quick: true, ...normMon({ ...structuredClone(src), id: newId(), nr: Math.max(...S.roster.map(m => m.nr)) + 1, name: `${src.name.slice(0, 13)} ${n}`, stage: n, evo: n < 3 ? `ab Level ${n * 18}` : '', level: S.partners[f].level, desc: '', art: '', img: '', filter: 'orig', height: Math.round(src.height * (n > src.stage ? 1.5 : 0.6) * 10) / 10, weight: Math.round(src.weight * (n > src.stage ? 2 : 0.45) * 10) / 10, base: Object.fromEntries(Object.entries(src.base).map(([s, v]) => [s, Math.round(v * k / 5) * 5])) }) }); },
+  new: () => { if (S.draft && !fertigDa(S.draft.stage) && reihe().some(d => d.img)) return openSheet(`${head('Du hast noch einen Entwurf')}<p>${esc(str(reihe()[0].name, 16)) || 'Ein Fakemon ohne Namen'} ist noch nicht gespeichert.</p><div class="btns">${btn('neu', 'Neu beginnen')}${btn('weiter', 'Weitermachen', '', 'main')}</div>`, 'small'); edit(blank()); },
+  neu: () => edit(blank()), weiter: () => { closeSheet(); go('builder'); }, edit: id => edit(anyId(id)), stufeWeg, fotoFuer, zuStufe: n => { zuStufe(n); if (leer(S.draft)) $('#b-file')?.click(); }, // leerer Platz: gleich die Fotos öffnen
+  stage: a => { const [f, n] = a.split(':'), o = origin(f); if (o) return toast(`Weitere Stufen kann nur ${o.by} zeichnen.`); edit(neueStufe(f, +n)); },
   dexInfo, dexLohn, neuLaden: () => location.reload(), app: appSheet, appRein: async () => { const f = App.frage; App.frage = null; closeSheet(); if (f) { f.prompt(); await f.userChoice.catch(() => {}); render(); } }, appSpaeter: () => { store.set('fakemon.app', Date.now() + 30 * 864e5); render(); }, ganz: () => { const d = document; (d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen({ navigationUI: 'hide' })).catch(() => toast('Dieser Browser lässt kein Vollbild zu.')); closeSheet(); },
   matt: id => { const p = S.partners[byId(id).family]; if (p.matt) delete p.matt; else p.matt = 1; persist(); render(); ACT.own(id); },
   form: id => { const m = byId(id), p = S.partners[m.family]; p.form = id; p.stage = m.stage; persist(); closeSheet(); render(); toast(`${m.name} kämpft jetzt wieder. Entwickeln kannst du es jederzeit erneut.`); },
@@ -2291,13 +2323,13 @@ const ACT = {
   cancelDuel: async () => { const D = S.duel; if (!D) return; D.off?.(); S.duel = null; store.del('fakemon.duel'); await Online.cancel(D.code); render(); },
   accept: k => tryJoin(k),
   // Hochladen
-  more: () => { fillDraft(); S.step = 1; stepDir = 1; render(); scrollTo(0, 0); }, step: i => { stepDir = +i > S.step ? 1 : -1; S.step = clamp(+i, 0, STEPS.length - 1); if (S.step === 4 && !S.draft.moves.length) suggest(); render(); scrollTo(0, 0); }, discard: () => { S.draft = null; store.del('fakemon.draft'); go('roster'); }, noimg: () => { S.draft.img = ''; rawFile = null; touch(); render(); }, why: () => { live.open = !live.open; $('#live').innerHTML = live(); },
+  more: () => { fillDraft(); S.step = 1; stepDir = 1; render(); scrollTo(0, 0); }, step: i => { stepDir = +i > S.step ? 1 : -1; S.step = clamp(+i, 0, STEPS.length - 1); if (S.step === 4 && !S.draft.moves.length) suggest(); render(); scrollTo(0, 0); }, discard: () => { const weg = () => { S.draft = null; store.del('fakemon.draft'); go('roster'); }, n = reihe().filter(d => d.quick && d.img).length; if (n) ask('Entwurf verwerfen?', n > 1 ? `${n} Bilder sind noch nicht gespeichert.` : 'Das Bild ist noch nicht gespeichert.', 'Verwerfen', weg); else weg(); }, noimg: () => { S.draft.img = ''; rawFile = null; touch(); render(); }, why: () => { live.open = !live.open; $('#live').innerHTML = live(); },
   paste: () => { const l = readDex($('#b-paste').value); touch(); render(); toast(l.length ? `Übernommen: ${l.join(', ')}.` : 'Keine Zeile im Format „Feld: Wert“ gefunden.'); },
   type: t => { const d = S.draft, i = d.types.indexOf(t); if (d.untyped) { delete d.untyped; d.types = [t]; } else if (i >= 0) { if (d.types.length > 1) d.types.splice(i, 1); } else { if (d.types.length > 1) d.types.shift(); d.types.push(t); } touch(); document.querySelectorAll('.tpick .type').forEach(b => b.setAttribute('aria-pressed', d.types.includes(b.dataset.arg))); $('#bpic')?.setAttribute('style', skin(d)); const b = $('#bpic .spr'); if (b && d.img) b.outerHTML = sprite(d, false, 'float'); },
-  setstage: s => { S.draft.stage = +s; if (+s === 3) S.draft.evo = ''; else if (!S.draft.evo) S.draft.evo = `ab Level ${s * 18}`; touch(); render(); },
+  setstage: s => { S.draft.stage = +s; if (+s === 3) S.draft.evo = ''; else if (!S.draft.evo || /^ab Level (16|18|36)$/.test(S.draft.evo)) S.draft.evo = `ab Level ${s * 18}`; touch(); render(); },
   role: r => { const d = S.draft; applyRole(d, r); Object.keys(STATS).forEach(s => { $(`#b-${s}`).value = $(`#bn-${s}`).value = d.base[s]; }); touch('radar'); },
   fit: () => { const d = S.draft, [lo, hi] = BUDGET[d.stage], n = bst(d), g = n > hi ? hi : n < lo ? lo : 0; if (!g) return toast('Die Werte liegen schon im Budget.'); for (const s in STATS) d.base[s] = clamp(Math.floor(d.base[s] * g / n), 1, 255); const o = Object.keys(STATS); for (let i = 0; bst(d) < g; i++) d.base[o[i % 6]]++; touch(); render(); },
-  suggest, mopen: i => { builderMoves.open = builderMoves.open === +i ? -1 : +i; touch('moves'); }, mdel: i => { S.draft.moves.splice(+i, 1); builderMoves.open = -1; touch('moves'); },
+  suggest: () => suggest(), mopen: i => { builderMoves.open = builderMoves.open === +i ? -1 : +i; touch('moves'); }, mdel: i => { S.draft.moves.splice(+i, 1); builderMoves.open = -1; touch('moves'); },
   mnew: () => { const d = S.draft; if (d.moves.length >= 20) return toast('Die Lernliste fasst höchstens 20 Attacken.'); d.moves.push(normMove({ name: 'Neue Attacke', type: d.types[0], power: 60, lvl: isNew() ? 1 : d.level, on: activeMoves(d).length < 4 })); builderMoves.open = d.moves.length - 1; touch('moves'); $('#mf-name').select(); },
   anew: () => { S.draft.abilities.push({ name: 'Neue Fähigkeit', note: '', hook: 'thick', p: '' }); touch('abil'); }, adel: i => { S.draft.abilities.splice(+i, 1); touch('abil'); },
   // Arena
@@ -2313,17 +2345,20 @@ const ACT = {
 const FORMS = {
   save: () => {
     if (takeImage.busy) return toast('Das Bild wird noch verarbeitet. Gleich nochmal speichern.');
-    if (!str(S.draft.name, 16)) { if (!S.draft.quick) { S.step = 0; render(); } $('#b-name').focus(); return toast('Gib deinem Fakemon noch einen Namen.'); }
-    fillDraft();
-    const m = normMon(S.draft), put = (l, i) => { if (i < 0) l.push(m); else l[i] = m; }, w = W.wild.findIndex(x => x.id === m.id), i = S.roster.findIndex(x => x.id === m.id), fresh = i < 0 && w < 0, wild = w >= 0 || (fresh && mustCatch(m));
-    if (!activeMoves(m).length && m.moves.length) m.moves.slice(0, 4).forEach(x => { x.on = true; });
-    if (!S.partners[m.family]) { // Ohne Attacke auf Level 1 wäre der erste Kampf nicht zu schaffen: die früheste vorziehen
-      m.level = 1; const first = [...m.moves].sort((a, b) => (a.lvl || 101) - (b.lvl || 101))[0]; if (first && first.lvl !== 1) { first.lvl = 1; toast(`${first.name} ist jetzt schon ab Level 1 dabei.`); }
-      if (!wild) S.partners[m.family] = start(m.id, m.stage);
+    const voll = reihe().filter(d => !leer(d)), l = voll.length ? voll : [S.draft], f = S.draft.family, ohne = l.find(d => !str(d.name, 16) && !(d.quick && stufenName(d)));
+    if (ohne) { if (ohne !== S.draft) zuStufe(ohne.stage); else if (S.step && !ohne.quick) { S.step = 0; render(); } $('#b-name').focus(); return toast(l.length > 1 ? `Gib Stufe ${ohne.stage} noch einen Namen.` : 'Gib deinem Fakemon noch einen Namen.'); }
+    l.forEach(d => fillDraft(d)); const neu = !S.partners[f], wild = neu && (W.wild.some(x => x.family === f) || mustCatch({ family: f })), alle = wild ? W.wild : S.roster, frisch = [];
+    for (const d of l) {
+      const m = normMon(d), i = alle.findIndex(x => x.id === m.id); if (!activeMoves(m).length && m.moves.length) m.moves.slice(0, 4).forEach(x => { x.on = true; });
+      if (neu) m.level = 1; if (i < 0) { alle.push(m); frisch.push(m); } else alle[i] = m;
     }
-    if (wild) { put(W.wild, w); saveW(); } else put(S.roster, i);
-    S.draft = null; store.del('fakemon.draft'); persist(); if (isFree(m.family) && Online.uid) setFree(m.family, true).catch(() => {});
-    if (!wild) S.slide = families().indexOf(m.family); go('roster'); if (fresh) (wild ? revealWild : reveal)(m); else toast(`${m.name} ist gespeichert.`);
+    if (neu) { // Ohne Attacke auf Level 1 wäre der erste Kampf nicht zu schaffen: die früheste vorziehen
+      const m = alle.filter(x => x.family === f).sort((a, b) => a.stage - b.stage)[0], first = [...m.moves].sort((a, b) => (a.lvl || 101) - (b.lvl || 101))[0]; if (first && first.lvl !== 1) { first.lvl = 1; toast(`${first.name} ist jetzt schon ab Level 1 dabei.`); }
+      if (!wild) S.partners[f] = start(m.id, m.stage);
+    }
+    if (wild) { W.wild = [...new Set(W.wild.map(x => x.family))].flatMap(q => W.wild.filter(x => x.family === q).sort((a, b) => a.stage - b.stage)); saveW(); }
+    const name = S.draft.name; S.draft = null; store.del('fakemon.draft'); persist(); if (isFree(f) && Online.uid) setFree(f, true).catch(() => {});
+    if (!wild) S.slide = families().indexOf(f); go('roster'); if (frisch.length) (wild && formsAny(f).length === frisch.length ? revealWild : wild ? m => toast(`${m.name} ist gespeichert.`) : reveal)(frisch[0]); else toast(`${name} ist gespeichert.`);
   },
   join: () => tryJoin($('#joincode').value),
   settings: () => { S.trainer = str($('#s-name').value, 16) || 'Trainer'; persist(); const t = $('#s-conf').value.trim(); if (t) { try { store.set('fakemon.firebase', parseConfig(t)); } catch (e) { return toast(e.message); } closeSheet(); location.hash = 'freunde'; return location.reload(); } closeSheet(); render(); },
@@ -3243,7 +3278,7 @@ function label(M, t, x, y, c, o = 1) {
 }
 
 function viewWelt() {
-  if (!team().length && W.wild.length) return `<header class="top"><h1>Welt</h1></header><section class="card empty"><h2>Wer begleitet dich?</h2><p>Dein Bestand ist leer. Wähle eines deiner Fakemon als ersten Begleiter.</p><div class="btns">${W.wild.map(m => btn('starter', esc(m.name), m.family, 'main')).join('')}</div></section>`;
+  if (!team().length && W.wild.length) return `<header class="top"><h1>Welt</h1></header><section class="card empty"><h2>Wer begleitet dich?</h2><p>Dein Bestand ist leer. Wähle eines deiner Fakemon als ersten Begleiter.</p><div class="btns">${[...new Set(W.wild.map(m => m.family))].map(f => btn('starter', esc(formsAny(f)[0].name), f, 'main')).join('')}</div></section>`;
   if (!team().length) return `<header class="top"><h1>Welt</h1></header><section class="card empty"><h2>Zuerst brauchst du einen Begleiter</h2><p>Erschaffe dein erstes Fakemon. Es gehört sofort dir und startet auf Level 1. Alle weiteren fängst du in der Welt.</p>${btn('new', 'Fakemon erschaffen', '', 'main')}</section>`;
   return `<div class="world" id="world"><canvas id="wcv" aria-label="Spielwelt. Laufen mit den Pfeiltasten oder durch Antippen, Ansprechen mit der Leertaste."></canvas><i class="wlicht"></i><div class="wtop"><div class="wgruppe glas"><button type="button" class="wteam" id="wteam" data-act="team" aria-label="Team ändern"></button><button type="button" class="wbeutel" id="wbeutel" data-act="bag"></button></div><div class="wgruppe wright glas" id="wright"></div><div class="wzeile"><div id="wgoal"></div><button type="button" class="wnetz glas" id="wnetz" data-act="wnet" hidden></button></div></div><div class="wzone" id="wzone"></div><div class="wload" id="wload" hidden></div>
     <div class="pad" id="pad" aria-hidden="true"><i></i><i></i><i></i><i></i><b id="nub"></b></div><button type="button" class="abtn" data-act="wtalk" aria-label="Ansprechen"><b>A</b></button></div>`;
@@ -3725,7 +3760,8 @@ async function setFree(f, on) {
 const isFree = f => formsAny(f).some(m => S.published.includes(m.id));
 const freeBtn = f => btn('free', isFree(f) ? 'Nur noch für mich' : 'Für alle freilassen', f);
 function wildCards() {
-  if (!W.wild.length) return ''; return `<section class="card wildbox"><h2>Noch nicht gefangen</h2><p class="muted">Diese Fakemon hast du erschaffen. Fang sie in der Welt, dann kannst du mit ihnen kämpfen.</p>${W.wild.map(m => `<div class="wrow">${sprite(m)}<div><b>${esc(m.name)}</b><small>${ZONES[ortVon(m)].n}${isFree(m.family) ? ' · für alle' : ''}</small></div><div class="btns">${btn('edit', 'Bearbeiten', m.id, 'small')}${Online.status === 'an' ? freeBtn(m.family).replace('class="btn ', 'class="btn small ') : ''}${btn('wdel', 'Löschen', m.id, 'ghost small')}</div></div>`).join('')}${btn('goto', 'Zur Welt', 'welt', 'main')}</section>`;
+  const L = [...new Set(W.wild.map(m => m.family))].map(formsAny); if (!L.length) return '';
+  return `<section class="card wildbox"><h2>Noch nicht gefangen</h2><p class="muted">Diese Fakemon hast du erschaffen. Fang sie in der Welt, dann kannst du mit ihnen kämpfen.</p>${L.map(l => { const m = l[0]; return `<div class="wrow">${sprite(m)}<div><b>${esc(m.name)}</b><small>${ZONES[ortVon(m)].n}${isFree(m.family) ? ' · für alle' : ''}</small></div><div class="stages">${[1, 2, 3].map(n => { const q = l.find(x => x.stage === n); return q ? `<button type="button" data-act="edit" data-arg="${q.id}" aria-label="${esc(q.name)} bearbeiten">${sprite(q)}<small>${esc(q.name)}</small></button>` : `<button type="button" class="st0" data-act="stage" data-arg="${esc(m.family)}:${n}">${icon('plus')}<small>Stufe ${n}</small></button>`; }).join('')}</div><div class="btns">${btn('edit', 'Bearbeiten', m.id, 'small')}${Online.status === 'an' ? freeBtn(m.family).replace('class="btn ', 'class="btn small ') : ''}${btn('wdel', 'Löschen', m.family, 'ghost small')}</div></div>`; }).join('')}${btn('goto', 'Zur Welt', 'welt', 'main')}</section>`;
 }
 function revealWild(m) {
   return overlay(`<div class="xp" style="${skin(m)}"><i class="rays"></i><h2>${esc(m.name)} lebt jetzt in der Welt</h2><div class="flipin">${card(m, 'tilt')}</div><p>Du findest es hier: <b>${ZONES[ortVon(m)].n}</b>. Fang es, um es zu benutzen.</p><div class="btns">${Online.status === 'an' && !isFree(m.family) ? btn('next', 'Auch für andere freilassen', 'frei') : ''}${btn('next', 'Los, fangen!', 'welt', 'main')}</div></div>`)
@@ -3843,7 +3879,7 @@ document.addEventListener('input', e => {
   if (t.dataset.filter) { const k = t.dataset.filter; S.filter[k] = k[0] === 'l' ? +t.value || (k === 'lmin' ? 1 : 100) : t.value; $('#list').innerHTML = lobbyList(); const n = $('#fcount'), b = $('#fbtn'); if (n) n.textContent = foundText(); if (b) b.innerHTML = filterBtn(); }
   else if (t.type !== 'file' && t.closest('.builder')) onBuilder(e);
 });
-document.addEventListener('change', e => { if (e.target.id === 'b-file' && e.target.files[0]) takeImage(e.target.files[0]); });
+document.addEventListener('change', e => { if (e.target.id === 'b-file' && e.target.files[0]) neuesFoto(e.target.files[0]); });
 // Sammelkarte kippt mit dem Finger oder der Maus
 document.addEventListener('pointermove', e => { const c = e.target.closest?.('.tilt'); if (!c || calm) return; const r = c.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width, 0, 1), y = clamp((e.clientY - r.top) / r.height, 0, 1); c.style.setProperty('--rx', `${(0.5 - y) * 22}deg`); c.style.setProperty('--ry', `${(x - 0.5) * 26}deg`); c.style.setProperty('--hx', `${x * 100}%`); c.classList.add('live3d'); }, { passive: true });
 document.addEventListener('pointerout', e => { const c = e.target.closest?.('.tilt'); if (c && !c.contains(e.relatedTarget)) { c.classList.remove('live3d'); c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); } });
