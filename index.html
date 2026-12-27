@@ -93,7 +93,7 @@ dialog{border:0;background:var(--bg);color:var(--ink);padding:0;width:100%;max-w
 .wright{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;flex:1 1 0;max-width:250px}.wchip{border:0;background:#fffffff0;border-radius:99px;min-height:36px;padding:0 13px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:7px;box-shadow:0 4px 14px #17121f30}button.wchip{min-height:44px}.mball,.cball{border-radius:50%;background:linear-gradient(var(--hot) 0 44%,#17121f 44% 56%,#fff 56%);box-shadow:0 0 0 2px #17121f}.mball{width:16px;height:16px}.dot{width:9px;height:9px;border-radius:50%;background:#9a919f}.dot.on{background:#22b35e}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #wgoal{flex:0 0 100%;pointer-events:none!important}.wgoal{pointer-events:auto;border:0;text-align:left;color:var(--ink);background:#fffffff5;border-radius:20px;box-shadow:0 4px 14px #17121f30;max-width:360px;padding:8px 16px 8px 8px;display:inline-flex;align-items:center;gap:10px;line-height:1.25}.wgoal>span{display:grid}.wgoal small,.wgoal span span{font-size:13px;color:var(--mut)}.wgoal b{font:700 16px/1.25 var(--head)}.garr{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--hot);color:#fff;flex:none;transition:rotate .3s}.wgoal.tour{display:grid;gap:4px;padding:12px 16px;border:3px solid var(--hot)}.wgoal.tour>span{font-size:15px;color:var(--ink)}.wgoal.tour .btns:empty{display:none}.wgoal.tour .btns{margin-top:4px}
 .wzone{position:absolute;left:50%;top:38%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:18px;padding:10px 20px;text-align:center;display:grid;opacity:0;pointer-events:none;width:max-content;max-width:88vw}.wzone:empty{display:none}.wzone b{font:700 20px var(--head)}.wzone span{font-size:14px}
-.pad{position:absolute;left:16px;bottom:calc(98px + env(safe-area-inset-bottom,0px));width:138px;height:138px;border-radius:50%;background:#17121f59;touch-action:none}.pad i{position:absolute;left:50%;top:50%;border:9px solid transparent;border-bottom:13px solid #ffffffd0;margin:-11px 0 0 -9px;transform:translateY(-50px)}.pad i:nth-child(2){transform:rotate(90deg) translateY(-50px)}.pad i:nth-child(3){transform:rotate(180deg) translateY(-50px)}.pad i:nth-child(4){transform:rotate(270deg) translateY(-50px)}.pad b{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#ffffffe0;pointer-events:none}
+.pad{position:absolute;left:16px;bottom:calc(98px + env(safe-area-inset-bottom,0px));width:138px;height:138px;border-radius:50%;background:#17121f59;touch-action:none}.pad::before{content:'';position:absolute;inset:14px;background:radial-gradient(circle 3.5px at 14.6% 14.6%,#ffffffb0 90%,#0000),radial-gradient(circle 3.5px at 85.4% 14.6%,#ffffffb0 90%,#0000),radial-gradient(circle 3.5px at 14.6% 85.4%,#ffffffb0 90%,#0000),radial-gradient(circle 3.5px at 85.4% 85.4%,#ffffffb0 90%,#0000)}.pad i{position:absolute;left:50%;top:50%;border:9px solid transparent;border-bottom:13px solid #ffffffd0;margin:-11px 0 0 -9px;transform:translateY(-50px)}.pad i:nth-child(2){transform:rotate(90deg) translateY(-50px)}.pad i:nth-child(3){transform:rotate(180deg) translateY(-50px)}.pad i:nth-child(4){transform:rotate(270deg) translateY(-50px)}.pad b{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#ffffffe0;pointer-events:none}
 .abtn{position:absolute;right:20px;bottom:calc(126px + env(safe-area-inset-bottom,0px));width:78px;height:78px;border-radius:50%;border:4px solid #ffffffd0;background:var(--hot);color:#fff;font:800 28px var(--head);touch-action:manipulation}.abtn:active{transform:scale(.93)}
 @media(max-height:520px){.pad{bottom:calc(16px + env(safe-area-inset-bottom,0px))}.abtn{bottom:calc(34px + env(safe-area-inset-bottom,0px))}}
 #mini{width:100%;height:auto;border-radius:20px;image-rendering:pixelated}.zlist{display:grid;gap:10px}.zlist>div{background:var(--soft);border-radius:18px;padding:12px 14px;display:grid;gap:6px}.zlist>.row{display:flex}.zlist .btn{background:#fff}
@@ -2087,7 +2087,7 @@ async function tryJoin(code) {
 // So viele selbst erstellte Reihen gehören einem Spieler sofort (mindestens 1, sonst fehlt das erste Team).
 // Jede weitere lebt nach dem Erstellen in der Welt und muss gefangen werden. Infinity schaltet das Fangen eigener Fakemon ab.
 const FREE_STARTS = 1;
-const MW = 60, MH = 56, STEP_MS = 185, HOME = { x: 29, y: 47, d: 2 }, BALLS = 10;
+const MW = 60, MH = 56, SPEED = 3.2, BODY = 0.3, HOME = { x: 29, y: 47, d: 2 }, BALLS = 10;
 // r = [links, oben, rechts, unten], lv = Level der wilden Fakemon, t = Typen, die hier leben
 const ZONES = {
   dorf: { n: 'Startheim', r: [21, 41, 38, 53], g: ['#9bd671', '#8fcb66'], tall: '#4f9d45' },
@@ -2161,10 +2161,11 @@ const SPOTS = Object.fromEntries(Object.keys(CPU).map(z => {
 // wild = eigene, noch nicht gefangene Fakemon · caught = Herkunft → { f: Reihe, by: Erschaffer } · hp = Rest-KP als Anteil
 const W0 = store.get('fakemon.welt') || {};
 const W = { wild: (Array.isArray(W0.wild) ? W0.wild : []).map(normMon), caught: W0.caught || {}, hp: W0.hp || {}, badges: W0.badges && typeof W0.badges === 'object' ? W0.badges : {}, hall: Array.isArray(W0.hall) ? W0.hall : [], uids: Array.isArray(W0.uids) ? W0.uids : [], balls: int(W0.balls, 0, 99, BALLS), beat: W0.beat || {}, met: !!W0.met, tour: int(W0.tour, 0, 9, W0.met ? 9 : 0),
-  P: { ...HOME, ...store.get('fakemon.pos') }, hold: null, path: [], then: null, lock: false, calm: 4, roam: [], players: {}, net: 'aus', zone: '' };
+  P: { ...HOME, ...store.get('fakemon.pos') }, hold: null, path: [], then: null, lock: false, stuck: 0, calm: 4, roam: [], players: {}, net: 'aus', zone: '' };
 if (SOLID.has(tileAt(W.P.x, W.P.y)) || tileAt(W.P.x, W.P.y) === 'D') Object.assign(W.P, HOME);
-Object.assign(W.P, { fx: W.P.x, fy: W.P.y, t: 1, n: 0 });
-W.pet = { x: W.P.x, y: W.P.y, fx: W.P.x, fy: W.P.y };
+// px, py = genauer Ort, x, y = Feld darunter, w = gelaufene Strecke, n = betretene Felder. Das Begleit-Fakemon folgt der Spur.
+function put({ x, y, d = W.P.d }) { Object.assign(W.P, { x, y, d, px: x, py: y, v: 0, go: false }); W.P.w ??= 0; W.P.n ??= 0; W.trail = [[x, y, W.P.w]]; W.pet = { x, y, f: 1 }; }
+put(W.P);
 const saveW = () => { onSave(); if (!store.set('fakemon.welt', { wild: W.wild, caught: W.caught, hp: W.hp, balls: W.balls, beat: W.beat, met: W.met, tour: W.tour, badges: W.badges, hall: W.hall, uids: W.uids })) toast('Speichern fehlgeschlagen. Der Speicher des Browsers ist voll oder gesperrt.'); };
 const savePos = () => store.set('fakemon.pos', { x: W.P.x, y: W.P.y, d: W.P.d });
 const anyId = id => byId(id) || W.wild.find(m => m.id === id);
@@ -2249,7 +2250,7 @@ function worldAfter(B) {
   if (S.team.every(f => hpOf(f) <= 0)) { blackout(); w.note = 'Dein Team ist erschöpft. Du wachst in der Heilstation auf, alle sind wieder fit.'; }
   saveW(); saveBattle();
 }
-function blackout() { Object.assign(W.P, { ...HOME, fx: HOME.x, fy: HOME.y, t: 1 }); W.pet = { x: HOME.x, y: HOME.y, fx: HOME.x, fy: HOME.y }; W.hp = {}; W.balls = Math.max(W.balls, BALLS); W.roam = []; W.zone = ''; savePos(); saveW(); }
+function blackout() { put(HOME); W.hp = {}; W.balls = Math.max(W.balls, BALLS); W.roam = []; W.zone = ''; savePos(); saveW(); }
 function healTeam() {
   const more = W.balls < BALLS, T = team(); W.hp = {}; W.balls = Math.max(W.balls, BALLS); saveW(); navigator.vibrate?.(20); const text = `Dein Team ist wieder fit.${more ? ` Deine Tasche hat wieder ${BALLS} Fangbälle.` : ''}`; if (calm) { drawWHud(); return toast(text); }
   overlay(`<div class="xp" style="--t:#ff8fa6;--t2:#e4506b;--on:#17121f"><h2>Heilstation</h2><div class="podium">${T.map((m, i) => `<div style="--i:${i}"><div class="xpic">${sprite(m)}</div><i class="mball"></i></div>`).join('')}</div><p>Einen Moment …</p></div>`, async (o, ok) => {
@@ -2331,20 +2332,46 @@ const Net = {
 const roamAt = (x, y) => W.roam.find(r => r.x === x && r.y === y);
 const blocked = (x, y) => SOLID.has(tileAt(x, y)) || !!npcAt(x, y);
 const nearPlayer = () => Object.values(W.players).map(p => ({ p, q: Math.abs(p.x - W.P.x) + Math.abs(p.y - W.P.y) })).filter(o => o.q <= 2).sort((a, b) => a.q - b.q)[0]?.p;
-function moveTo(d) {
-  const P = W.P, x = P.x + DIRS[d][0], y = P.y + DIRS[d][1]; P.d = d; const h = tileAt(x, y) === 'D' && HOUSES.find(q => q.dx === x && q.dy === y);
-  if (h) { W.hold = null; W.path = []; if (d === 0) enterHouse(h); return; }
-  const r = roamAt(x, y); if (r && !S.duel) { r.hop = 1; Sound.fx('alert'); rustle(r.x, r.y, 'leaf', 10); dash(() => meet(r.w)); return; }
-  if (blocked(x, y)) { if (W.hold !== null && performance.now() - (W.bump || 0) > 420) { W.bump = performance.now(); Sound.fx('bump'); } W.path = []; return; }
-  W.pet = { x: P.x, y: P.y, fx: W.pet.x, fy: W.pet.y }; Object.assign(P, { fx: P.x, fy: P.y, x, y, t: 0 }); const t = tileAt(x, y); if (t === 'G') { Sound.fx('grass'); rustle(x, y, 'leaf', 5); } else if (P.n % 2) { Sound.fx('step'); rustle(P.fx, P.fy, 'dust', 2); }
+const solid = (x, y) => tileAt(x, y) === 'D' || blocked(x, y);
+const hits = (x, y) => [-BODY, BODY].some(a => [-BODY, BODY].some(b => solid(Math.round(x + a), Math.round(y + b))));
+function face(x, y) { const P = W.P, a = Math.abs(x), b = Math.abs(y), [p, q] = DIRS[P.d]; if (a < b * 1.3 && b < a * 1.3 && p * x + q * y > 0) return; P.d = a >= b ? (x > 0 ? 1 : 3) : y > 0 ? 2 : 0; }
+function meetRoam(r) { r.hop = 1; Sound.fx('alert'); rustle(r.x, r.y, 'leaf', 10); dash(() => meet(r.w)); }
+// Läuft s Felder weit in Richtung x, y (Länge 1). An Hindernissen gleitet die Figur entlang. Ergebnis: tatsächliche Strecke
+function stride(x, y, s) {
+  const P = W.P, u = P.px, v = P.py, dx = x * s, dy = y * s; face(x, y);
+  if (y < -0.8 && tileAt(P.x, P.y - 1) === 'D' && hits(u, v + dy)) { W.hold = null; W.path = []; const h = HOUSES.find(q => q.dx === P.x && q.dy === P.y - 1); if (h) enterHouse(h); return 0; }
+  const w = !S.duel && W.roam.find(r => Math.hypot(r.px - u, r.py - v) < 0.7 && (r.px - u) * x + (r.py - v) * y > 0); if (w) { meetRoam(w); return 0; }
+  const freeX = !hits(u + dx, v); if (freeX) P.px += dx; const freeY = !hits(P.px, v + dy); if (freeY) P.py += dy;
+  // Knapp neben einer Lücke: zur Mitte des Feldes schieben, damit man nicht an der Kante hängen bleibt
+  if (!freeX && Math.abs(y) < 0.5 && !solid(P.x + Math.sign(dx), P.y)) { const q = P.py + clamp(P.y - P.py, -s, s); if (!hits(P.px, q)) P.py = q; }
+  if (!freeY && Math.abs(x) < 0.5 && !solid(P.x, P.y + Math.sign(dy))) { const q = P.px + clamp(P.x - P.px, -s, s); if (!hits(q, P.py)) P.px = q; }
+  const m = Math.hypot(P.px - u, P.py - v), old = Math.floor(P.w), nx = Math.round(P.px), ny = Math.round(P.py); P.w += m;
+  if (Math.floor(P.w) > old) { if (tileAt(nx, ny) === 'G') { Sound.fx('grass'); rustle(P.px, P.py, 'leaf', 5); } else { Sound.fx('step'); rustle(u, v, 'dust', 2); } }
+  if (nx !== P.x || ny !== P.y) { P.x = nx; P.y = ny; arrive(); }
+  return m;
 }
-function enterHouse(h) { if (W.door) return; W.door = { h, at: performance.now() }; W.lock = true; Sound.fx('door'); setTimeout(() => { W.lock = false; if (route() === 'welt' && !fighting()) h.go(); setTimeout(() => { W.door = null; }, 500); }, calm ? 0 : 280); }
+// Läuft den Weg W.path aus Feldern ab. Endet er auf einer Tür, geht es hinein
+function follow(s) {
+  const P = W.P; let m = 0;
+  while (s > 1e-4 && W.path.length && !W.lock) {
+    const [x, y] = W.path[0], dx = x - P.px, dy = y - P.py, e = Math.hypot(dx, dy); if (tileAt(x, y) === 'D') { W.path = []; P.d = 0; enterHouse(HOUSES.find(h => h.dx === x && h.dy === y)); break; }
+    if (e < 1e-3) { W.path.shift(); continue; } const k = Math.min(s, e), n = stride(dx / e, dy / e, k); m += n; s -= k; if (n > k * 0.2) W.stuck = 0; else if (++W.stuck > 25) W.path = [];
+  }
+  return m;
+}
+function walk(dt, now) {
+  const P = W.P, on = W.hold || W.path.length; if (!on) { P.v = 0; P.go = false; if (W.then) { const f = W.then; W.then = null; f(); } return; }
+  P.v = Math.min(1, Math.max(0.35, P.v) + dt / 160); const s = SPEED * P.v * dt / 1000; let m;
+  if (W.hold) { W.path = []; W.then = null; const { x, y } = W.hold, e = Math.hypot(x, y); m = stride(x / e, y / e, s * e); if (m < s * e * 0.1 && !W.lock && now - (W.bump || 0) > 700) { W.bump = now; Sound.fx('bump'); } } else m = follow(s);
+  P.go = m > s * 0.1; if (!P.go) return; const t = W.trail, q = W.pet; t.push([P.px, P.py, P.w]); while (t.length > 1 && t[1][2] <= P.w - 0.95) t.shift(); if (Math.abs(t[0][0] - q.x) > 1e-3) q.f = t[0][0] > q.x ? -1 : 1; [q.x, q.y] = t[0];
+}
+function enterHouse(h) { if (W.door) return; W.door = { h, at: performance.now() }; W.lock = true; W.P.go = false; Sound.fx('door'); setTimeout(() => { W.lock = false; if (route() === 'welt' && !fighting()) h.go(); setTimeout(() => { W.door = null; }, 500); }, calm ? 0 : 280); }
 function arrive() {
-  aimGoal(); const P = W.P, z = zoneAt(P.x, P.y); P.n++; savePos(); Net.send(); if (z !== W.zone) enterZone(z); if (W.calm > 0) W.calm--; if (W.tour === 0 && P.n - (W.n0 ??= P.n - 1) >= 4) tourTo(1);
+  aimGoal(); const P = W.P, z = zoneAt(P.x, P.y); P.n++; savePos(); Net.send(); if (z !== W.zone) enterZone(z); if (W.calm > 0) W.calm--; if (W.tour === 0 && P.n - (W.n0 ??= P.n - 1) >= 3) tourTo(1);
   if (S.duel) return; const n = W.calm > 0 || W.tour < 2 ? null : npcs().find(q => q.cpu && !beaten(q) && sees(q));
   if (n) { // Der Trainer hat dich gesehen und kommt auf dich zu
-    const [a, b] = DIRS[n.d], far = Math.abs(n.x - P.x) + Math.abs(n.y - P.y) - 1; W.lock = true; W.hold = null; W.path = []; W.bang = n; W.bangAt = performance.now(); Sound.fx('alert'); navigator.vibrate?.(30); P.d = (n.d + 2) % 4;
-    setTimeout(() => { W.bang = null; if (far > 0) { Object.assign(n, { px: n.x, py: n.y, tx: n.x + a * far, ty: n.y + b * far, away: true }); } setTimeout(() => { W.lock = false; if (route() === 'welt' && !fighting()) { if (far > 0) W.come = n; talk(n); } }, calm ? 0 : far * 225 + 80); }, calm ? 0 : 700); return;
+    const [a, b] = DIRS[n.d], far = Math.abs(n.x - P.x) + Math.abs(n.y - P.y) - 1; W.lock = true; W.hold = null; W.path = []; W.fit = true; P.go = false; W.bang = n; W.bangAt = performance.now(); Sound.fx('alert'); navigator.vibrate?.(30); P.d = (n.d + 2) % 4;
+    setTimeout(() => { W.bang = null; if (far > 0) { Object.assign(n, { px: n.x, py: n.y, tx: n.x + a * far, ty: n.y + b * far, away: true }); } setTimeout(() => { W.lock = false; if (route() === 'welt' && !fighting()) { if (far > 0) W.come = n; talk(n); } }, calm ? 0 : far * 285 + 80); }, calm ? 0 : 700); return;
   }
   if (tileAt(P.x, P.y) === 'G' && W.calm <= 0 && Math.random() < (W.tour === 1 ? 1 : 0.09)) { const w = ZONES[z].lv && (W.tour === 1 ? tourWild() : pickWild(z)); if (w) { rustle(P.x, P.y, 'leaf', 14); dash(() => meet(w)); } }
 }
@@ -2363,21 +2390,26 @@ function roamStep(now) {
     const o = DIRS.map(([a, b]) => [r.x + a, r.y + b]).filter(([x, y]) => tileAt(x, y) === 'G' && zoneAt(x, y) === W.zone && !roamAt(x, y) && !(x === W.P.x && y === W.P.y)); if (o.length) { const [x, y] = o[Math.floor(Math.random() * o.length)]; if (x !== r.x) r.flip = x < r.x ? 1 : -1; r.x = x; r.y = y; }
   }
 }
+// Kürzester Weg als Liste von Feldern, auch schräg, aber nie über eine Ecke. near = neben dem Ziel anhalten
+const WAYS = [...DIRS, [1, -1], [1, 1], [-1, 1], [-1, -1]];
 function pathTo(tx, ty, near) {
-  const P = W.P, k = (x, y) => y * MW + x, from = new Map([[k(P.x, P.y), null]]), q = [[P.x, P.y]], ok = (x, y) => near ? Math.abs(x - tx) + Math.abs(y - ty) === 1 : x === tx && y === ty;
-  for (let i = 0; i < q.length; i++) { const [x, y] = q[i]; if (ok(x, y)) { const out = []; let c = k(x, y); while (from.get(c)) { const [p, d] = from.get(c); out.unshift(d); c = p; } return out; }
-    DIRS.forEach(([a, b], d) => { const u = x + a, v = y + b; if (tileAt(u, v) !== 'D' && !blocked(u, v) && !from.has(k(u, v)) && u >= 0 && v >= 0 && u < MW && v < MH) { from.set(k(u, v), [k(x, y), d]); q.push([u, v]); } }); }
+  const P = W.P, k = (x, y) => y * MW + x, from = new Map(), cost = new Map([[k(P.x, P.y), 0]]), open = [[0, P.x, P.y]], done = new Set(), ok = (x, y) => near ? Math.abs(x - tx) + Math.abs(y - ty) === 1 : x === tx && y === ty;
+  while (open.length) {
+    let i = 0; for (let j = 1; j < open.length; j++) if (open[j][0] < open[i][0]) i = j; const [c, x, y] = open.splice(i, 1)[0], id = k(x, y); if (done.has(id)) continue; done.add(id);
+    if (ok(x, y)) { const out = []; for (let q = id; from.has(q); q = from.get(q)) out.unshift([q % MW, Math.floor(q / MW)]); return out; }
+    for (const [a, b] of WAYS) { const u = x + a, v = y + b, n = c + (a && b ? 1.415 : 1); if (solid(u, v) || (a && b && (solid(u, y) || solid(x, v))) || n >= (cost.get(k(u, v)) ?? 1e9)) continue; cost.set(k(u, v), n); from.set(k(u, v), id); open.push([n, u, v]); }
+  }
   return null;
 }
 function tapWorld(x, y) {
   if (W.lock) return; const p = Object.values(W.players).find(o => Math.abs(o.x - x) + Math.abs(o.y - y) <= 0), h = HOUSES.find(o => x >= o.x && x < o.x + 4 && y >= o.y && y < o.y + 3), thing = p || npcAt(x, y) || tileAt(x, y) === 's' || roamAt(x, y), dist = Math.abs(x - W.P.x) + Math.abs(y - W.P.y);
-  if (h) { const l = pathTo(h.dx, h.dy + 1); if (l) { W.path = [...l, 0]; W.then = null; } return; }
+  if (h) { const l = pathTo(h.dx, h.dy + 1); if (l) { W.path = [...l, [h.dx, h.dy]]; W.then = null; } return; }
   if (p && dist <= 2) return greet(p);
-  const l = pathTo(x, y, !!thing); if (!l) return; W.path = l; W.then = thing ? () => { const d = DIRS.findIndex(([a, b]) => W.P.x + a === x && W.P.y + b === y); if (d >= 0) W.P.d = d; if (roamAt(x, y)) moveTo(d); else interact(); } : null; if (!l.length) { W.then?.(); W.then = null; }
+  const l = pathTo(x, y, !!thing); if (!l) return; W.path = l; W.then = thing ? () => { const d = DIRS.findIndex(([a, b]) => W.P.x + a === x && W.P.y + b === y); if (d >= 0) W.P.d = d; const r = roamAt(x, y); if (r && !S.duel) meetRoam(r); else interact(); } : null; if (!l.length) { W.then?.(); W.then = null; }
 }
 function interact() {
   if (W.lock || $('#sheet').open) return; const P = W.P, x = P.x + DIRS[P.d][0], y = P.y + DIRS[P.d][1], n = npcAt(x, y) || npcs().find(q => Math.abs(q.x - P.x) + Math.abs(q.y - P.y) === 1), s = SIGNS[`${x},${y}`], p = nearPlayer();
-  if (n) return talk(n); if (s) return openSheet(`<h2>Schild</h2><p>${esc(s)}</p><div class="btns">${btn('close', 'Weiter', '', 'main')}</div>`, 'small'); if (p) return greet(p); if (roamAt(x, y)) return moveTo(P.d);
+  if (n) return talk(n); if (s) return openSheet(`<h2>Schild</h2><p>${esc(s)}</p><div class="btns">${btn('close', 'Weiter', '', 'main')}</div>`, 'small'); if (p) return greet(p); const r = roamAt(x, y); if (r && !S.duel) return meetRoam(r);
   const h = tileAt(x, y) === 'D' && HOUSES.find(q => q.dx === x && q.dy === y); if (h) return h.go(); toast('Hier ist nichts. Lauf durchs hohe Gras oder sprich Trainer an.');
 }
 function talk(n) {
@@ -2408,7 +2440,7 @@ function grassPath(z, far = 0) { const [x0, y0, x1, y1] = ZONES[z].r, l = []; fo
 function goGoal() {
   if (W.lock) return; const q = W.tour === 1 ? { z: 'wiese' } : W.goal; if (!q?.h && !q?.z) return badgeSheet();
   const here = q.z && W.zone === q.z && tileAt(W.P.x, W.P.y) === 'G'; // schon da: ein Stück durchs Gras streifen
-  const l = q.h ? pathTo(q.h.dx, q.h.dy + 1) : grassPath(q.z, here ? 6 : 0); if (!l) return toast('Dorthin gibt es gerade keinen Weg.'); W.path = q.h ? [...l, 0] : l; W.then = null; if (W.tour > 1) toast(here ? 'Du bist da. Streif durchs hohe Gras, bis du ein Fakemon triffst.' : 'Unterwegs. Tippe irgendwohin, um anzuhalten.');
+  const l = q.h ? pathTo(q.h.dx, q.h.dy + 1) : grassPath(q.z, here ? 6 : 0); if (!l) return toast('Dorthin gibt es gerade keinen Weg.'); W.path = q.h ? [...l, [q.h.dx, q.h.dy]] : l; W.then = null; if (W.tour > 1) toast(here ? 'Du bist da. Streif durchs hohe Gras, bis du ein Fakemon triffst.' : 'Unterwegs. Tippe irgendwohin, um anzuhalten.');
 }
 function goalHtml() {
   const step = (n, t, x, b) => `<div class="wgoal tour" role="status"><small>Einführung${n ? `, ${n} von 3` : ''}</small><b>${t}</b><span>${x}</span><div class="btns">${b}${n ? btn('tourskip', 'Überspringen', '', 'ghost small') : ''}</div></div>`;
@@ -2502,24 +2534,25 @@ function rustle(x, y, k, n = 6) { if (calm) return; const c = k === 'leaf' ? [ZO
 function dash(fn, kind = 'wild') { if (fighting() || S.duel) return; W.lock = true; W.hold = null; W.path = []; W.flash = { at: performance.now(), kind }; Sound.play(''); Sound.fx('meet'); setTimeout(() => { if (route() === 'welt' && !fighting()) fn(); else { W.lock = false; W.flash = null; } }, calm ? 0 : 820); }
 function paintWelt() {
   const cv = $('#wcv'); if (!cv) return; const g = cv.getContext('2d'); let w = 0, h = 0, u = 44, dpr = 1, A = null, was = performance.now(), cam = { x: 0, y: 0 }, N = nightness(), nAt = 0;
-  Object.assign(W, { hold: null, path: [], then: null, lock: false, bang: null, flash: null, door: null, come: null }); W.roam = []; W.zone = ''; npcCache = null; puffs.length = 0;
+  Object.assign(W, { hold: null, path: [], then: null, lock: false, fit: false, bang: null, flash: null, door: null, come: null }); W.roam = []; W.zone = ''; npcCache = null; puffs.length = 0;
   const size = () => { const b = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); w = b.width; h = b.height; const n = Math.round(clamp(Math.min(w, h) / 8.5, 40, 64)); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); if (n !== u || !A) { u = n; A = painter(Math.round(u * dpr)); } };
   size(); drawWHud(); enterZone(zoneAt(W.P.x, W.P.y)); Net.join(); Net.send(); if (!W.met) { W.met = true; saveW(); }
   const R0 = prng(7), amb = Array.from({ length: 26 }, () => ({ x: R0() * 900, y: R0() * 900, p: R0() * 6.28, v: 0.6 + R0() * 0.8, c: Math.floor(R0() * 4) })), shade = document.createElement('canvas'); shade.width = 256; shade.height = 160; { const q = shade.getContext('2d'); for (const [x, y, r] of [[80, 90, 70], [150, 70, 74], [190, 96, 60]]) { const k = q.createRadialGradient(x, y, r * 0.3, x, y, r); k.addColorStop(0, '#0b2440'); k.addColorStop(1, '#0b244000'); q.fillStyle = k; q.fillRect(0, 0, 256, 160); } }
   const frame = now => {
     if (!cv.isConnected) return; const dt = Math.min(60, now - was); was = now; if (Math.abs(cv.clientWidth - w) > 1 || Math.abs(cv.clientHeight - h) > 1) size(); if (now - nAt > 20000) { nAt = now; N = nightness(); }
     const P = W.P, idle = $('#sheet').open || !$('#over').hidden;
-    if (P.t < 1) { P.t += dt / STEP_MS; if (P.t >= 1) { P.t = 1; arrive(); } }
-    if (P.t >= 1 && !W.lock && !idle) { if (W.hold !== null) { W.path = []; W.then = null; moveTo(W.hold); } else if (W.path.length) { moveTo(W.path.shift()); } else if (W.then) { const f = W.then; W.then = null; f(); } }
+    if (!W.lock && !idle) walk(dt, now); else P.go = false;
+    if (W.fit) { const x = P.x - P.px, y = P.y - P.py, e = Math.hypot(x, y), k = Math.min(1, dt / 300 / (e || 1)); P.px += x * k; P.py += y * k; if (k === 1) W.fit = false; } // zur Feldmitte rücken, damit ein Trainer davor passt
     if (ZONES[W.zone]?.lv && !idle) { roamStep(now); if (W.roam.length < 3 && Math.random() < 0.004) spawn(1); }
     // Trainer, die dich gesehen haben, kommen zu dir und gehen danach zurück
-    const s = dt / 1000; for (const n of npcs()) { if (n.tx === undefined) continue; const far = Math.abs(n.tx - n.px) + Math.abs(n.ty - n.py); n.go = far > 0.01; if (!n.go) { if (!n.away) n.tx = undefined; continue; } const k = Math.min(1, s * 4.6 / far); n.px += (n.tx - n.px) * k; n.py += (n.ty - n.py) * k; }
+    const s = dt / 1000; for (const n of npcs()) { if (n.tx === undefined) continue; const far = Math.abs(n.tx - n.px) + Math.abs(n.ty - n.py); n.go = far > 0.01; if (!n.go) { if (!n.away) n.tx = undefined; continue; } const k = Math.min(1, s * 3.6 / far); n.px += (n.tx - n.px) * k; n.py += (n.ty - n.py) * k; }
+    for (const p of Object.values(W.players)) { const x = p.x - p.px, y = p.y - p.py, far = Math.hypot(x, y), k = far > 6 ? 1 : Math.min(1, s * SPEED * 1.15 * Math.max(1, far / 2) / (far || 1)); p.go = far > 0.02; p.px += x * k; p.py += y * k; }
     if (W.come && !idle && !W.lock) { W.come.away = false; Object.assign(W.come, { tx: W.come.x, ty: W.come.y }); W.come = null; }
     for (let i = puffs.length; i--;) { const p = puffs[i]; p.t += s; if (p.t > p.l) { puffs.splice(i, 1); continue; } p.x += p.vx * s; p.y += p.vy * s; if (p.k === 'leaf') p.vy += 7 * s; p.r += s * 6; }
     if (!$('#over').hidden) { requestAnimationFrame(frame); return; } draw(now); requestAnimationFrame(frame);
   };
   const draw = now => {
-    const P = W.P, mx = P.fx + (P.x - P.fx) * P.t, my = P.fy + (P.y - P.fy) * P.t, low = h > 560 ? 40 : 0, T = now / 1000; cam.x = clamp((mx + 0.5) * u - w / 2, 0, Math.max(0, MW * u - w)); cam.y = clamp((my + 0.5) * u - (h - low) / 2, 0, Math.max(0, MH * u - h));
+    const P = W.P, mx = P.px, my = P.py, low = h > 560 ? 40 : 0, T = now / 1000; cam.x = clamp((mx + 0.5) * u - w / 2, 0, Math.max(0, MW * u - w)); cam.y = clamp((my + 0.5) * u - (h - low) / 2, 0, Math.max(0, MH * u - h));
     g.setTransform(dpr, 0, 0, dpr, 0, 0); const ox = Math.round(cam.x * dpr) / dpr, oy = Math.round(cam.y * dpr) / dpr, x0 = Math.floor(ox / u), y0 = Math.floor(oy / u), x1 = Math.ceil((ox + w) / u), y1 = Math.ceil((oy + h) / u) + 1, windy = (x, y) => calm ? 3 : Math.round((Math.sin(T * 1.7 - x * 0.55 - y * 0.3) * 0.7 + Math.sin(T * 0.9 + x * 0.2) * 0.3 + 1) / 2 * (SWAY - 1)), wet = [], shore = [];
     for (let y = y0; y < y1; y++) for (let x = x0; x <= x1; x++) {
       const c = tileAt(x, y), z = zoneAt(x, y), v = (x * 7 + y * 13) % 3, X = x * u - ox, Y = y * u - oy; g.drawImage(A.ground(z, ',G~'.includes(c) ? c : '.', v), X, Y, u + 0.5, u + 0.5);
@@ -2537,13 +2570,13 @@ function paintWelt() {
     for (let y = Math.max(0, y0); y < Math.min(MH, y1 + 1); y++) for (let x = Math.max(0, x0); x <= Math.min(MW - 1, x1); x++) { const c = tileAt(x, y); if ('TRVPs'.includes(c)) L.push([y, () => { const i = A.thing(zoneAt(x, y), c, (x * 5 + y * 3) % 2), a = x * u - ox, b = (y + 1) * u - oy, H = u * 84 / 48; if (c === 'T' && !calm) { g.fillStyle = '#17121f2e'; g.beginPath(); g.ellipse(a + u / 2, b - u * 0.17, u * 0.4, u * 0.13, 0, 0, 7); g.fill(); const k = Math.sin(T * 1.25 - x * 0.5 + y * 0.2) * 0.035 + Math.sin(T * 2.7 + x) * 0.01; g.save(); g.transform(1, 0, k, 1, a, b); g.drawImage(i, 0, -H, u, H); g.restore(); } else g.drawImage(i, a, b - H, u, H); }]); }
     HOUSES.forEach(o => { if (near(o.x, o.y) || near(o.x + 3, o.y + 2)) L.push([o.y + 2, () => drawHouse(g, o, o.x * u - ox, o.y * u - oy, u, now, N)]); });
     // Fakemon hüpfen beim Laufen und atmen im Stehen, fliegende schweben
-    const mon = (m, x, y, k, flip, run) => { const i = picOf(m); if (!i) return; const e = u * k, fly = m.types.includes('flug') || m.types.includes('geist'), t = now / 240 + x * 3, j = run ? Math.abs(Math.sin(now / 105)) : 0, q = fly ? u * (0.16 + Math.sin(now / 420 + x) * 0.05) : j * u * 0.16, sy = run && !fly ? 0.9 + j * 0.16 : 1 + Math.sin(t) * 0.025, f = 1 - q / u * 0.9; g.fillStyle = '#17121f33'; g.beginPath(); g.ellipse(X(x), Y(y), e * 0.3 * f, e * 0.09 * f, 0, 0, 7); g.fill(); g.save(); g.translate(X(x), Y(y) - q); g.scale(flip * (2 - sy), sy); if (run) g.rotate(-0.06); g.drawImage(i, -e / 2, -e, e, e); g.restore(); };
+    const mon = (m, x, y, k, flip, run) => { const i = picOf(m); if (!i) return; const e = u * k, fly = m.types.includes('flug') || m.types.includes('geist'), t = now / 240 + x * 3, j = run ? Math.abs(Math.sin(now / 135)) : 0, q = fly ? u * (0.16 + Math.sin(now / 420 + x) * 0.05) : j * u * 0.16, sy = run && !fly ? 0.9 + j * 0.16 : 1 + Math.sin(t) * 0.025, f = 1 - q / u * 0.9; g.fillStyle = '#17121f33'; g.beginPath(); g.ellipse(X(x), Y(y), e * 0.3 * f, e * 0.09 * f, 0, 0, 7); g.fill(); g.save(); g.translate(X(x), Y(y) - q); g.scale(flip * (2 - sy), sy); if (run) g.rotate(-0.06); g.drawImage(i, -e / 2, -e, e, e); g.restore(); };
     const veil = (x, y) => { const c = Math.round(x), r = Math.round(y); if (tileAt(c, r) === 'G') g.drawImage(A.front(zoneAt(c, r), windy(c, r)), c * u - ox, r * u - oy, u, u); };
     W.roam.forEach(r => L.push([r.py, () => { const run = Math.abs(r.x - r.px) + Math.abs(r.y - r.py) > 0.08; mon(r.w.mon, r.px, r.py - (r.hop ? 0.18 : 0), 1.15, r.flip, run); veil(r.px, r.py); if (r.w.mine) label(g, `Dein ${r.w.mon.name}`, X(r.px), Y(r.py) - u * 1.25, '#dd1f45'); else if (r.hop) label(g, '!', X(r.px), Y(r.py) - u * 1.25, '#dd1f45'); }]));
-    npcs().forEach(n => { const a = n.tx === undefined ? n.x : n.px, b = n.tx === undefined ? n.y : n.py; if (!near(a, b)) return; L.push([b, () => { const dir = n.go ? (Math.abs(n.tx - a) > Math.abs(n.ty - b) ? (n.tx > a ? 1 : 3) : n.ty > b ? 2 : 0) : n.d; drawGuy(g, X(a), Y(b), dir, n.go ? now / 380 % 1 : 0, n.col, u); if (W.bang === n) bang(X(a), Y(b) - u * 1.2, (now - W.bangAt) / 180); else if (!beaten(n)) label(g, n.n, X(a), Y(b) - u * 1.2, n.cpu ? undefined : '#2c5fd6'); }]); });
-    Object.values(W.players).forEach(p => { const far = Math.abs(p.x - p.px) + Math.abs(p.y - p.py), v = far > 6 ? 1 : 0.14; p.px += (p.x - p.px) * v; p.py += (p.y - p.py) * v; if (near(p.px, p.py)) L.push([p.py, () => { drawGuy(g, X(p.px), Y(p.py), p.d, far > 0.06 ? now / 370 % 1 : 0, p.col, u); label(g, p.busy ? `${p.n} kämpft` : `${p.n}${p.o ? ` ★${p.o}` : ''}`, X(p.px), Y(p.py) - u * 1.2, '#1f8a4c'); }]); });
-    const lead = team().find(m => hpOf(m.family) > 0), Q = W.pet, qx = Q.fx + (Q.x - Q.fx) * P.t, qy = Q.fy + (Q.y - Q.fy) * P.t; if (lead && (Q.x !== P.x || Q.y !== P.y)) L.push([qy - 0.01, () => { mon(lead, qx, qy, 0.95, P.x > Q.x ? -1 : 1, P.t < 1); veil(qx, qy); }]);
-    L.push([my, () => { drawGuy(g, X(mx), Y(my), P.d, P.t < 1 ? (P.n % 2 + P.t) / 2 : 0, Online.uid ? hash(Online.uid) : 350, u, isChamp() ? { crown: true, cape: '#b51f3d', hair: '#5b3a26' } : {}); veil(P.x, P.y); }]);
+    npcs().forEach(n => { const a = n.tx === undefined ? n.x : n.px, b = n.tx === undefined ? n.y : n.py; if (!near(a, b)) return; L.push([b, () => { const dir = n.go ? (Math.abs(n.tx - a) > Math.abs(n.ty - b) ? (n.tx > a ? 1 : 3) : n.ty > b ? 2 : 0) : n.d; drawGuy(g, X(a), Y(b), dir, n.go ? now / 560 % 1 : 0, n.col, u); if (W.bang === n) bang(X(a), Y(b) - u * 1.2, (now - W.bangAt) / 180); else if (!beaten(n)) label(g, n.n, X(a), Y(b) - u * 1.2, n.cpu ? undefined : '#2c5fd6'); }]); });
+    Object.values(W.players).forEach(p => { if (near(p.px, p.py)) L.push([p.py, () => { drawGuy(g, X(p.px), Y(p.py), p.d, p.go ? now / 620 % 1 : 0, p.col, u); label(g, p.busy ? `${p.n} kämpft` : `${p.n}${p.o ? ` ★${p.o}` : ''}`, X(p.px), Y(p.py) - u * 1.2, '#1f8a4c'); }]); });
+    const lead = team().find(m => hpOf(m.family) > 0), Q = W.pet; if (lead && Math.hypot(Q.x - mx, Q.y - my) > 0.3) L.push([Q.y - 0.01, () => { mon(lead, Q.x, Q.y, 0.95, Q.f, P.go); veil(Q.x, Q.y); }]);
+    L.push([my, () => { drawGuy(g, X(mx), Y(my), P.d, P.go ? P.w / 2 % 1 || 0.001 : 0, Online.uid ? hash(Online.uid) : 350, u, isChamp() ? { crown: true, cape: '#b51f3d', hair: '#5b3a26' } : {}); veil(mx, my); }]);
     L.sort((a, b) => a[0] - b[0]).forEach(o => o[1]());
     for (const p of puffs) { const k = 1 - p.t / p.l; g.save(); g.globalAlpha = k; g.translate(X(p.x), Y(p.y)); g.rotate(p.r); g.fillStyle = p.c; g.beginPath(); if (p.k === 'leaf') g.ellipse(0, 0, u * 0.1 * p.s, u * 0.042 * p.s, 0, 0, 7); else g.arc(0, 0, u * 0.09 * p.s * (1.6 - k), 0, 7); g.fill(); g.restore(); }
     const tg = W.tour > 2 && W.goal?.h; if (tg && near(tg.dx, tg.dy)) { const q = calm ? 0 : Math.sin(T * 4) * u * 0.1, a = X(tg.dx), b = Y(tg.dy) - u * 1.15 + q; g.fillStyle = '#dd1f45'; g.strokeStyle = '#fff'; g.lineWidth = 4; g.lineJoin = 'round'; g.beginPath(); g.moveTo(a - u * 0.24, b - u * 0.3); g.lineTo(a + u * 0.24, b - u * 0.3); g.lineTo(a, b + u * 0.06); g.closePath(); g.stroke(); g.fill(); }
@@ -2572,14 +2605,14 @@ function paintWelt() {
     if (W.flash.kind === 'wild') { const n = 10, spin = q * 2.4; g.beginPath(); for (let i = 0; i < n; i++) { const a = i * 2 * Math.PI / n + spin; g.moveTo(x, y); g.arc(x, y, D, a, a + 2 * Math.PI / n * EASE.io(q) + 0.002); } g.fill(); } else { const e = EASE.in(q); g.beginPath(); for (let i = 0; i < 8; i++) { const Y = i * h / 8, W2 = w * Math.min(1.02, e * 1.3); if (i % 2) g.rect(0, Y, W2, h / 8 + 1); else g.rect(w - W2, Y, W2, h / 8 + 1); } g.fill(); }
   };
   cv.addEventListener('pointerdown', e => { const b = cv.getBoundingClientRect(); tapWorld(Math.floor((e.clientX - b.left + cam.x) / u), Math.floor((e.clientY - b.top + cam.y) / u)); });
-  const pad = $('#pad'), nub = $('#nub'), at = e => { const b = pad.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2, r = Math.hypot(x, y); W.hold = r < 14 ? null : Math.abs(x) > Math.abs(y) ? (x > 0 ? 1 : 3) : y > 0 ? 2 : 0; const k = Math.min(1, 38 / (r || 1)); nub.style.transform = `translate(${x * k}px,${y * k}px)`; }, off = () => { W.hold = null; nub.style.transform = ''; };
+  const pad = $('#pad'), nub = $('#nub'), at = e => { const b = pad.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2, r = Math.hypot(x, y); let a = Math.atan2(y, x); const n = Math.round(a * 4 / Math.PI) * Math.PI / 4, v = clamp((r - 6) / 22, 0.5, 1); if (Math.abs(a - n) < 0.2) a = n; W.hold = r < 12 ? null : { x: Math.cos(a) * v, y: Math.sin(a) * v }; const k = Math.min(1, 38 / (r || 1)); nub.style.transform = `translate(${x * k}px,${y * k}px)`; }, off = () => { W.hold = null; nub.style.transform = ''; };
   pad.addEventListener('pointerdown', e => { pad.setPointerCapture(e.pointerId); at(e); }); pad.addEventListener('pointermove', e => { if (pad.hasPointerCapture(e.pointerId)) at(e); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(t, off);
   requestAnimationFrame(frame);
 }
-const KEYS = { ArrowUp: 0, w: 0, ArrowRight: 1, d: 1, ArrowDown: 2, s: 2, ArrowLeft: 3, a: 3 };
-addEventListener('keydown', e => { if (route() !== 'welt' || $('#sheet').open || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (own(KEYS, e.key)) { e.preventDefault(); W.hold = KEYS[e.key]; } else if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button,a')) { e.preventDefault(); interact(); } });
-addEventListener('keyup', e => { if (own(KEYS, e.key) && W.hold === KEYS[e.key]) W.hold = null; });
-addEventListener('blur', () => { W.hold = null; });
+const KEYS = { arrowup: 0, w: 0, arrowright: 1, d: 1, arrowdown: 2, s: 2, arrowleft: 3, a: 3 }, down = new Set(), steer = () => { let x = 0, y = 0; for (const k of down) { x += DIRS[KEYS[k]][0]; y += DIRS[KEYS[k]][1]; } x = Math.sign(x); y = Math.sign(y); const e = Math.hypot(x, y); W.hold = e ? { x: x / e, y: y / e } : null; }; // zwei Tasten zugleich laufen schräg
+addEventListener('keydown', e => { if (route() !== 'welt' || $('#sheet').open || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (own(KEYS, k) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); down.add(k); steer(); } else if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button,a')) { e.preventDefault(); interact(); } });
+addEventListener('keyup', e => { if (down.delete(e.key.toLowerCase())) steer(); });
+addEventListener('blur', () => { down.clear(); W.hold = null; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { W.hold = null; Net.leave(); } else worldNet(); });
 // Sichtbar für andere ist man in der Welt und in der Arena, sonst nicht
 function worldNet() { const r = route(); if (r === 'welt') { Net.join(); Net.send(); } else if (r === 'arena' && fighting()) Net.send(); else Net.leave(); }
@@ -2625,7 +2658,7 @@ function badgeSheet() {
     ${nx ? `<p>Nächstes Ziel: <b>${GYMS[nx].badge}</b> ${nx === 'liga' ? 'in der Liga, nördlich der Alten Ruine' : `bei ${GYMS[nx].who}, ${GYMS[nx].where}`}.</p><div class="btns">${btn('wgo', 'Hinlaufen', nx, 'main')}</div>` : '<p><b>Du bist Champion!</b> Jeder Arenaleiter nimmt einmal am Tag eine Revanche an.</p>'}
     ${W.hall.length ? `<h3>Ruhmeshalle</h3><div class="zlist">${W.hall.map(h => `<div><b>${esc(h.d)}</b><p>${h.t.map(x => `${esc(x.n)} (Lv ${x.l})`).join(', ')}</p></div>`).join('')}</div>` : ''}`);
 }
-function walkTo(k) { closeSheet(); if (route() !== 'welt') go('welt'); setTimeout(() => { const h = gymHouse(k), l = h && pathTo(h.dx, h.dy + 1); if (!l) return toast('Dorthin gibt es gerade keinen Weg.'); W.path = [...l, 0]; W.then = null; toast(`Unterwegs: ${GYMS[k].where}. Tippe irgendwohin, um anzuhalten.`); }, 350); }
+function walkTo(k) { closeSheet(); if (route() !== 'welt') go('welt'); setTimeout(() => { const h = gymHouse(k), l = h && pathTo(h.dx, h.dy + 1); if (!l) return toast('Dorthin gibt es gerade keinen Weg.'); W.path = [...l, [h.dx, h.dy]]; W.then = null; toast(`Unterwegs: ${GYMS[k].where}. Tippe irgendwohin, um anzuhalten.`); }, 350); }
 // Überreichung nach dem Sieg
 async function award(k) {
   const g = GYMS[k], T = team(); Sound.play('orden');
@@ -2635,7 +2668,7 @@ async function award(k) {
 }
 
 // ── Dialoge der Welt ──
-function helpWelt() { openSheet(`${head('So geht’s')}<ul class="notes"><li>Laufe mit dem Steuerkreuz oder tippe auf ein Ziel.</li><li>Oben steht dein nächstes Ziel. Tippe darauf, dann läufst du hin.</li><li>Im hohen Gras leben Fakemon, die Spieler erschaffen haben. Schwäche sie und wirf einen Fangball.</li><li>Sprich Trainer mit A an. Blaue Namen sind Mitspieler, die gerade nicht da sind, grüne sind live in der Welt.</li><li>In jedem Gebiet steht eine Arena. Besiege alle sechs Leiter, dann öffnet sich die Liga im Norden.</li><li>Die Heilstation im Dorf macht dein Team wieder fit und füllt deine Fangbälle auf.</li></ul><div class="btns">${btn('close', 'Alles klar', '', 'main')}</div>`, 'small'); }
+function helpWelt() { openSheet(`${head('So geht’s')}<ul class="notes"><li>Laufe mit dem Steuerkreuz in jede Richtung, auch schräg, oder tippe auf ein Ziel. Leicht gezogen gehst du langsamer.</li><li>Oben steht dein nächstes Ziel. Tippe darauf, dann läufst du hin.</li><li>Im hohen Gras leben Fakemon, die Spieler erschaffen haben. Schwäche sie und wirf einen Fangball.</li><li>Sprich Trainer mit A an. Blaue Namen sind Mitspieler, die gerade nicht da sind, grüne sind live in der Welt.</li><li>In jedem Gebiet steht eine Arena. Besiege alle sechs Leiter, dann öffnet sich die Liga im Norden.</li><li>Die Heilstation im Dorf macht dein Team wieder fit und füllt deine Fangbälle auf.</li></ul><div class="btns">${btn('close', 'Alles klar', '', 'main')}</div>`, 'small'); }
 function mapSheet() {
   const G = wildGroups(); openSheet(`${head('Karte')}<canvas id="mini" width="${MW * 6}" height="${MH * 6}" role="img" aria-label="Übersicht der Welt mit deinem Standort"></canvas><div class="zlist">${Object.entries(ZONES).filter(([, z]) => z.lv).map(([k, z]) => { const l = G.filter(g => g.zone === k), mine = l.filter(g => g.mine), got = l.filter(g => g.got).length; return `<div><div class="row"><b>${z.n}</b><span>Level ${z.lv.join('–')}</span></div><div class="tags">${z.t.map(typeTag).join('')}</div><p class="muted">Arena: ${GYMS[k].who}, ${GYMS[k].badge}${W.badges[k] ? ' gewonnen' : ` (Level ${Math.max(...GYMS[k].team.map(q => q[1]))})`}</p><p class="muted">${got} von ${l.length} gefangen${mine.length ? `. Hier wartet: <b>${mine.map(g => esc(g.forms[0].name)).join(', ')}</b>` : ''}</p></div>`; }).join('')}</div><div class="btns">${btn('wbadge', 'Orden ansehen')}${btn('whelp', 'So geht’s')}</div>`);
   const c = $('#mini').getContext('2d'); MAP.forEach((r, y) => r.forEach((t, x) => { const z = zoneAt(x, y); c.fillStyle = { ',': '#ecd9ae', G: ZONES[z].tall, '~': '#4aa8e0', H: '#e4506b', D: '#5b3d2a', T: '#3c8a4a', R: '#8b8078', P: '#c9c4d6', V: '#5d9a3a' }[t] || ZONES[z].g[0]; c.fillRect(x * 6, y * 6, 6, 6); }));
@@ -2670,7 +2703,7 @@ function applySnapshot(x) {
   S.battle = null; store.del('fakemon.battle'); S.draft = null; store.del('fakemon.draft'); S.roster = roster.map(normMon); S.partners = obj(x.partners); S.team = list(x.team).map(String); if (x.trainer) S.trainer = str(x.trainer, 16) || S.trainer; if (['fair', 'frei'].includes(x.mode)) S.mode = x.mode; S.ask = []; S.given = false; S.slide = 0;
   const uids = list(x.uids).map(String), same = !uids.length || uids.includes(Online.uid); S.published = x.published ? (same ? list(x.published).map(String) : []) : S.published;
   Object.assign(W, { wild: wild.map(normMon), caught: obj(x.caught), hp: obj(x.hp), balls: int(x.balls, 0, 99, BALLS), beat: obj(x.beat), met: x.met !== false, tour: int(x.tour, 0, 9, 9), badges: Object.fromEntries(Object.entries(obj(x.badges)).filter(([k]) => own(GYMS, k))), hall: list(x.hall).slice(0, 10).map(h => ({ d: str(h?.d, 12), t: list(h?.t).slice(0, 3).map(q => ({ n: str(q?.n, 16), l: int(q?.l, 1, 100, 1) })) })), uids });
-  const P = { x: int(x.pos?.x, 0, MW - 1, HOME.x), y: int(x.pos?.y, 0, MH - 1, HOME.y), d: int(x.pos?.d, 0, 3, 2) }; if (SOLID.has(tileAt(P.x, P.y)) || tileAt(P.x, P.y) === 'D') Object.assign(P, HOME); Object.assign(W.P, P, { fx: P.x, fy: P.y, t: 1 }); W.pet = { x: P.x, y: P.y, fx: P.x, fy: P.y }; savePos(); npcCache = null; persist(); pruneCaught();
+  const P = { x: int(x.pos?.x, 0, MW - 1, HOME.x), y: int(x.pos?.y, 0, MH - 1, HOME.y), d: int(x.pos?.d, 0, 3, 2) }; if (SOLID.has(tileAt(P.x, P.y)) || tileAt(P.x, P.y) === 'D') Object.assign(P, HOME); put(P); savePos(); npcCache = null; persist(); pruneCaught();
 }
 const Cloud = {
   ...{ id: '', at: 0, d: '', h: '' }, ...store.get('fakemon.cloud'), timer: 0, busy: false, state: '', quiet: false,
