@@ -24,10 +24,12 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 
 ## Bilder
 - Der Ordner `bilder/` enthält fertig gerechnete 3D-Bilder (WebP). `bild(name)` gibt den Pfad, `pic(name)` lädt eines und behält es in `PIC`.
-- Mitgelieferte Fakemon stehen in `BILD`, je drei Dateien: `name` (vorn), `name-r` (hinten), `name-z` (Augen zu). Fehlt eine Datei, erscheint die Zeichnung aus `ART`. Die gemalten Bilder der Barbison-Reihe stehen weiter in `PAINT`.
+- Mitgelieferte Fakemon stehen in `BILD`, je drei Dateien: `name` (vorn), `name-r` (hinten), `name-z` (Augen zu). Fehlt eine Datei, erscheint die Zeichnung aus `ART`. Die gemalten Originale der Barbison-Reihe stehen in `PAINT` und springen genauso ein.
+- Hochgeladene Bilder rechnet `plastik` im Browser in den 3D-Look um: Umrisslinien weichen, die Flächen wölben sich, dazu Licht und Fell oder eine glatte Haut (`GLATT` nennt die Typen dafür). Gespeichert und übertragen wird immer das Original, `LOOKS` nennt die wählbaren Darstellungen. Bilder mit unruhigem Hintergrund werden zum Kissen.
 - Fakemon ohne eigenes Bild bekommen ein Plüschwesen (`ohne0` bis `ohne2`), das `plush` in den Typfarben einfärbt.
-- `TEILE` nennt die Ausschnitte in `natur`, `haeuser` und `schatten`. `bodenStueck` mischt den Boden in Stücken von 8 × 8 Feldern, `STEHT` listet alles, was darauf steht.
-- `figur-a`, `-b`, `-k` sind Spielfiguren mit neun Schritten in fünf Richtungen, die Dateien mit `-m` zeigen, welche Stellen `umfaerben` einfärbt. `szene-…` sind die Kampflandschaften.
+- `TEILE` nennt die Ausschnitte in `natur`, `haeuser` und `schatten`. `bodenStueck` mischt den Boden in Stücken von 8 × 8 Feldern, `STEHT` listet alles, was darauf steht. Ein siebter Wert in `TEILE` nennt die Bildpunkte je Feld, ohne ihn gelten 128.
+- `gewächs` entscheidet für jedes Baumfeld, ob dort ein Baum, ein Busch, ein Zaun (`zaunAn`) oder eine Bank steht. `LAND` nennt die Pflanzen je Gebiet.
+- `figur-a`, `-b`, `-k` sind Spielfiguren mit neun Schritten in fünf Richtungen, die Dateien mit `-m` zeigen, welche Stellen `umfaerben` einfärbt. `leiter-a`, `-c`, `-k` zeigen sie gross für Avatar und Arena. `szene-…` sind die Kampflandschaften.
 - `ball` und `muenze` sind die Symbole für Tasche, Laden und Belohnung.
 - `karte` ist ein Luftbild der Welt. Wer `ZONES`, `HOUSES` oder die Wege ändert, muss es neu erzeugen, sonst zeigt die Karte den alten Stand.
 
