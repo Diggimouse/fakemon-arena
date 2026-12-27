@@ -11,11 +11,19 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - In jedem Gebiet steht eine Arena (`GYMS`). Sechs Orden öffnen die Liga. Leiter nehmen einmal am Tag eine Revanche an.
 - In der Welt kämpft jedes Fakemon höchstens mit dem Budget seiner Stufe (`capMon`, `CAP`). Gespeicherte Werte bleiben unverändert, im Freien Showkampf unter „Kämpfen“ gelten sie weiterhin voll.
 - `epNeed` und `epGain` bestimmen, wie schnell Fakemon leveln. In der Welt gibt ein Sieg das Anderthalbfache, wer nur zusieht, bekommt 70 Prozent.
-- Gegner: `aiChoose` nimmt meist die stärkste Attacke, wilde Fakemon handeln in drei von zehn Runden nach Gefühl. Arenaleiter spielen mit `denke` jede Möglichkeit mehrmals zu Ende, ohne deine Wahl zu kennen. In `GYMS` stehen dafür eigene Attacken (`team`, `:2` = zweimal einsetzbar), `klug` (Anteil der durchdachten Runden), `traenke`, `gern` (Lieblingsattacken), `taktik` und `tipp` für die Anzeige und Zurufe in `ruf`. Eingestellt ist das auf rund die Hälfte gewonnener Kämpfe mit einem zufälligen Team auf dem Level des Leiters.
+- Gegner: `aiChoose` nimmt meist die stärkste Attacke, wilde Fakemon handeln in drei von zehn Runden nach Gefühl. Arenaleiter spielen mit `denke` jede Möglichkeit mehrmals zu Ende, ohne deine Wahl zu kennen. In `GYMS` stehen dafür eigene Attacken (`team`, `:2` = zweimal einsetzbar), `klug` (Anteil der durchdachten Runden), `traenke`, `gern` (Lieblingsattacken), `taktik` und `tipp` für die Anzeige und Zurufe in `ruf`. Eingestellt ist das auf rund die Hälfte gewonnener Kämpfe mit einem zufälligen Dreierteam auf dem Level des Leiters.
 - Gegenstände stehen in `ITEMS`, die Vorräte in `W.items`. `mitItem` wendet sie vor der Runde an, danach setzt die Seite aus. Das geht nur in Kämpfen der Welt (`state.tasche`), gegen Trainer höchstens `TASCHE_MAX`-mal. Online-Duelle kennen keine Gegenstände, darum bleibt `ENGINE_V` gleich.
 - Eine Niederlage gegen Trainer oder ein ganz erschöpftes Team kostet `verlust()`. Kämpfe der Geschichte und mit Linde kosten nichts.
 - Jeder Sieg bringt Münzen (`PAY`, `lootOf`), Trainer, Arenaleiter und Mitspieler geben dazu Fangbälle. Der Laden in Startheim (`shopSheet`) verkauft Bälle zu den Preisen in `PACKS` und Gegenstände aus `ITEMS`. Neue Spieler starten mit `BALLS` Fangbällen und `COINS` Münzen. Die Heilstation heilt nur noch.
 - Trainer und Arenaleiter zahlen einmal am Tag. Ein Mitspieler zahlt im Duell einmal am Tag voll, danach wie ein wildes Fakemon.
+
+## Team und Heim
+- Bis zu `TEAM_MAX` (sechs) Fakemon sind dabei (`S.team`), alle anderen wohnen im Heim in Startheim (`imHeim`). Dafür gibt es keinen eigenen Speicher: Im Heim ist, wer zum Bestand gehört und nicht im Team steht. Ältere Spielstände brauchen darum keine Umstellung.
+- `teamSheet` zeigt beides. Holen und ablegen geht nur im Dorf (`zuHause`), am Haus oder über das Team oben links. Unterwegs lässt sich nur die Reihenfolge ändern. Im Heim erholen sich Fakemon von selbst.
+- Ein Fang kommt ins Team, solange Platz ist, sonst ins Heim (`adopt`). `platzMachen` fragt, wer dafür nach Hause geht.
+- Online-Duelle bleiben bei `DUELL_MAX` (den ersten drei des Teams), damit ältere Fassungen mitspielen können und auch drei eigene Bilder in die Datenbank passen.
+- Arenaleiter bringen ab vier eigenen Fakemon gleich viele mit (`dazu`, Verstärkung in `GYMS.….mehr`), Trainer eines mehr. Sonst wären die Arenen mit sechs Fakemon fast immer gewonnen.
+- Nach dem Kampf zeigt `xpAlle` die Erfahrung für alle auf einer Seite. Einzeln erscheint nur, wer aufsteigt oder etwas lernt.
 
 ## Entdecken
 - `W.fund` ist die Liste von allem, was schon geöffnet, gefunden oder frei ist: Truhen (`TRUHEN`), Sperren (`SPERREN`), Fundstücke (`FUNDE`) und geheime Orte (`PLAETZE`). `hat` und `merke` lesen und schreiben sie.
@@ -45,7 +53,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Die Einführung läuft in der Welt mit (`W.tour`: 0 laufen, 1 ins Gras und fangen, 2 geschafft, 9 vorbei). `tourWild` wählt den ersten Gegner passend zum eigenen Typ, der Fangball trifft dabei immer. Trainer sprechen einen erst danach an. Wer die Welt schon kannte, sieht die Einführung nicht.
 - Die Figur läuft stufenlos in jede Richtung (`stride`, `walk`, Tempo in `SPEED`). Genauer Ort ist `W.P.px/py`; `W.P.x/y` ist das Feld darunter und gilt für Gras, Trainer, Spielstand und Netz. Wege (`pathTo`) sind Listen von Feldern.
 - `nextGoal` bestimmt das eine Ziel, das in der Welt oben steht. Antippen läuft hin. Der Kasten öffnet sich bei einem neuen Ziel für ein paar Sekunden (`zielAuf`) und wird dann zur schmalen Zeile, der Pfeil rechts klappt ihn ganz ein (`zielklapp`).
-- Oben links stehen Team, Fangbälle und Münzen, rechts Karte, Orden und Profil (`drawWHud`). Der Ring um das Profilbild zeigt die gewonnenen Orden. Mitspieler, Ton und Trainername liegen im Profil (`profilSheet`), „online“ steht nur in der Welt, wenn wirklich jemand da ist.
+- Oben links stehen Team, Fangbälle und Münzen (ab vier Fakemon in zwei Zeilen, Klasse `voll`), rechts Karte, Orden und Profil (`drawWHud`). Der Ring um das Profilbild zeigt die gewonnenen Orden. Mitspieler, Ton und Trainername liegen im Profil (`profilSheet`), „online“ steht nur in der Welt, wenn wirklich jemand da ist.
 - Die Navigation hat drei Punkte. Zu „Kämpfen“ (`#lobby`) gehören `#computer`, `#freunde` und der laufende Kampf `#arena`.
 - Im Kampf stehen nur KP, Attacke und Wirkung. Fairness, genaue Werte, Einsätze (AP), Verlauf und Schadensrechnung zeigt `battleSheet` unter „Details“.
 
