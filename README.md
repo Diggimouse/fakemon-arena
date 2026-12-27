@@ -11,6 +11,8 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - In jedem Gebiet steht eine Arena (`GYMS`). Sechs Orden öffnen die Liga. Leiter nehmen einmal am Tag eine Revanche an.
 - In der Welt kämpft jedes Fakemon höchstens mit dem Budget seiner Stufe (`capMon`, `CAP`). Gespeicherte Werte bleiben unverändert, im Freien Showkampf unter „Kämpfen“ gelten sie weiterhin voll.
 - `epNeed` und `epGain` bestimmen, wie schnell Fakemon leveln.
+- Jeder Sieg bringt Münzen (`PAY`, `lootOf`), Trainer, Arenaleiter und Mitspieler geben dazu Fangbälle. Der Laden in Startheim (`shopSheet`) verkauft Bälle zu den Preisen in `PACKS`. Neue Spieler starten mit `BALLS` Fangbällen und `COINS` Münzen. Die Heilstation heilt nur noch.
+- Trainer und Arenaleiter zahlen einmal am Tag. Ein Mitspieler zahlt im Duell einmal am Tag voll, danach wie ein wildes Fakemon.
 
 ## Einstieg und Bedienung
 - Neue Fakemon entstehen auf einer Seite mit Bild, Name und Typ (`viewQuick`, Kennzeichen `quick` am Entwurf). `fillDraft` schlägt Werte, Attacken und Fähigkeit vor. „Anpassen“ und „Bearbeiten“ öffnen den ausführlichen Builder mit sechs Schritten.
@@ -26,6 +28,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Fakemon ohne eigenes Bild bekommen ein Plüschwesen (`ohne0` bis `ohne2`), das `plush` in den Typfarben einfärbt.
 - `TEILE` nennt die Ausschnitte in `natur`, `haeuser` und `schatten`. `bodenStueck` mischt den Boden in Stücken von 8 × 8 Feldern, `STEHT` listet alles, was darauf steht.
 - `figur-a`, `-b`, `-k` sind Spielfiguren mit neun Schritten in fünf Richtungen, die Dateien mit `-m` zeigen, welche Stellen `umfaerben` einfärbt. `szene-…` sind die Kampflandschaften.
+- `ball` und `muenze` sind die Symbole für Tasche, Laden und Belohnung.
 - `karte` ist ein Luftbild der Welt. Wer `ZONES`, `HOUSES` oder die Wege ändert, muss es neu erzeugen, sonst zeigt die Karte den alten Stand.
 
 ## Figuren, Effekte und Ton
@@ -34,7 +37,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - `Sound` erzeugt Musik, Effekte und Rufe im Browser. Es gibt keine Tondateien.
 
 ## Spielstand
-- Im Browser: `fakemon.v1` (Bestand), `fakemon.welt` (Ungefangene, Herkunft, KP, Bälle, Orden), `fakemon.pos` (Standort), `fakemon.cloud` (Sicherungscode), `fakemon.hide` (Ausgeblendetes), `fakemon.ton`.
+- Im Browser: `fakemon.v1` (Bestand), `fakemon.welt` (Ungefangene, Herkunft, KP, Bälle, Münzen, Orden), `fakemon.pos` (Standort), `fakemon.cloud` (Sicherungscode), `fakemon.hide` (Ausgeblendetes), `fakemon.ton`.
 - Online: `Cloud` sichert den Stand unter `saves/CODE`. Der zwölfstellige Code ist der einzige Schlüssel, wer ihn kennt, kann den Stand laden und überschreiben.
 
 ## Melden
