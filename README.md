@@ -25,6 +25,13 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Feste Trainer haben in `CPU` mehrere Sprüche. `W.siege` zählt, wie oft man sie besiegt hat, `spruch` wählt danach.
 - Nach Änderungen an der Karte prüfen, ob jede Truhe, Person und jedes Fundstück erreichbar ist, auch ohne Orden.
 
+## Sammeln
+- **Seltene Farbe:** `funkelt` gibt einem von 64 wilden Fakemon `glanz: 1`, mit dem Glanzamulett einem von 32. Die Farbe entsteht beim ersten Anzeigen aus dem normalen Bild (`GLANZ` Farbton, Sättigung, Aufhellung je Bild, `faerbe`), es gibt also keine zusätzlichen Bilddateien. Hochgeladene Bilder bekommen den Farbton nach ihrem Typ. Werte und Attacken ändern sich nie.
+- Beim eigenen Bestand steht `glanz` an der Reihe (`S.partners`), damit jede Stufe die Farbe behält. `matt` heißt: Der Spieler zeigt lieber die normale Farbe. Wer die Art schon hat, darf sie in der seltenen Farbe noch einmal fangen (`glanzNeu`), dann bekommt die vorhandene Reihe die Farbe und behält ihr Level.
+- **Nacht:** `NACHTS` nennt die Fakemon, die nur von 20 bis 6 Uhr nach der Uhr des Geräts erscheinen, und ihre Gebiete.
+- **Pokédex:** `DEX` sind alle mitgelieferten Fakemon. `W.dex` merkt je Bild 1 gesehen, 2 gefangen, 4 seltene Farbe. `dexAbgleich` trägt vor jedem Speichern nach, was jemand schon besitzt, darum füllt er sich auch bei alten Spielständen. `DEXLOHN` sind die Belohnungen, `W.dexlohn` zählt die abgeholten.
+- **Als App:** `manifest.webmanifest` und die Symbole `bilder/app-*.png`. Es gibt absichtlich keinen Service Worker, damit niemand auf einer alten Fassung hängen bleibt. `Fassung` fragt höchstens alle zehn Minuten nach, ob auf dem Server eine neuere Datei liegt, und bietet dann „Neu laden“ an.
+
 ## Geschichte
 
 - Abschnitt „8a. GESCHICHTE“ in `index.html`. Linde schenkt dir in Startheim eine Floria, danach führen drei Akte (`AKTE`) bis zur Sonnenkrone in der Liga. Die Geschichte hält das übrige Spiel nie auf.
