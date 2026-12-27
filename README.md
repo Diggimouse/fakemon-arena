@@ -58,6 +58,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - `gewächs` entscheidet für jedes Baumfeld, ob dort ein Baum, ein Busch, ein Zaun (`zaunAn`) oder eine Bank steht. `LAND` nennt die Pflanzen je Gebiet.
 - `figur-l` und `leiter-l` zeigen Linde, `figur-r` und `leiter-r` Kilian. Beide stehen nur, darum hat ihr Bogen eine Spalte.
 - `figur-a`, `-b`, `-k` sind Spielfiguren mit neun Schritten in fünf Richtungen, jede Zelle 152 × 208 bei 132 Bildpunkten je Feld (`FW`, `FH`). Die Dateien mit `-m` zeigen, welche Stellen `umfaerben` einfärbt, sie müssen verlustfrei bleiben. `leiter-a`, `-c`, `-k` zeigen sie gross für Avatar und Arena. `szene-…` sind die Kampflandschaften.
+- `gang-NAME` sind echte Laufbilder eines Fakemon: acht Bilder je Schritt, Zeilen seitlich (nach rechts), von vorn, von hinten. Eintrag in `GANG` mit Breite und Bodenhöhe. Bisher hat Kragbär welche. Alle anderen Begleiter und wilden Fakemon haben ein Bild, `schrittVon` hebt darin abwechselnd den linken und den rechten Fuß.
 - `ball` und `muenze` sind die Symbole für Tasche, Laden und Belohnung. `dinge` zeigt die Gegenstände nebeneinander in der Reihenfolge von `ITEMS`.
 - `geheim` enthält Truhen, Sperren, Tore, Kristalle und Pilze samt Schatten (Namen mit `x_` in `TEILE`), `funde` die großen Bilder der Fundstücke in der Reihenfolge von `FUNDBILD`.
 - `karte` ist ein Luftbild der Welt. Wer `ZONES`, `HOUSES` oder die Wege ändert, muss es neu erzeugen, sonst zeigt die Karte den alten Stand. Geheime Orte fehlen darauf mit Absicht.
