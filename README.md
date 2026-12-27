@@ -9,8 +9,15 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Wilde Fakemon sind eigene ungefangene, von Mitspielern freigelassene (Datenbankpfad `community`) und die eingebauten aus `COMMUNITY`. Der erste Typ bestimmt das Gebiet (`ZONES`).
 - Eigene ungefangene Fakemon erscheinen immer auf Level 1.
 - In jedem Gebiet steht eine Arena (`GYMS`). Sechs Orden öffnen die Liga. Leiter nehmen einmal am Tag eine Revanche an.
-- In der Welt kämpft jedes Fakemon höchstens mit dem Budget seiner Stufe (`capMon`, `CAP`). Gespeicherte Werte bleiben unverändert, im Freien Showkampf der Lobby gelten sie weiterhin voll.
+- In der Welt kämpft jedes Fakemon höchstens mit dem Budget seiner Stufe (`capMon`, `CAP`). Gespeicherte Werte bleiben unverändert, im Freien Showkampf unter „Kämpfen“ gelten sie weiterhin voll.
 - `epNeed` und `epGain` bestimmen, wie schnell Fakemon leveln.
+
+## Einstieg und Bedienung
+- Neue Fakemon entstehen auf einer Seite mit Bild, Name und Typ (`viewQuick`, Kennzeichen `quick` am Entwurf). `fillDraft` schlägt Werte, Attacken und Fähigkeit vor. „Anpassen“ und „Bearbeiten“ öffnen den ausführlichen Builder mit sechs Schritten.
+- Die Einführung läuft in der Welt mit (`W.tour`: 0 laufen, 1 ins Gras und fangen, 2 geschafft, 9 vorbei). `tourWild` wählt den ersten Gegner passend zum eigenen Typ, der Fangball trifft dabei immer. Trainer sprechen einen erst danach an. Wer die Welt schon kannte, sieht die Einführung nicht.
+- `nextGoal` bestimmt das eine Ziel, das in der Welt oben steht. Antippen läuft hin.
+- Die Navigation hat drei Punkte. Zu „Kämpfen“ (`#lobby`) gehören `#computer`, `#freunde` und der laufende Kampf `#arena`.
+- Im Kampf stehen nur KP, Attacke und Wirkung. Fairness, genaue Werte, Einsätze (AP), Verlauf und Schadensrechnung zeigt `battleSheet` unter „Details“.
 
 ## Figuren, Effekte und Ton
 - `Soft` und `Puppet` legen jedes Bild auf ein weiches Gitter (WebGL). So atmen und schwingen auch hochgeladene Bilder. Ohne WebGL bewegt sich das Bild als Ganzes, bei „Bewegung reduzieren“ steht es still.
