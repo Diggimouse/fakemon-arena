@@ -17,6 +17,14 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Jeder Sieg bringt Münzen (`PAY`, `lootOf`), Trainer, Arenaleiter und Mitspieler geben dazu Fangbälle. Der Laden in Startheim (`shopSheet`) verkauft Bälle zu den Preisen in `PACKS` und Gegenstände aus `ITEMS`. Neue Spieler starten mit `BALLS` Fangbällen und `COINS` Münzen. Die Heilstation heilt nur noch.
 - Trainer und Arenaleiter zahlen einmal am Tag. Ein Mitspieler zahlt im Duell einmal am Tag voll, danach wie ein wildes Fakemon.
 
+## Entdecken
+- `W.fund` ist die Liste von allem, was schon geöffnet, gefunden oder frei ist: Truhen (`TRUHEN`), Sperren (`SPERREN`), Fundstücke (`FUNDE`) und geheime Orte (`PLAETZE`). `hat` und `merke` lesen und schreiben sie.
+- Die Karte hat unter der offenen Welt (`KH` Zeilen hoch) zwei abgetrennte Bereiche: Feenlichtung und Kristallhöhle. Sie sind Gebiete mit `geheim`, hinein führen nur die Tore in `TORE`. Die Kamera bleibt in ihrem Rand. Geheime Orte kommen beim Bau der Karte zuletzt (`stempel`), damit alles andere an seinem Platz bleibt.
+- Sperren öffnen sich für immer, sobald jemand mit dem passenden Orden näher kommt (`oeffneSperre`). `ZUGANG` sagt, welche Sperre vor welchem Gebiet liegt. Wer beim Laden schon dahinter ist, behält den Weg (`alteWege`). Ein eigenes Fakemon wartet nie hinter einer Sperre (`ortVon`).
+- Aufgaben stehen in `AUFGABEN`, ihr Stand in `W.quests` (1 angenommen, 2 erledigt). Lehrerin Ada fragt einmal am Tag nach der Typentabelle (`quiz`).
+- Feste Trainer haben in `CPU` mehrere Sprüche. `W.siege` zählt, wie oft man sie besiegt hat, `spruch` wählt danach.
+- Nach Änderungen an der Karte prüfen, ob jede Truhe, Person und jedes Fundstück erreichbar ist, auch ohne Orden.
+
 ## Geschichte
 
 - Abschnitt „8a. GESCHICHTE“ in `index.html`. Linde schenkt dir in Startheim eine Floria, danach führen drei Akte (`AKTE`) bis zur Sonnenkrone in der Liga. Die Geschichte hält das übrige Spiel nie auf.
@@ -44,7 +52,8 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - `figur-l` und `leiter-l` zeigen Linde, `figur-r` und `leiter-r` Kilian. Beide stehen nur, darum hat ihr Bogen eine Spalte.
 - `figur-a`, `-b`, `-k` sind Spielfiguren mit neun Schritten in fünf Richtungen, jede Zelle 152 × 208 bei 132 Bildpunkten je Feld (`FW`, `FH`). Die Dateien mit `-m` zeigen, welche Stellen `umfaerben` einfärbt, sie müssen verlustfrei bleiben. `leiter-a`, `-c`, `-k` zeigen sie gross für Avatar und Arena. `szene-…` sind die Kampflandschaften.
 - `ball` und `muenze` sind die Symbole für Tasche, Laden und Belohnung. `dinge` zeigt die Gegenstände nebeneinander in der Reihenfolge von `ITEMS`.
-- `karte` ist ein Luftbild der Welt. Wer `ZONES`, `HOUSES` oder die Wege ändert, muss es neu erzeugen, sonst zeigt die Karte den alten Stand.
+- `geheim` enthält Truhen, Sperren, Tore, Kristalle und Pilze samt Schatten (Namen mit `x_` in `TEILE`), `funde` die großen Bilder der Fundstücke in der Reihenfolge von `FUNDBILD`.
+- `karte` ist ein Luftbild der Welt. Wer `ZONES`, `HOUSES` oder die Wege ändert, muss es neu erzeugen, sonst zeigt die Karte den alten Stand. Geheime Orte fehlen darauf mit Absicht.
 
 ## Figuren, Effekte und Ton
 - `Soft` und `Puppet` legen jedes Bild auf ein weiches Gitter (WebGL). So atmen und schwingen auch hochgeladene Bilder. Ohne WebGL bewegt sich das Bild als Ganzes, bei „Bewegung reduzieren“ steht es still.
@@ -52,7 +61,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - `Sound` erzeugt Musik, Effekte und Rufe im Browser. Es gibt keine Tondateien.
 
 ## Spielstand
-- Im Browser: `fakemon.v1` (Bestand), `fakemon.welt` (Ungefangene, Herkunft, KP, Bälle, Münzen, Gegenstände, Orden), `fakemon.pos` (Standort), `fakemon.cloud` (Sicherungscode), `fakemon.hide` (Ausgeblendetes), `fakemon.ton`.
+- Im Browser: `fakemon.v1` (Bestand), `fakemon.welt` (Ungefangene, Herkunft, KP, Bälle, Münzen, Gegenstände, Orden, Entdecktes, Aufgaben), `fakemon.pos` (Standort), `fakemon.cloud` (Sicherungscode), `fakemon.hide` (Ausgeblendetes), `fakemon.ton`.
 - Online: `Cloud` sichert den Stand unter `saves/CODE`. Der zwölfstellige Code ist der einzige Schlüssel, wer ihn kennt, kann den Stand laden und überschreiben.
 
 ## Melden
