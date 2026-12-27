@@ -22,8 +22,14 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - `teamSheet` zeigt beides. Holen und ablegen geht nur im Dorf (`zuHause`), am Haus oder über das Team oben links. Unterwegs lässt sich nur die Reihenfolge ändern. Im Heim erholen sich Fakemon von selbst.
 - Ein Fang kommt ins Team, solange Platz ist, sonst ins Heim (`adopt`). `platzMachen` fragt, wer dafür nach Hause geht.
 - Online-Duelle bleiben bei `DUELL_MAX` (den ersten drei des Teams), damit ältere Fassungen mitspielen können und auch drei eigene Bilder in die Datenbank passen.
-- Arenaleiter bringen ab vier eigenen Fakemon gleich viele mit (`dazu`, Verstärkung in `GYMS.….mehr`), Trainer eines mehr. Sonst wären die Arenen mit sechs Fakemon fast immer gewonnen.
-- Nach dem Kampf zeigt `xpAlle` die Erfahrung für alle auf einer Seite. Einzeln erscheint nur, wer aufsteigt oder etwas lernt.
+- Arenaleiter bringen ab vier starken eigenen Fakemon gleich viele mit (`dazu`, Verstärkung in `GYMS.….mehr`), Trainer eines mehr. Stark ist, wer mindestens 80 % des gegnerischen Levels hat (`starke`), damit Fakemon im Training den Kampf nicht schwerer machen. Ohne Verstärkung wären die Arenen mit sechs Fakemon fast immer gewonnen.
+
+## Erfahrung und EP-Teiler
+- EP und den Sieg für TM-Attacken bekommt nur, wer im Kampf war (`B.used` in `finish`). Wer eingewechselt wurde, zählt voll, die EP werden nicht geteilt.
+- Der EP-Teiler (`ITEMS.teiler`) lässt zehn Kämpfe lang auch den Rest des Teams mitlernen, mit dem Anteil `TEIL`. `W.teiler` zählt die übrigen Kämpfe, jeder Kampf mit EP zieht einen ab. Mehrere verlängern die Wirkung. Steht dort -1, kam die Erklärung (`teilerNeu`) noch nicht.
+- Es gibt ihn im Laden, bei jedem Orden, bei der täglichen Revanche, in einigen Truhen und als Pokédex-Belohnung. Den ersten bekommt jeder Spielstand geschenkt (`normItems`).
+- Nach dem Kampf zeigt `xpAlle` die Erfahrung auf einer Seite, wenn mehrere gelernt haben. Einzeln erscheint nur, wer aufsteigt oder etwas lernt.
+- Im Kampf selbst gibt es ihn nicht. Gegenstände für die Tasche im Kampf stehen in `KAMPFDINGE`.
 
 ## Entdecken
 - `W.fund` ist die Liste von allem, was schon geöffnet, gefunden oder frei ist: Truhen (`TRUHEN`), Sperren (`SPERREN`), Fundstücke (`FUNDE`) und geheime Orte (`PLAETZE`). `hat` und `merke` lesen und schreiben sie.
