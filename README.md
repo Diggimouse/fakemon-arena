@@ -23,7 +23,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Im Kampf stehen nur KP, Attacke und Wirkung. Fairness, genaue Werte, Einsätze (AP), Verlauf und Schadensrechnung zeigt `battleSheet` unter „Details“.
 
 ## Bilder
-- Der Ordner `bilder/` enthält fertig gerechnete 3D-Bilder (WebP). `bild(name)` gibt den Pfad, `pic(name)` lädt eines und behält es in `PIC`.
+- Der Ordner `bilder/` enthält fertig gerechnete 3D-Bilder (WebP). `bild(name)` gibt den Pfad samt `STAND`. Wer ein Bild ändert, erhöht `STAND` (auch in den Bildadressen im CSS), sonst zeigt der Browser bis zu zehn Minuten lang alte Bilder mit neuen Ausschnitten, `pic(name)` lädt eines und behält es in `PIC`.
 - Mitgelieferte Fakemon stehen in `BILD`, je drei Dateien: `name` (vorn), `name-r` (hinten), `name-z` (Augen zu). Fehlt eine Datei, erscheint die Zeichnung aus `ART`. Die gemalten Originale der Barbison-Reihe stehen in `PAINT` und springen genauso ein.
 - Hochgeladene Bilder rechnet `plastik` im Browser in den 3D-Look um: Umrisslinien weichen, die Flächen wölben sich, dazu Licht und Fell oder eine glatte Haut (`GLATT` nennt die Typen dafür). Gespeichert und übertragen wird immer das Original, `LOOKS` nennt die wählbaren Darstellungen. Bilder mit unruhigem Hintergrund werden zum Kissen.
 - Fakemon ohne eigenes Bild bekommen ein Plüschwesen (`ohne0` bis `ohne2`), das `plush` in den Typfarben einfärbt.
