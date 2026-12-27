@@ -15,6 +15,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 ## Einstieg und Bedienung
 - Neue Fakemon entstehen auf einer Seite mit Bild, Name und Typ (`viewQuick`, Kennzeichen `quick` am Entwurf). `fillDraft` schlägt Werte, Attacken und Fähigkeit vor. „Anpassen“ und „Bearbeiten“ öffnen den ausführlichen Builder mit sechs Schritten.
 - Die Einführung läuft in der Welt mit (`W.tour`: 0 laufen, 1 ins Gras und fangen, 2 geschafft, 9 vorbei). `tourWild` wählt den ersten Gegner passend zum eigenen Typ, der Fangball trifft dabei immer. Trainer sprechen einen erst danach an. Wer die Welt schon kannte, sieht die Einführung nicht.
+- Die Figur läuft stufenlos in jede Richtung (`stride`, `walk`, Tempo in `SPEED`). Genauer Ort ist `W.P.px/py`; `W.P.x/y` ist das Feld darunter und gilt für Gras, Trainer, Spielstand und Netz. Wege (`pathTo`) sind Listen von Feldern.
 - `nextGoal` bestimmt das eine Ziel, das in der Welt oben steht. Antippen läuft hin.
 - Die Navigation hat drei Punkte. Zu „Kämpfen“ (`#lobby`) gehören `#computer`, `#freunde` und der laufende Kampf `#arena`.
 - Im Kampf stehen nur KP, Attacke und Wirkung. Fairness, genaue Werte, Einsätze (AP), Verlauf und Schadensrechnung zeigt `battleSheet` unter „Details“.
