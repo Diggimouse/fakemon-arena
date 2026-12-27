@@ -14,6 +14,14 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Jeder Sieg bringt Münzen (`PAY`, `lootOf`), Trainer, Arenaleiter und Mitspieler geben dazu Fangbälle. Der Laden in Startheim (`shopSheet`) verkauft Bälle zu den Preisen in `PACKS`. Neue Spieler starten mit `BALLS` Fangbällen und `COINS` Münzen. Die Heilstation heilt nur noch.
 - Trainer und Arenaleiter zahlen einmal am Tag. Ein Mitspieler zahlt im Duell einmal am Tag voll, danach wie ein wildes Fakemon.
 
+## Geschichte
+
+- Abschnitt „8a. GESCHICHTE“ in `index.html`. Linde schenkt dir in Startheim eine Floria, danach führen drei Akte (`AKTE`) bis zur Sonnenkrone in der Liga. Die Geschichte hält das übrige Spiel nie auf.
+- `W.story` liegt im Spielstand der Welt: `s` ist der Schritt (0 bis 8, Liste am Anfang des Abschnitts), `t` zählt, was Floria und du in dieser Stufe erlebt habt, `w` merkt sich die beiden Entscheidungen.
+- Die Reihe `FLORIA` steht nicht im hohen Gras. Sie entwickelt sich nur, wenn Level und Vertrauen reichen. Was ein Blütenblatt öffnet, steht in `TATEN`, Dialog und Wahl der Entwicklungen in `MOMENT`.
+- Alle Dialoge stehen in `TEXT`, das Kampfskript einer Arena in `GYMS.….skript` (vor dem Kampf, Zuruf beim Heilen, Zuruf bei sehr effektivem Treffer, Sieg, Niederlage). Eine Zeile passt bei 360 Pixel Breite in höchstens drei Textzeilen, ein Zuruf in zwei.
+- `szene(zeilen, { akt, ort, mon })` spielt Zeilen mit Figur und Textbox ab.
+
 ## Einstieg und Bedienung
 - Neue Fakemon entstehen auf einer Seite mit Bild, Name und Typ (`viewQuick`, Kennzeichen `quick` am Entwurf). `fillDraft` schlägt Werte, Attacken und Fähigkeit vor. „Anpassen“ und „Bearbeiten“ öffnen den ausführlichen Builder mit sechs Schritten.
 - Die Einführung läuft in der Welt mit (`W.tour`: 0 laufen, 1 ins Gras und fangen, 2 geschafft, 9 vorbei). `tourWild` wählt den ersten Gegner passend zum eigenen Typ, der Fangball trifft dabei immer. Trainer sprechen einen erst danach an. Wer die Welt schon kannte, sieht die Einführung nicht.
@@ -30,6 +38,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Fakemon ohne eigenes Bild bekommen ein Ersatzwesen (`ohne0` bis `ohne2`), das `ersatz` in den Typfarben einfärbt.
 - `TEILE` nennt die Ausschnitte in `natur`, `haeuser` und `schatten`. `bodenStueck` mischt den Boden in Stücken von 8 × 8 Feldern, `STEHT` listet alles, was darauf steht. `schwung` verschiebt Wege und hohes Gras gemeinsam um etwa ein halbes Feld, damit man das Raster nicht sieht. Begehbar bleibt, was `MAP` sagt. Ein siebter Wert in `TEILE` nennt die Bildpunkte je Feld, ohne ihn gelten 128.
 - `gewächs` entscheidet für jedes Baumfeld, ob dort ein Baum, ein Busch, ein Zaun (`zaunAn`) oder eine Bank steht. `LAND` nennt die Pflanzen je Gebiet.
+- `figur-l` und `leiter-l` zeigen Linde, `figur-r` und `leiter-r` Kilian. Beide stehen nur, darum hat ihr Bogen eine Spalte.
 - `figur-a`, `-b`, `-k` sind Spielfiguren mit neun Schritten in fünf Richtungen, jede Zelle 152 × 208 bei 132 Bildpunkten je Feld (`FW`, `FH`). Die Dateien mit `-m` zeigen, welche Stellen `umfaerben` einfärbt, sie müssen verlustfrei bleiben. `leiter-a`, `-c`, `-k` zeigen sie gross für Avatar und Arena. `szene-…` sind die Kampflandschaften.
 - `ball` und `muenze` sind die Symbole für Tasche, Laden und Belohnung.
 - `karte` ist ein Luftbild der Welt. Wer `ZONES`, `HOUSES` oder die Wege ändert, muss es neu erzeugen, sonst zeigt die Karte den alten Stand.
