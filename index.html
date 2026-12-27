@@ -112,6 +112,10 @@ dialog{border:0;background:linear-gradient(#fbfaf1,#efedde);color:var(--ink);pad
 .stack{display:grid;gap:10px}#cloudcard:empty{display:none}.code.save{font-size:clamp(22px,7vw,32px);letter-spacing:.04em;text-align:center;overflow-wrap:anywhere}details>summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
 .hbox .btns .glow{grid-column:1/-1;flex:1 1 100%}
 /* Vollbild: EP, Entwicklung, neue Karte */
+.szene{position:relative;min-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(22px + env(safe-area-inset-bottom,0px));background:linear-gradient(#1f261822 40%,#1f2618b8),var(--ort) 50% 60%/cover,linear-gradient(#5aa5ea,#cfe8fb 45%,#e9f0d8 70%);overflow:hidden}.szene::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity 1s;background:radial-gradient(circle at 50% 66%,#fffbe0 0,#ffe89acc 22%,#ffd76a55 42%,#fff0 66%);mix-blend-mode:screen}.szene.hell::before{opacity:1}.szene.hell .sbild{filter:drop-shadow(0 0 14px #fff6c8)}.skopf{width:min(560px,100%);display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;z-index:2}.skopf>b{background:#1f2618c4;color:#fff;border-radius:99px;padding:7px 14px;font-size:14px;line-height:1.3}.skopf .btn{margin-left:auto;background:#fffffff0;color:var(--ink)}
+.sbild{align-self:end;width:min(330px,78vw,50vh);aspect-ratio:1;margin-bottom:-14px;display:grid;place-items:end center}.sbild>canvas{width:100%;height:100%;display:block}.sbild>.spr{width:86%}.sbox{position:relative;z-index:2;width:min(560px,100%);min-height:112px;border:0;border-radius:24px;background:var(--ink);color:#fff;text-align:left;padding:26px 20px 18px;font:600 18px/1.35 var(--head);box-shadow:0 14px 34px #1f261866}.sbox>b{position:absolute;left:18px;top:-15px;background:var(--hot);color:#fff;border-radius:99px;padding:5px 14px;font-size:15px}.sbox>b:empty{display:none}.sbox .rest{visibility:hidden}.sbox>i{position:absolute;right:16px;bottom:10px;opacity:0}.sbox.da>i{opacity:1;animation:tipp 1s ease-in-out infinite alternate}@keyframes tipp{to{transform:translateY(4px)}}.nurton{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wahl{display:grid;gap:12px;width:min(420px,100%)}.wahl button{border:0;border-radius:24px;background:#fffdf3;color:var(--ink);text-align:left;padding:16px 18px;display:grid;gap:3px;box-shadow:0 10px 24px #1f26183d}.wahl b{font:800 20px var(--head)}.wahl span{font-weight:600}.wahl small{color:var(--mut)}@media(max-height:500px){.wahl{grid-template-columns:1fr 1fr;width:min(640px,100%)}.sbox{min-height:92px}.xp:has(.wahl) .xpic{max-width:150px}}.vert{width:100%;border:0;background:#fff3f7;color:var(--ink);border-radius:16px;min-height:48px;padding:6px 12px;display:flex;align-items:center;gap:10px;text-align:left;font-weight:700;font-size:15px}.vert small{display:block;font-weight:500;color:var(--mut)}.blume{width:36px;height:36px;flex:none}.blume.gross{width:132px;height:132px;display:block;margin:0 auto}.blume .auf{fill:#ee4f86}.blume .zu{fill:#f3d3de}.taten{display:grid;gap:8px;padding:0;margin:0;list-style:none}.taten li{display:flex;gap:12px;align-items:center;background:#fffef8;box-shadow:inset 0 0 0 1px var(--line);border-radius:16px;padding:11px 14px}.taten li>i{width:22px;height:22px;border-radius:50%;flex:none;background:#f3d3de}.taten li.ok>i{background:#ee4f86}.taten small{color:var(--mut)}
+.waage{width:min(420px,100%);background:#fffdf3;color:var(--ink);border-radius:24px;padding:16px;display:grid;gap:9px;text-align:left}.waage div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center}.waage del{color:var(--mut)}.waage em{font:800 18px var(--head);min-width:3ch;text-align:right}
 #over{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--ink)}#over[hidden]{display:none}#ofx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}.xp{position:relative;min-height:100%;padding:34px 18px calc(28px + env(safe-area-inset-bottom,0px));display:grid;align-content:center;justify-items:center;gap:16px;text-align:center;color:var(--on);background:radial-gradient(circle at 50% 38%,color-mix(in oklab,var(--t),#fff 30%),var(--t) 45%,color-mix(in oklab,var(--t2),#1f2618 45%));overflow:hidden}.xp>*:not(.rays,.flash){position:relative;z-index:1}.xp h2{font-size:32px;font-weight:800;max-width:15ch}.xpic{width:min(210px,52vw)}.xpic.small{width:120px}.xpic.big{width:min(290px,70vw);display:grid}.xpic.big>div{grid-area:1/1}#eb{opacity:0}.white :is(.spr,.pup){filter:brightness(0) invert(1)}
 .gain{font-size:40px;font-weight:800}.xbox{width:min(400px,100%);background:#fff;color:var(--ink);border-radius:26px;padding:18px;display:grid;gap:12px}.xbox .row b{font:800 22px var(--head)}.xbox .track{height:16px}.xbox .track i{background:linear-gradient(90deg,#ffb020,var(--hot));transition:none}.ups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ups span{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;background:var(--soft);border-radius:12px;padding:8px 10px;text-align:left}.ups em{color:#14703b;font-style:normal;font-weight:800}.learn{margin-top:10px;background:#ffe9b0;border-radius:14px;padding:10px}.xp>.btns{justify-content:center}.xp>.btns .btn.main{background:var(--ink)}.xp>.btns .btn:not(.main){background:#ffffffe8;color:var(--ink)}.xp>.btns .ghost{background:#ffffffe0;color:var(--ink)}
 .rays{position:absolute;left:50%;top:38%;width:220vmax;height:220vmax;translate:-50% -50%;background:repeating-conic-gradient(#ffffff26 0 9deg,#fff0 9deg 20deg);-webkit-mask:radial-gradient(#000,#0000 46%);mask:radial-gradient(#000,#0000 46%)}.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2}
@@ -238,6 +242,8 @@ const MOVES = [
   mv('Flügelschlag', 'flug', 'phys', 60, 100, 35), mv('Feenbrise', 'fee', 'spez', 40, 100, 30), mv('Säure', 'gift', 'spez', 40, 100, 30), mv('Käfergebrumm', 'kaefer', 'spez', 90, 100, 10),
   mv('Blubbstrahl', 'wasser', 'spez', 65, 100, 20, 'drop', 'ini', 10, 1), mv('Wasserdüse', 'wasser', 'phys', 40, 100, 20, 'none', '', 100, 1, 1), mv('Eissplitter', 'eis', 'phys', 40, 100, 30, 'none', '', 100, 1, 1),
   mv('Steinwurf', 'gestein', 'phys', 50, 90, 15), mv('Drachenpuls', 'drache', 'spez', 85, 100, 10), mv('Schattenstoß', 'geist', 'phys', 40, 100, 30, 'none', '', 100, 1, 1),
+  mv('Herzwärme', 'fee', 'status', 0, 100, 10, 'heal', 30), mv('Blütenhauch', 'pflanze', 'status', 0, 100, 10, 'heal', 40), mv('Rankenwirbel', 'pflanze', 'spez', 60, 100, 20, 'drop', 'ini', 30, 1),
+  mv('Sonnensegen', 'fee', 'status', 0, 100, 5, 'heal', 50), mv('Kronenstrahl', 'fee', 'spez', 95, 100, 10, 'drop', 'spa', 20, 1),
   mv('Nachthieb', 'unlicht', 'phys', 70, 100, 15, 'crit'), mv('Finsteraura', 'unlicht', 'spez', 80, 100, 15, 'flinch', '', 20),
 ];
 const M = name => MOVES.find(m => m.name === name);
@@ -340,6 +346,13 @@ COMMUNITY.push(
   WM('Oskar', 'schattkatz', 250, 'Nachtatz', 'Mondpanther', ['unlicht', 'geist'], 2, '', 34, 1.5, 62, 'Es jagt nur bei Neumond. Der Mond traut sich an diesen Nächten nicht heraus.', [70, 95, 60, 70, 60, 85], ['Katzenblick', 'scare'], [[18, 'Nachthieb'], [32, 'Spukball'], [30, 'Knirscher'], [10, 'Schattenstoß'], [38, 'Schwerttanz']], 'nachtatz'),
   WM('Vera', 'laternix', 251, 'Laternix', 'Irrlicht', ['geist', 'feuer'], 2, '', 30, 0.8, 4, 'Es weist Verirrten den Weg. Wohin, verrät es erst am Ziel.', [60, 45, 70, 105, 80, 60], ['Irrschein', 'immune', 'brand'], [[1, 'Glut'], [16, 'Irrlicht'], [24, 'Spukball'], [30, 'Flammenwurf'], [20, 'Konfusion']]),
 );
+
+// Floria gehört zur Geschichte: Es gibt sie nur bei Linde in Startheim, nicht im hohen Gras
+const FLO = 'floria', FLORIA = [
+  [261, 'floria', 'Floria', 'Herzlichkeits', 1, 'ab Level 6, mit vollem Vertrauen', 0.5, 4, 'Floria lächelt jeden an, auch den, der gerade gewonnen hat. Wer neben ihr sitzt, vergisst seine blauen Flecken.', [60, 35, 50, 60, 65, 50], ['Warmes Lächeln', 'wheal', 'sonne'], [[1, 'Feenbrise'], [1, 'Herzwärme'], [4, 'Rankenhieb'], [9, 'Rasierblatt']]],
+  [262, 'floriana', 'Floriana', 'Anmut', 2, 'ab Level 36, mit vollem Vertrauen', 1.3, 21, 'Floriana öffnet ihre Blüten erst, wenn jemand auch im Gegenwind neben ihr stehen bleibt.', [70, 50, 60, 75, 70, 80], ['Warmes Lächeln', 'wheal', 'sonne'], [[1, 'Feenbrise'], [1, 'Herzwärme'], [4, 'Rankenhieb'], [9, 'Rasierblatt'], [16, 'Schlafpuder'], [22, 'Gigasauger'], [32, 'Mondgewalt']]],
+  [263, 'florajestaet', 'Florajestät', 'Ausstrahlungs', 3, '', 2.1, 68, 'Florajestäts Sonnenkrone leuchtet am hellsten, wenn sie andere ins Licht stellt.', [90, 60, 85, 110, 100, 80], ['Sonnenkrone', 'wset', 'sonne'], [[1, 'Feenbrise'], [1, 'Herzwärme'], [9, 'Rasierblatt'], [16, 'Schlafpuder'], [22, 'Gigasauger'], [32, 'Mondgewalt']]],
+].map(([nr, art, name, species, stage, evo, height, weight, desc, base, [a, hook, p], moves]) => ({ id: `st-${art}`, family: FLO, nr, name, species: `${species}-Fakemon`, types: ['pflanze', 'fee'], stage, evo, level: 1, height, weight, desc, base: B(...base), abilities: [{ name: a, hook, p }], art, moves: moves.map(([l, n], i) => L(l, n, i < 4)) }));
 
 // ───────────────────────── 2. REGEL-ENGINE (ohne DOM, deterministisch) ─────────────────────────
 // Gleicher Zustand + gleiche Aktionen + gleicher Zufallswert ergibt auf jedem Gerät dasselbe Ergebnis.
@@ -922,8 +935,9 @@ async function look3d(img, art) {
   g.putImageData(new ImageData(await plastikJob(d.data, n, n, k ? art : 'kissen'), n, n), 0, 0); return c.toDataURL('image/webp', 0.9);
 }
 // ── Gerechnete 3D-Bilder aus dem Ordner bilder/ ──
+ART.floria = ART.floriana = ART.florajestaet = ART.bluetling; // nur falls das Bild fehlt
 // Je Fakemon drei Dateien: name (vorn), name-r (hinten), name-z (vorn, Augen zu). Lädt eine nicht, springt die Zeichnung aus ART ein.
-const BILD = new Set('funkfuchs lohfuchs glutmops voltuhu krakuma pilzling spukling kristor lukasmon flauschel wolkwidder zwirpel brummsel bluetling dornigel unkel traumotte blubbel robbalto pinguffel buddel knuffo nietling drakel drakonar schattkatz nachtatz laternix kragbaer barbison gala'.split(' '));
+const BILD = new Set('funkfuchs lohfuchs glutmops voltuhu krakuma pilzling spukling kristor lukasmon flauschel wolkwidder zwirpel brummsel bluetling dornigel unkel traumotte blubbel robbalto pinguffel buddel knuffo nietling drakel drakonar schattkatz nachtatz laternix kragbaer barbison gala floria floriana florajestaet'.split(' '));
 // STAND zählt bei jeder Änderung an einem Bild hoch, auch in den Adressen im CSS. Sonst mischt der Browser neue Ausschnitte mit alten Bildern aus seinem Speicher
 const STAND = 12, bild = n => `bilder/${n}.webp?v=${STAND}`, LEER = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"/>')}`;
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
@@ -1377,7 +1391,7 @@ function persist() { onSave(); syncPartners(); if (!store.set('fakemon.v1', { re
 const cur = f => { const p = S.partners[f], m = p && byId(p.form); return m ? ready(m, p.level, p.wins) : null; };
 const team = () => S.team.map(cur).filter(Boolean);
 // Nächste Entwicklung und ob ihre Bedingung erfüllt ist. Ohne Level-Angabe entscheidet der Spieler selbst.
-function nextForm(f) { const p = S.partners[f], now = byId(p.form), next = forms(f).find(m => m.stage > now.stage), lv = evoLevel(now); return next ? { next, lv, ok: p.level >= lv, manual: !lv } : null; }
+function nextForm(f) { const p = S.partners[f], now = byId(p.form), next = forms(f).find(m => m.stage > now.stage), lv = evoLevel(now); return next ? { next, lv, ok: p.level >= lv && (f !== FLO || vertraut(now.stage)), manual: !lv } : null; }
 
 // ───────────────────────── 5b. TON: Musik, Effekte und Rufe entstehen im Browser, ohne Dateien ─────────────────────────
 // Eigene Melodien, je Takt acht Achtel. Ziffern sind Töne der Tonleiter, ' und , eine Oktave höher oder tiefer, - hält, . schweigt.
@@ -1477,7 +1491,7 @@ let confirmDo = null;
 function ask(title, text, yes, fn) { confirmDo = fn; openSheet(`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="btns">${btn('close', 'Abbrechen')}${btn('confirm', yes, '', 'main')}</div>`, 'small'); }
 
 // ── Sammelkarte und Inspektor ──
-const card = (m, x = '') => `<div class="tcg ${x}" style="${skin(m)}"><div class="tin"><div class="ttop"><b>${esc(m.name)}</b><span>Lv ${m.level}</span></div><div class="tart"><i class="num">${pad(m.nr)}</i>${sprite(m)}</div><div class="tags">${types(m)}<span class="pill">Stufe ${m.stage}</span></div><p>${esc(m.species) || 'Fakemon'} · ${dec(m.height)} m · ${dec(m.weight)} kg</p><i class="holo"></i></div></div>`;
+const card = (m, x = '') => `<div class="tcg ${x}" style="${skin(m)}"><div class="tin"><div class="ttop"><b>${esc(m.name)}</b><span>Lv ${m.level}</span></div><div class="tart"><i class="num">${pad(m.nr)}</i>${sprite(m)}</div><div class="tags">${types(m)}<span class="pill">Stufe ${m.stage}</span></div><p>${esc(m.species) || 'Fakemon'} · ${dec(m.height)}\u00a0m · ${dec(m.weight)}\u00a0kg</p><i class="holo"></i></div></div>`;
 let insp = null;
 function inspect(m, x = {}) { Sound.cry(m); insp = { m, tab: 'dex', ...x }; drawInspect(); }
 function drawInspect() {
@@ -1552,7 +1566,7 @@ function hero(f) {
   return `<section class="hero" style="${skin(m)}">
     <div class="hname"><h2>${esc(m.name)}</h2><div class="tags">${types(m)}<span class="pill">Nr. ${pad(m.nr)}</span>${t >= 0 ? `<span class="pill">Team ${t + 1}</span>` : ''}</div></div>
     <button type="button" class="hpic" data-act="own" data-arg="${m.id}" aria-label="Pokédex von ${esc(m.name)}">${sprite(m, false, 'float')}<i class="shadow"></i></button>
-    <div class="hbox">${epBar(f)}<div class="stages">${[1, 2, 3].map(s => { const q = l.find(x => x.stage === s); if (!q) return `<button type="button" class="st0" data-act="stage" data-arg="${esc(f)}:${s}">${icon('plus')}<small>Stufe ${s}</small></button>`; const lock = s > p.stage; return `<button type="button" class="${q.id === p.form ? 'cur' : ''}${lock ? ' lock' : ''}" data-act="own" data-arg="${q.id}">${sprite(q)}<small>${q.id === p.form ? 'Aktuell' : lock ? (s === n?.next.stage && n.lv ? `ab Lv ${n.lv}` : 'gesperrt') : 'erreicht'}</small></button>`; }).join('')}</div>
+    <div class="hbox">${epBar(f)}${f === FLO && n ? vertrauen() : ''}<div class="stages">${[1, 2, 3].map(s => { const q = l.find(x => x.stage === s); if (!q) return `<button type="button" class="st0" data-act="stage" data-arg="${esc(f)}:${s}">${icon('plus')}<small>Stufe ${s}</small></button>`; const lock = s > p.stage; return `<button type="button" class="${q.id === p.form ? 'cur' : ''}${lock ? ' lock' : ''}" data-act="own" data-arg="${q.id}">${sprite(q)}<small>${q.id === p.form ? 'Aktuell' : lock ? (s === n?.next.stage && n.lv ? `ab Lv ${n.lv}` : 'gesperrt') : 'erreicht'}</small></button>`; }).join('')}</div>
     <div class="btns">${go ? btn('evolve', n.manual ? 'Entwickeln' : 'Entwicklung bereit!', f, 'glow') : ''}${btn('train', 'Trainieren', f, go ? '' : 'main')}${btn('own', 'Pokédex', m.id)}</div></div></section>`;
 }
 function onDeck() { const d = $('#deck'); if (!d) return; const w = d.firstElementChild.offsetWidth + 14; S.slide = Math.round(d.scrollLeft / w); [...$('#dots').children].forEach((x, i) => x.classList.toggle('on', i === S.slide)); }
@@ -1924,6 +1938,7 @@ async function play(events, next, fast) {
     if (fast || S.battle !== B || !$('#scene')) continue;
     setSay(h); animate(e, B); drawHud(e.v); const lg = $('#log'); lg.innerHTML = logHtml(); lg.scrollTop = 1e6;
     await Promise.race([wait(e.fx === 'atk' && e.cat === 'spez' ? 760 : EV_MS[e.fx] || 1000), new Promise(r => { skip = r; })]);
+    const z = zuruf(B, e); if (z && S.battle === B && $('#scene')) { B.log.push({ turn: e.turn, h: z, calc: '' }); setSay(z); await Promise.race([wait(2400), new Promise(r => { skip = r; })]); }
   }
   S.back?.(); S.back = null;
 }
@@ -1955,7 +1970,7 @@ function finish(B) {
   }).filter(Boolean);
   persist(); B.gain = rows.map(r => `${byId(r.id).name} +${r.gain} EP${r.now.level > r.was.level ? `, jetzt Level ${r.now.level}` : ''}`).join(' · '); saveBattle();
   if (route() === 'arena') Sound.play(win ? 'sieg' : ''); if (win) setTimeout(() => S.battle === B && $('#fx') && !calm && Fx?.confetti(), 200);
-  setTimeout(async () => { await showXp(rows.filter(r => r.gain), win); if (B.src.world?.award) await award(B.src.world.award, B.loot); const m = B.over?.caught && byId(B.over.caught); if (m) await overlay(`<div class="xp" style="${skin(m)}"><i class="rays"></i><h2>${esc(m.name)} gehört jetzt zu dir!</h2><div class="flipin">${card(cur(m.family), 'tilt')}</div><p>${S.team.includes(m.family) ? 'Es ist in deinem Team.' : 'Dein Team ist voll. Unter „Fakemon“ findest du es wieder.'}</p><div class="btns">${btn('next', 'Weiter', '', 'main')}</div></div>`); }, calm ? 200 : 1000);
+  setTimeout(async () => { const k = GYMS[B.src.world?.gym]?.skript; if (k) await szene(win ? k.sieg.slice(0, B.src.world.award ? 2 : 1) : k.weg, { ort: 'halle' }); await showXp(rows.filter(r => r.gain), win); if (B.src.world?.award) await award(B.src.world.award, B.loot); await storyDanach(B); const m = B.over?.caught && byId(B.over.caught); if (m) await overlay(`<div class="xp" style="${skin(m)}"><i class="rays"></i><h2>${esc(m.name)} gehört jetzt zu dir!</h2><div class="flipin">${card(cur(m.family), 'tilt')}</div><p>${S.team.includes(m.family) ? 'Es ist in deinem Team.' : 'Dein Team ist voll. Unter „Fakemon“ findest du es wieder.'}</p><div class="btns">${btn('next', 'Weiter', '', 'main')}</div></div>`); }, calm ? 200 : 1000);
 }
 async function showXp(rows, win) {
   for (const r of rows) {
@@ -1971,7 +1986,7 @@ async function showXp(rows, win) {
       if (r.learned.length) $('#xup', o).insertAdjacentHTML('beforeend', r.learned.map(x => `<p class="learn">${x.tm ? `${x.tm} erhalten: ${esc(m.name)} kann jetzt` : `${esc(m.name)} lernt`} <b>${esc(x.n)}</b>${x.tm ? ' einsetzen.' : '!'}</p>`).join(''));
     });
     for (const n of r.full) await learnDialog(m, n);
-    const n = nextForm(r.f); if (up && n?.ok && !n.manual) await evolveShow(r.f);
+    const n = nextForm(r.f); if (up && n?.ok && !n.manual && r.f !== FLO) await evolveShow(r.f); // Floria hat ihren eigenen Moment
   }
   if (route() !== 'arena') render(); else drawPanel();
 }
@@ -1980,8 +1995,9 @@ let done = null, OFx = null;
 function overlay(html, run) { return new Promise(r => { const o = $('#over'); o.innerHTML = `${html}<canvas id="ofx"></canvas>`; o.hidden = false; OFx = particles($('#ofx')); OFx.size(); o.querySelectorAll('.xpic .spr').forEach(i => enliven(i, null)); let open = true; done = v => { open = false; done = null; o.hidden = true; o.innerHTML = ''; r(v); }; run?.(o, () => open); }); }
 function learnDialog(m, name) { const act4 = activeMoves(cur(m.family)).map(q => m.moves.find(y => y.name === q.name && y.on) || q), x = m.moves.find(q => q.name === name); return overlay(`<div class="xp" style="${skin(m)}"><h2>${esc(name)}</h2><div class="xpic small">${sprite(m)}</div><div class="xbox"><p>${esc(m.name)} kann <b>${esc(name)}</b> lernen: ${typeTag(x.type)} ${x.power ? `Stärke ${x.power}, ` : ''}${esc(fxText(x))}. Welche Attacke soll es ersetzen?</p>${act4.map(q => btn('next', `${esc(q.name)}${q.power ? ` (${q.power})` : ''}`, q.name)).join('')}</div><div class="btns">${btn('next', 'Nichts ersetzen', '', 'ghost')}</div></div>`).then(v => { if (v) { m.moves.forEach(q => { if (q.name === v || !act4.some(y => y.name === q.name)) q.on = false; }); x.on = true; persist(); toast(`${m.name} setzt jetzt ${name} ein.`); } }); }
 async function evolveShow(f) {
-  const p = S.partners[f], n = nextForm(f); if (!n?.ok) return; const a = byId(p.form), b = n.next;
-  const yes = await overlay(`<div class="xp evo" style="${skin(a)}"><i class="rays"></i><h2 id="et">${esc(a.name)} möchte sich entwickeln!</h2><div class="xpic big"><div id="ea">${sprite(a, false, 'float')}</div><div id="eb">${sprite(b)}</div></div><div class="btns" id="ebtn">${btn('next', 'Entwickeln', '1', 'main')}${btn('next', 'Später', '', 'ghost')}</div></div>`); if (!yes) return;
+  const p = S.partners[f], n = nextForm(f); if (!n?.ok) return; const a = byId(p.form), b = n.next, moment = f === FLO && MOMENT[b.stage]?.s > W.story.s && MOMENT[b.stage];
+  if (moment && b.stage === 3 && !W.tor) return toast(`${a.name} wartet auf den richtigen Augenblick: vor dem Tor der Liga.`);
+  const yes = moment ? await augenblick(moment, a) : await overlay(`<div class="xp evo" style="${skin(a)}"><i class="rays"></i><h2 id="et">${esc(a.name)} möchte sich entwickeln!</h2><div class="xpic big"><div id="ea">${sprite(a, false, 'float')}</div><div id="eb">${sprite(b)}</div></div><div class="btns" id="ebtn">${btn('next', 'Entwickeln', '1', 'main')}${btn('next', 'Später', '', 'ghost')}</div></div>`); if (!yes) return;
   const keep = activeMoves(cur(f)).map(x => x.name), can = b.moves.filter(x => knows(x, p.level, p.wins)), known = a.moves.map(x => x.name);
   if (can.some(x => keep.includes(x.name))) b.moves.forEach(x => { x.on = keep.includes(x.name); });
   p.form = b.id; p.stage = b.stage; b.level = p.level; persist(); // zuerst speichern, damit ein Abbruch der Animation nichts verliert
@@ -1992,6 +2008,7 @@ async function evolveShow(f) {
     $('#et', o).textContent = `${a.name} wurde zu ${b.name}!`; $('#ebtn', o).innerHTML = btn('next', 'Super!', '', 'main');
   });
   for (const x of can.filter(x => !known.includes(x.name) && !x.on)) { if (activeMoves(b).length < 4) { x.on = true; persist(); toast(`${b.name} lernt ${x.name}.`); } else await learnDialog(b, x.name); }
+  if (moment) await nachMoment(moment, yes, b);
 }
 function reveal(m) {
   const first = families().length === 1 && forms(m.family).length === 1, more = m.stage < 3 && !forms(m.family).some(x => x.stage === m.stage + 1);
@@ -2021,7 +2038,7 @@ const ACT = {
   report, hideUser, repMon: () => { const { m, rep, trainer } = insp; reportSheet(rep[0], rep[1], m.name, trainer || 'diesem Trainer'); }, unhide: () => { Hide.mons = []; Hide.users = []; Hide.save(); closeSheet(); toast('Alle ausgeblendeten Trainer und Fakemon sind wieder sichtbar.'); },
   cloudOn: async () => { toast('Sichere …'); if (await Cloud.start()) { render(); backupSheet(); toast('Gesichert. Schreib dir den Code auf.'); } else { if (route() === 'roster') render(); toast(cloudSay()); } }, cloudNow: async () => { toast(await Cloud.save(true) ? 'Gesichert.' : cloudSay()); }, cloudLater: () => { store.set('fakemon.cloudlater', Date.now() + 2592e5); render(); },
   cloudShare: () => navigator.share({ title: 'Mein Fakemon-Spielstand', text: `Mein geheimer Spielstand-Code: ${Cloud.show(Cloud.id)}`, url: Cloud.link(Cloud.id) }).catch(() => {}), cloudTake: async () => { closeSheet(); try { Cloud.take(Cloud.id, await Cloud.fetch(Cloud.id)); toast('Spielstand vom anderen Gerät geladen.'); } catch { toast('Laden hat nicht geklappt.'); } Cloud.asked = false; }, cloudMine: async () => { closeSheet(); await Cloud.save(true); Cloud.asked = false; toast('Der Stand von diesem Gerät gilt.'); },
-  gym: k => { closeSheet(); setTimeout(() => fightGym(k)); }, wbadge: badgeSheet, wgo: walkTo,
+  gym: k => { closeSheet(); setTimeout(() => fightGym(k)); }, vertrauen: () => vertrauenSheet(), wbadge: badgeSheet, wgo: walkTo,
   sound: soundSheet, ton: k => { Sound.on[k] = !Sound.on[k]; Sound.save(); if (k === 'm') { const n = Sound.song; Sound.song = ''; Sound.play(n); } else Sound.fx('up'); soundSheet(); },
   // Welt
   wtalk: interact, bag: bagSheet, buy: buyBalls, toShop: () => walkHouse(shop(), 'Laden in Startheim'), wmap: mapSheet, wnet: netSheet, whelp: helpWelt, goal: goGoal, tourskip: () => tourTo(9), wcall: u => { closeSheet(); setTimeout(() => Net.challenge(u)); }, wquit: () => S.duel?.quit?.(), ball: throwBall,
@@ -2235,15 +2252,17 @@ const SPOTS = Object.fromEntries(Object.keys(CPU).map(z => {
 }));
 
 // ── Spielstand der Welt ──
+// story: s = Schritt der Geschichte, t = was Floria und du in dieser Stufe schon erlebt habt, w = Wahl bei den Entwicklungen, spaeter = Linde soll warten
+function normStory(x) { const o = x && typeof x === 'object' ? x : {}, t = o.t && typeof o.t === 'object' ? o.t : {}, n = k => int(t[k], 0, 99, 0); return { s: int(o.s, 0, 8, 0), t: { ort: Array.isArray(t.ort) ? t.ort.filter(z => own(ZONES, z)) : [], kampf: n('kampf'), pflege: n('pflege'), knapp: n('knapp'), orden: n('orden'), rivale: n('rivale') }, w: Array.isArray(o.w) ? o.w.slice(0, 2).map(q => pick({ heil: 1, stark: 1 }, q, 'heil')) : [], pech: !!o.pech, waage: !!o.waage, vor: !!o.vor, spaeter: !!o.spaeter, warte: int(o.warte, -1, 9, -1) }; }
 // wild = eigene, noch nicht gefangene Fakemon · caught = Herkunft → { f: Reihe, by: Erschaffer } · hp = Rest-KP als Anteil
 const W0 = store.get('fakemon.welt') || {};
-const W = { wild: (saved && !(saved.rev >= 5) ? ins3d : l => l)((Array.isArray(W0.wild) ? W0.wild : []).map(normMon)), caught: W0.caught || {}, hp: W0.hp || {}, badges: W0.badges && typeof W0.badges === 'object' ? W0.badges : {}, hall: Array.isArray(W0.hall) ? W0.hall : [], uids: Array.isArray(W0.uids) ? W0.uids : [], balls: int(W0.balls, 0, 99, BALLS), coins: int(W0.coins, 0, MAXCOINS, COINS), beat: W0.beat || {}, met: !!W0.met, tour: int(W0.tour, 0, 9, W0.met ? 9 : 0),
+const W = { wild: (saved && !(saved.rev >= 5) ? ins3d : l => l)((Array.isArray(W0.wild) ? W0.wild : []).map(normMon)), caught: W0.caught || {}, hp: W0.hp || {}, badges: W0.badges && typeof W0.badges === 'object' ? W0.badges : {}, hall: Array.isArray(W0.hall) ? W0.hall : [], story: normStory(W0.story), uids: Array.isArray(W0.uids) ? W0.uids : [], balls: int(W0.balls, 0, 99, BALLS), coins: int(W0.coins, 0, MAXCOINS, COINS), beat: W0.beat || {}, met: !!W0.met, tour: int(W0.tour, 0, 9, W0.met ? 9 : 0),
   P: { ...HOME, ...store.get('fakemon.pos') }, hold: null, path: [], then: null, lock: false, stuck: 0, calm: 4, roam: [], players: {}, net: 'aus', zone: '' };
 if (SOLID.has(tileAt(W.P.x, W.P.y)) || tileAt(W.P.x, W.P.y) === 'D') Object.assign(W.P, HOME);
 // px, py = genauer Ort, x, y = Feld darunter, w = gelaufene Strecke, n = betretene Felder. Das Begleit-Fakemon folgt der Spur.
 function put({ x, y, d = W.P.d }) { Object.assign(W.P, { x, y, d, px: x, py: y, v: 0, go: false }); W.P.w ??= 0; W.P.n ??= 0; W.trail = [[x, y, W.P.w]]; W.pet = { x, y, f: 1 }; }
 put(W.P);
-const saveW = () => { onSave(); if (!store.set('fakemon.welt', { wild: W.wild, caught: W.caught, hp: W.hp, balls: W.balls, coins: W.coins, beat: W.beat, met: W.met, tour: W.tour, badges: W.badges, hall: W.hall, uids: W.uids })) toast('Speichern fehlgeschlagen. Der Speicher des Browsers ist voll oder gesperrt.'); };
+const saveW = () => { onSave(); if (!store.set('fakemon.welt', { wild: W.wild, caught: W.caught, hp: W.hp, balls: W.balls, coins: W.coins, beat: W.beat, met: W.met, tour: W.tour, badges: W.badges, hall: W.hall, story: W.story, uids: W.uids })) toast('Speichern fehlgeschlagen. Der Speicher des Browsers ist voll oder gesperrt.'); };
 const savePos = () => store.set('fakemon.pos', { x: W.P.x, y: W.P.y, d: W.P.d });
 const anyId = id => byId(id) || W.wild.find(m => m.id === id);
 const mustCatch = m => !S.partners[m.family] && families().length >= FREE_STARTS;
@@ -2291,6 +2310,7 @@ let npcCache = null;
 function npcs() {
   if (npcCache) return npcCache; const out = [];
   for (const z in CPU) CPU[z].forEach(([n, say], i) => { const p = SPOTS[z][i]; if (p) out.push({ ...p, id: `cpu-${z}-${i}`, n, say, cpu: true, col: hash(n) }); });
+  out.push(...storyLeute());
   const by = new Map(); Online.community.forEach(c => { if (Online.mine(c.uid)) return; if (!by.has(c.uid)) by.set(c.uid, { uid: c.uid, n: c.trainer, mons: [] }); by.get(c.uid).mons.push(c.mon); });
   const free = Object.keys(CPU).flatMap(z => SPOTS[z].slice(2));
   [...by.values()].sort((a, b) => a.uid < b.uid ? -1 : 1).forEach(t => { if (!free.length || W.players[t.uid]) return; const p = free.splice(hash(t.uid) % free.length, 1)[0]; out.push({ ...p, id: t.uid, n: t.n, mons: t.mons, col: hash(t.uid), say: 'Ich bin gerade unterwegs, aber mein Team ist bereit.' }); });
@@ -2325,14 +2345,14 @@ function worldAfter(B) {
     if (w.first) { W.badges[g] = Date.now(); w.award = g; } if (g === 'liga') { W.hall = [{ d: new Date().toLocaleDateString('de-CH'), t: B.src.mine.map(cur).filter(Boolean).map(m => ({ n: m.name, l: m.level })) }, ...W.hall].slice(0, 10); w.award = g; } Net.send(true); }
   if (w.wild?.tour && win && !B.over?.caught) w.note = 'Besiegte Fakemon lassen sich nicht fangen. Wirf den Fangball beim nächsten Mal, bevor es umfällt.';
   if (S.team.every(f => hpOf(f) <= 0)) { blackout(); w.note = 'Dein Team ist erschöpft. Du wachst in der Heilstation auf, alle sind wieder fit.'; }
-  saveW(); saveBattle();
+  storyNach(B, win); saveW(); saveBattle();
 }
 function blackout() { put(HOME); W.hp = {}; W.roam = []; W.zone = ''; savePos(); saveW(); }
 function healTeam() {
-  const T = team(); W.hp = {}; saveW(); navigator.vibrate?.(20); const text = 'Dein Team ist wieder fit.'; if (calm) { drawWHud(); return toast(text); }
+  const T = team(); if (S.team.includes(FLO) && hpOf(FLO) < 1) tat('pflege'); W.hp = {}; saveW(); navigator.vibrate?.(20); const text = 'Dein Team ist wieder fit.'; if (calm) { drawWHud(); return toast(text); }
   overlay(`<div class="xp" style="--t:#ff8fa6;--t2:#e4506b;--on:#1f2618"><h2>Heilstation</h2><div class="podium">${T.map((m, i) => `<div style="--i:${i}"><div class="xpic">${sprite(m)}</div><i class="mball"></i></div>`).join('')}</div><p>Einen Moment …</p></div>`, async (o, ok) => {
     const l = [...o.querySelectorAll('.podium>div')]; await wait(350); for (const [i, e] of l.entries()) { if (!ok()) return; e.classList.add('lit'); Sound.fx('ep', 0.3 + i * 0.3); await wait(260); } Sound.fx('heal'); for (const e of l) { const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * 0.4; OFx.rise('heal', x, y + r.height * 0.3, r.width * 0.4, 18); OFx.add('glow', '#9dffc0', x, y, { l: 60, s: r.width * 0.8, o: 0.7 }); anim($('.xpic', e), [{ transform: 'none' }, { transform: 'translateY(-14%) scale(1.06)' }, { transform: 'none' }], { duration: 520 }); }
-    await wait(1100); if (!ok()) return; done?.(''); }).then(() => { drawWHud(); toast(text); });
+    await wait(1100); if (!ok()) return; done?.(''); }).then(() => { drawWHud(); toast(text); return storyReif(); });
 }
 
 // ── Münzen und Fangbälle: jeder Sieg bringt Münzen, der Laden im Dorf verkauft Bälle ──
@@ -2479,7 +2499,7 @@ function arrive() {
   if (tileAt(P.x, P.y) === 'G' && W.calm <= 0 && Math.random() < (W.tour === 1 ? 1 : 0.09)) { const w = ZONES[z].lv && (W.tour === 1 ? tourWild() : pickWild(z)); if (w) { rustle(P.x, P.y, 'leaf', 14); dash(() => meet(w)); } }
 }
 function sees(n) { let { x, y } = n; for (let i = 0; i < 3; i++) { x += DIRS[n.d][0]; y += DIRS[n.d][1]; if (blocked(x, y)) return false; if (x === W.P.x && y === W.P.y) return true; } return false; }
-function enterZone(z) { W.zone = z; W.roam = []; tune(); setTimeout(() => voraus(ZONES[z].lv ? z : 'wiese'), 1200); if (ZONES[z].lv) spawn(3); drawWHud(); const e = $('#wzone'); if (e) { e.innerHTML = `<b>${ZONES[z].n}</b><span>${ZONES[z].lv ? `Wilde Fakemon Level ${ZONES[z].lv.join('–')}` : 'Hier bist du zu Hause'}</span>`; anim(e, [{ opacity: 0, transform: 'translate(-50%,-14px)' }, { opacity: 1, transform: 'translate(-50%,0)', offset: 0.12 }, { opacity: 1, transform: 'translate(-50%,0)', offset: 0.85 }, { opacity: 0, transform: 'translate(-50%,-8px)' }], { duration: 2600 }); } }
+function enterZone(z) { W.zone = z; W.roam = []; tune(); storyOrt(z); setTimeout(() => voraus(ZONES[z].lv ? z : 'wiese'), 1200); if (ZONES[z].lv) spawn(3); drawWHud(); const e = $('#wzone'); if (e) { e.innerHTML = `<b>${ZONES[z].n}</b><span>${ZONES[z].lv ? `Wilde Fakemon Level ${ZONES[z].lv.join('–')}` : 'Hier bist du zu Hause'}</span>`; anim(e, [{ opacity: 0, transform: 'translate(-50%,-14px)' }, { opacity: 1, transform: 'translate(-50%,0)', offset: 0.12 }, { opacity: 1, transform: 'translate(-50%,0)', offset: 0.85 }, { opacity: 0, transform: 'translate(-50%,-8px)' }], { duration: 2600 }); } }
 // Sichtbare wilde Fakemon im hohen Gras des aktuellen Gebiets
 function spawn(n) {
   if (W.tour < 2) { if (W.roam.length) return; n = 1; }
@@ -2516,6 +2536,7 @@ function interact() {
   const h = tileAt(x, y) === 'D' && doorAt(x, y); if (h) return h.go(); toast('Hier ist nichts. Lauf durchs hohe Gras oder sprich Trainer an.');
 }
 function talk(n) {
+  if (n.story) return S.duel ? toast('Du wartest gerade auf ein Duell.') : n.story();
   if (beaten(n)) return toast(`${n.n}: Starker Kampf vorhin! Morgen gibt es eine Revanche.`); if (S.duel) return toast('Du wartest gerade auf ein Duell.');
   if (S.team.every(f => hpOf(f) <= 0)) return toast('Dein Team ist erschöpft. Geh zuerst zur Heilstation.');
   ask(n.n, `„${n.say}“${n.cpu ? '' : ` ${n.n} spielt gerade nicht, der Computer übernimmt das Team.`}`, 'Kämpfen', () => dash(() => fightNpc(n), 'npc')); W.calm = 5;
@@ -2533,6 +2554,7 @@ function tourWild() {
 function nextGoal() {
   const T = team(), top = topLevel(), safe = Object.keys(ZONES).filter(z => ZONES[z].lv && ZONES[z].lv[0] <= top + 1), train = safe[safe.length - 1];
   if (T.every(m => hpOf(m.family) < 0.35)) return { t: 'Team heilen', s: 'Heilstation in Startheim', h: HOUSES[0] };
+  const q = storyZiel(); if (q) return q;
   if (!W.balls) return W.coins < PACKS[0][1] ? { t: 'Münzen verdienen', s: `Besiege wilde Fakemon, ${ZONES[train].n}`, z: train } : { t: 'Fangbälle kaufen', s: 'Laden in Startheim', h: shop() };
   const mine = W.wild.find(m => ZONES[habitat(m)].lv[0] <= top + 3); if (mine) return { t: `${mine.name} fangen`, s: ZONES[habitat(mine)].n, z: habitat(mine) };
   if (families().length < 2) return { t: 'Zweites Fakemon fangen', s: `Hohes Gras, ${ZONES[train].n}`, z: train };
@@ -2542,7 +2564,7 @@ function nextGoal() {
 }
 function grassPath(z, far = 0) { const [x0, y0, x1, y1] = ZONES[z].r, l = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const d = Math.abs(x - W.P.x) + Math.abs(y - W.P.y); if (tileAt(x, y) === 'G' && d >= far) l.push([x, y, d]); } l.sort((a, b) => a[2] - b[2]); for (const [x, y] of l.slice(0, 12)) { const p = pathTo(x, y); if (p) return p; } return null; }
 function goGoal() {
-  if (W.lock) return; const q = W.tour === 1 ? { z: 'wiese' } : W.goal; if (!q?.h && !q?.z) return badgeSheet();
+  if (W.lock) return; const q = W.tour === 1 ? { z: 'wiese' } : W.goal; if (q?.b) return vertrauenSheet(); if (q?.n) { W.then = null; if (W.tour > 1) toast('Unterwegs. Tippe irgendwohin, um anzuhalten.'); return tapWorld(q.n.x, q.n.y); } if (!q?.h && !q?.z) return badgeSheet();
   const here = q.z && W.zone === q.z && tileAt(W.P.x, W.P.y) === 'G'; // schon da: ein Stück durchs Gras streifen
   const l = q.h ? pathTo(q.h.dx, q.h.dy + 1) : grassPath(q.z, here ? 6 : 0); if (!l) return toast('Dorthin gibt es gerade keinen Weg.'); W.path = q.h ? [...l, [q.h.dx, q.h.dy]] : l; W.then = null; if (W.tour > 1) toast(here ? 'Du bist da. Streif durchs hohe Gras, bis du ein Fakemon triffst.' : 'Unterwegs. Tippe irgendwohin, um anzuhalten.');
 }
@@ -2551,10 +2573,10 @@ function goalHtml() {
   if (W.tour === 0) return step(1, 'Lauf los', 'Zieh am Steuerkreuz unten links oder tippe auf eine Stelle.', '');
   if (W.tour === 1) return step(2, 'Triff ein wildes Fakemon', 'Es lebt im hohen Gras der Blumenwiese, vom Dorf aus im Norden.', btn('goal', 'Hinlaufen', '', 'main small'));
   if (W.tour === 2) return step(0, 'Dein erster Fang!', 'Für jeden Sieg bekommst du Münzen. Damit kaufst du im Laden im Dorf neue Fangbälle. Hier oben steht ab jetzt immer dein nächstes Ziel.', btn('tourskip', 'Weiter', '', 'main small'));
-  const q = W.goal = nextGoal(); return `<button type="button" class="wgoal" data-act="goal"><i class="garr" id="garr">${icon(q.h || q.z ? 'up2' : 'flag')}</i><span><small>Nächstes Ziel</small><b>${esc(q.t)}</b><span>${esc(q.s)}</span></span></button>`;
+  const q = W.goal = nextGoal(); return `<button type="button" class="wgoal" data-act="goal"><i class="garr" id="garr">${icon(q.h || q.z || q.n ? 'up2' : 'flag')}</i><span><small>${q.akt ? `Geschichte, Akt ${q.akt}` : 'Nächstes Ziel'}</small><b>${esc(q.t)}</b><span>${esc(q.s)}</span></span></button>`;
 }
 // Der Pfeil im Ziel zeigt, in welcher Richtung es liegt
-function aimGoal() { const e = $('#garr'), q = W.goal; if (!e || !(q?.h || q?.z)) return; const r = q.z && ZONES[q.z].r, a = q.h ? q.h.dx : (r[0] + r[2]) / 2, b = q.h ? q.h.dy : (r[1] + r[3]) / 2, here = q.z && W.zone === q.z, d = here ? 180 : Math.round(Math.atan2(a - W.P.x, W.P.y - b) * 180 / Math.PI / 15) * 15; if (e.dataset.d !== String(d)) { e.dataset.d = d; e.style.rotate = `${d}deg`; } }
+function aimGoal() { const e = $('#garr'), q = W.goal; if (!e || !(q?.h || q?.z || q?.n)) return; const r = q.z && ZONES[q.z].r, a = q.n ? q.n.x : q.h ? q.h.dx : (r[0] + r[2]) / 2, b = q.n ? q.n.y : q.h ? q.h.dy : (r[1] + r[3]) / 2, here = q.z && W.zone === q.z, d = here ? 180 : Math.round(Math.atan2(a - W.P.x, W.P.y - b) * 180 / Math.PI / 15) * 15; if (e.dataset.d !== String(d)) { e.dataset.d = d; e.style.rotate = `${d}deg`; } }
 
 // ── Bild der Welt ──
 const pics = new Map();
@@ -2564,7 +2586,7 @@ function picOf(m, back) { const u = spriteUrl(m, back && !m.img).url; if (!pics.
 const TEILE = {"baum0":[2,2,299,311,136,317,112],"baum1":[1627,2,291,298,142,304,112],"baum2":[304,2,290,308,154,316,112],"tanne0":[597,2,223,307,110,283,112],"tanne1":[309,316,219,285,104,254,112],"herbst0":[823,2,272,307,134,316,112],"herbst1":[1327,2,297,304,152,310,112],"geist0":[2,316,304,295,150,302,112],"geist1":[1098,2,226,305,111,277,112],"fels0":[1497,761,110,101,57,102,112],"fels1":[1816,614,108,134,51,123,112],"fels2":[1844,761,110,90,54,91,112],"rebe":[968,761,137,122,68,151,112],"saeule0":[531,316,85,169,42,179,112],"saeule1":[1245,761,116,119,58,121,112],"saeule2":[619,316,111,158,56,160,112],"schild":[1610,761,100,100,50,110,112],"gras_dorf0":[423,614,196,140,86,139,96],"gras_dorf1":[733,316,203,144,110,139,96],"gras_wiese0":[622,614,196,140,86,139,96],"gras_wiese1":[939,316,203,144,110,139,96],"gras_wald0":[821,614,196,140,86,139,96],"gras_wald1":[1145,316,203,144,110,139,96],"gras_see0":[1020,614,196,140,86,139,96],"gras_see1":[1351,316,203,144,110,139,96],"gras_wein0":[1219,614,196,140,86,139,96],"gras_wein1":[1557,316,203,144,110,139,96],"gras_fels0":[1418,614,196,140,86,139,96],"gras_fels1":[1763,316,203,144,110,139,96],"gras_ruine0":[1617,614,196,140,86,139,96],"gras_ruine1":[2,614,203,144,110,139,96],"blume0":[1026,892,119,64,64,72,112],"blume1":[134,892,129,71,64,74,112],"blume2":[580,892,148,66,76,73,112],"busch0":[2,761,138,128,71,128,112],"busch1":[143,761,137,125,71,125,112],"busch2":[1108,761,134,122,63,124,112],"busch3":[1364,761,130,114,63,115,112],"busch_wald":[452,761,126,124,61,127,112],"busch_wein":[581,761,126,124,61,127,112],"busch_fels":[710,761,126,124,61,127,112],"busch_ruine":[839,761,126,124,61,127,112],"saum_dorf0":[1266,892,163,60,82,58,112],"gras_wiese2":[208,614,212,142,106,138,96],"saum_wiese0":[1432,892,163,60,82,58,112],"saum_wiese1":[266,892,154,70,84,62,112],"saum_wiese2":[731,892,135,65,59,62,112],"saum_wald0":[1598,892,163,60,82,58,112],"saum_wald1":[423,892,154,70,84,62,112],"saum_wald2":[869,892,135,65,59,62,112],"saum_see0":[1764,892,163,60,82,58,112],"saum_wein0":[2,985,163,60,82,58,112],"saum_fels0":[168,985,163,60,82,58,112],"saum_ruine0":[334,985,163,60,82,58,112],"blume3":[1148,892,115,63,54,66,112],"blume4":[500,985,142,60,76,66,112],"kiesel0":[645,985,98,33,52,46,112],"kiesel1":[746,985,79,29,62,33,112],"zaun0":[2,892,129,90,64,96,112],"zaun1":[1713,761,128,92,64,96,112],"bank":[283,761,166,125,79,117,112],"pfosten":[1007,892,16,65,8,62,112],"haus0":[523,947,518,446,259,438],"haus1":[1044,947,518,446,259,438],"haus2":[2,1398,518,446,259,438],"haus3":[2,947,518,448,259,438],"arena_wiese":[521,2,508,457,254,456],"arena_wald":[1032,2,508,457,254,456],"arena_see":[2,487,508,457,254,456],"arena_wein":[513,487,508,457,254,456],"arena_fels":[1024,487,508,457,254,456],"arena_ruine":[1535,487,508,457,254,456],"arena_liga":[2,2,516,482,258,481],"s_baum0":[2,300,213,107,100,69,32],"s_baum1":[218,300,213,107,100,69,32],"s_baum2":[2,520,211,104,98,66,32],"s_tanne0":[179,910,161,86,66,48,32],"s_tanne1":[343,910,152,86,66,48,32],"s_herbst0":[232,410,214,105,100,67,32],"s_herbst1":[2,410,227,107,114,69,32],"s_geist0":[216,520,213,102,100,64,32],"s_geist1":[2,1004,161,86,66,48,32],"s_fels0":[166,1004,96,83,24,70,32],"s_fels1":[265,1004,96,83,24,70,32],"s_fels2":[338,1179,94,79,22,70,32],"s_rebe":[174,627,114,91,42,76,32],"s_saeule0":[413,1265,84,41,22,26,32],"s_saeule1":[141,1315,61,35,24,22,32],"s_saeule2":[2,1315,68,38,24,23,32],"s_schild":[73,1315,65,38,21,23,32],"s_gras_wiese0":[194,1265,103,44,42,34,32],"s_gras_wiese1":[300,1265,110,43,48,33,32],"s_haus0":[2,2,202,146,101,136,32],"s_haus1":[207,2,202,146,101,136,32],"s_haus2":[2,151,202,146,101,136,32],"s_haus3":[207,151,202,146,101,136,32],"s_arena_wiese":[291,627,170,91,69,81,32],"s_arena_wald":[2,722,172,91,71,81,32],"s_arena_see":[177,722,170,91,69,81,32],"s_arena_wein":[2,816,170,91,69,81,32],"s_arena_fels":[175,816,173,91,72,81,32],"s_arena_ruine":[2,910,174,91,73,81,32],"s_arena_liga":[2,627,169,92,68,82,32],"s_busch0":[364,1004,112,83,40,65,32],"s_busch1":[2,1093,110,83,38,65,32],"s_busch2":[115,1093,110,83,38,65,32],"s_busch3":[228,1093,109,83,37,65,32],"s_busch_wald":[340,1093,110,83,38,65,32],"s_busch_wein":[2,1179,109,83,37,65,32],"s_busch_fels":[114,1179,109,83,37,65,32],"s_busch_ruine":[226,1179,109,83,37,65,32],"s_gras_wiese2":[88,1265,103,46,46,36,32],"s_zaun0":[205,1315,62,30,28,22,32],"s_zaun1":[270,1315,63,30,28,22,32],"s_bank":[2,1265,83,47,35,32,32],"s_pfosten":[435,1179,67,61,11,51,32]};
 const PIC = {}; // geladene Bilder
 const pic = n => PIC[n] ? Promise.resolve(PIC[n]) : loadImg(bild(n)).then(async i => { try { await i.decode(); } catch { /* wird beim Zeichnen entpackt */ } return PIC[n] = i; });
-const WELTBILDER = ['natur', 'haeuser', 'schatten', 'boden-gras', 'boden-erde', 'boden-trocken', 'boden-kies', 'boden-moos', 'figur-a', 'figur-a-m', 'figur-b', 'figur-b-m', 'leiter-a', 'leiter-a-m'];
+const WELTBILDER = ['natur', 'haeuser', 'schatten', 'boden-gras', 'boden-erde', 'boden-trocken', 'boden-kies', 'boden-moos', 'figur-a', 'figur-a-m', 'figur-b', 'figur-b-m', 'figur-l', 'figur-l-m', 'leiter-a', 'leiter-a-m'];
 // Lädt schon vorab, was gleich gebraucht wird: Kampflandschaft des Gebiets und das eigene Team von hinten
 const voraus = id => { if (navigator.connection?.saveData) return; pic(`szene-${id}`).catch(() => {}); for (const m of team()) if (BILD.has(m.art) && !m.img) for (const u of [bild(m.art), bild(`${m.art}-r`), blinkUrl(m)]) if (u) new Image().src = u; };
 const weltBilder = () => PIC.voll ??= Promise.all(WELTBILDER.map(pic)).then(() => { PIC.da = true; }).catch(e => { PIC.voll = null; throw e; });
@@ -2680,18 +2702,18 @@ function umfaerben(i, m, x, y, w, h, cols) {
   g.putImageData(d, 0, 0); return c;
 }
 const figs = new Map();
-function figur(art, row, cols) { const k = `${art}${row}${cols}`; let c = figs.get(k); if (c) { figs.delete(k); figs.set(k, c); return c; } const i = PIC[`figur-${art}`], m = PIC[`figur-${art}-m`]; if (!i || !m) { pic(`figur-${art}`).catch(() => {}); pic(`figur-${art}-m`).catch(() => {}); return art === 'a' ? null : figur('a', row, cols); } c = umfaerben(i, m, 0, row * FH, FW * 9, FH, cols); figs.set(k, c); if (figs.size > 32) figs.delete(figs.keys().next().value); return c; }
+function figur(art, row, cols) { const k = `${art}${row}${cols}`; let c = figs.get(k); if (c) { figs.delete(k); figs.set(k, c); return c; } const i = PIC[`figur-${art}`], m = PIC[`figur-${art}-m`]; if (!i || !m) { pic(`figur-${art}`).catch(() => {}); pic(`figur-${art}-m`).catch(() => {}); return art === 'a' ? null : figur('a', row, cols); } c = umfaerben(i, m, 0, row * FH, Math.min(FW * 9, i.width), FH, cols); figs.set(k, c); if (figs.size > 32) figs.delete(figs.keys().next().value); return c; }
 // Weicher Schlagschatten: Umriss der Figur, winzig gerechnet, nach rechts unten gekippt
 const umrisse = new WeakMap(), umriss = c => { let o = umrisse.get(c); if (!o) { o = canvas(Math.max(8, c.width * 0.16), Math.max(8, c.height * 0.16)); const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, o.width, o.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1a1e10'; g.fillRect(0, 0, o.width, o.height); umrisse.set(c, o); } return o; };
 const wurf = (g, c, x, y, w, h, sx = 0, sw = 1) => { const o = umriss(c); g.save(); g.transform(1, 0, -0.66, -0.4, 0, 0); g.globalAlpha *= 0.42; g.drawImage(o, sx * o.width, 0, sw * o.width, o.height, x, y, w, h); g.restore(); };
 const blick = (x, y) => Math.round(Math.atan2(x, -y) * 4 / Math.PI) & 7; // 0 oben, dann im Uhrzeigersinn in Achteln
 // x, y = Fusspunkt, d = Blick in Achteln, phase = Fortschritt von zwei Schritten (0 = steht), u = Feldgrösse
 function drawGuy(g, x, y, d, phase, col, u, o = {}) {
-  const s = u / 118, c = figur(o.crown ? 'k' : (col >> 3) % 2 || o.a ? 'a' : 'b', d > 4 ? 8 - d : d, guyCols(col, o)), f = phase ? 1 + Math.floor(phase % 1 * 8) : 0, atem = phase ? 1 : 1 + Math.sin(performance.now() / 520 + col % 7) * 0.012;
+  const s = u / 118, c = figur(o.crown ? 'k' : o.f || ((col >> 3) % 2 || o.a ? 'a' : 'b'), d > 4 ? 8 - d : d, guyCols(col, o)), f = phase ? 1 + Math.floor(phase % 1 * 8) : 0, atem = phase ? 1 : 1 + Math.sin(performance.now() / 520 + col % 7) * 0.012;
   g.fillStyle = '#1a1e1048'; g.beginPath(); g.ellipse(x + u * 0.04, y - u * 0.02, u * 0.22, u * 0.08, 0, 0, 7); g.fill(); if (!c) return; g.save(); g.translate(x, y); wurf(g, c, -FW / 2 * s, (18 - FH) * s, FW * s, FH * s, f * FW / c.width, FW / c.width); g.scale(d > 4 ? -s : s, s * atem); g.drawImage(c, f * FW, 0, FW, FH, -FW / 2, 18 - FH, FW, FH); g.restore();
 }
 // Brustbild eines Arenaleiters
-async function drawLeader(cv, look, col) { const a = look.crown ? 'k' : 'c'; try { const [i, m] = await Promise.all([pic(`leiter-${a}`), pic(`leiter-${a}-m`)]), c = umfaerben(i, m, 0, 0, i.width, i.height, guyCols(col, look)), n = cv.width, h = n * 1.72; cv.getContext('2d').drawImage(c, (n - h * i.width / i.height) / 2, n * -0.03, h * i.width / i.height, h); } catch { /* ohne Bild bleibt die Fläche leer */ } }
+async function drawLeader(cv, look, col) { const a = look.crown ? 'k' : look.f || 'c'; try { const [i, m] = await Promise.all([pic(`leiter-${a}`), pic(`leiter-${a}-m`)]), c = umfaerben(i, m, 0, 0, i.width, i.height, guyCols(col, look)), n = cv.width, h = n * 1.72; cv.getContext('2d').drawImage(c, (n - h * i.width / i.height) / 2, n * -0.03, h * i.width / i.height, h); } catch { /* ohne Bild bleibt die Fläche leer */ } }
 // Eigenes Aussehen und Kopfbild für den runden Knopf
 const ICH = { a: 1, top: '#8d59c6', cape: '#6f38b0', hair: '#5a3a8e', skin: '#f6cfa8' }, MEISTER = { crown: true, cape: '#b51f3d', hair: '#5b3a26', skin: '#f6cfa8' };
 async function drawFace(cv) { try { const o = isChamp() ? MEISTER : ICH, n = `leiter-${o.crown ? 'k' : 'a'}`, [i, m] = await Promise.all([pic(n), pic(`${n}-m`)]); drawFace[n] ??= umfaerben(i, m, 0, 0, i.width, i.height, guyCols(0, o)); const c = drawFace[n], e = cv.width, h = e * 3.3; cv.getContext('2d').drawImage(c, (e - h * i.width / i.height) / 2 + e * 0.04, e * -0.16, h * i.width / i.height, h); } catch { /* ohne Bild bleibt der Kreis leer */ } }
@@ -2775,7 +2797,7 @@ function paintWelt() {
     // Fakemon hüpfen beim Laufen und atmen im Stehen, fliegende schweben. back = läuft nach oben, man sieht den Rücken
     const mon = (m, x, y, k, flip, run, back) => { const i = picOf(m, back); if (!i) return; const e = u * k, fly = m.types.includes('flug') || m.types.includes('geist'), t = now / 240 + x * 3, j = run ? Math.abs(Math.sin(now / 135)) : 0, q = fly ? u * (0.16 + Math.sin(now / 420 + x) * 0.05) : j * u * 0.13, sy = run && !fly ? 0.93 + j * 0.11 : 1 + Math.sin(t) * 0.02, f = 1 - q / u * 0.9; g.fillStyle = '#1a1e1048'; g.beginPath(); g.ellipse(X(x) + e * 0.03, Y(y) - e * 0.02, e * 0.26 * f, e * 0.08 * f, 0, 0, 7); g.fill(); g.save(); g.translate(X(x), Y(y)); if (!fly) wurf(g, i, -e / 2, -e, e, e); g.translate(0, -q); g.scale(flip * (2 - sy), sy); if (run) g.rotate(-0.05); g.drawImage(i, -e / 2, -e, e, e); g.restore(); };
     W.roam.forEach(r => L.push([r.py, () => { const run = Math.abs(r.x - r.px) + Math.abs(r.y - r.py) > 0.08; mon(r.w.mon, r.px, r.py - (r.hop ? 0.18 : 0), 1.25, r.flip, run); if (r.w.mine) label(g, `Dein ${r.w.mon.name}`, X(r.px), Y(r.py) - u * 1.35, '#dd1f45'); else if (r.hop) label(g, '!', X(r.px), Y(r.py) - u * 1.35, '#dd1f45'); }]));
-    npcs().forEach(n => { const a = n.tx === undefined ? n.x : n.px, b = n.tx === undefined ? n.y : n.py; if (!near(a, b)) return; L.push([b, () => { drawGuy(g, X(a), Y(b), n.go ? blick(n.tx - a, n.ty - b) : n.d * 2, n.go ? now / 620 % 1 : 0, n.col, u); if (W.bang === n) bang(X(a), Y(b) - u * 1.55, (now - W.bangAt) / 180); else if (!beaten(n)) label(g, n.n, X(a), Y(b) - u * 1.6, n.cpu ? undefined : '#2f569cd0'); }]); });
+    npcs().forEach(n => { const a = n.tx === undefined ? n.x : n.px, b = n.tx === undefined ? n.y : n.py; if (!near(a, b)) return; L.push([b, () => { drawGuy(g, X(a), Y(b), n.go ? blick(n.tx - a, n.ty - b) : n.d * 2, n.go ? now / 620 % 1 : 0, n.col, u, n.look); if (W.bang === n) bang(X(a), Y(b) - u * 1.55, (now - W.bangAt) / 180); else if (!beaten(n)) label(g, n.n, X(a), Y(b) - u * 1.6, n.cpu ? undefined : n.story ? '#a8326ad8' : '#2f569cd0'); }]); });
     Object.values(W.players).forEach(p => { if (near(p.px, p.py)) L.push([p.py, () => { drawGuy(g, X(p.px), Y(p.py), p.go ? blick(p.x - p.px, p.y - p.py) : p.d * 2, p.go ? now / 620 % 1 : 0, p.col, u); label(g, p.busy ? `${p.n} kämpft` : `${p.n}${p.o ? ` ★${p.o}` : ''}`, X(p.px), Y(p.py) - u * 1.6, '#2c6e45d0'); }]); });
     const lead = team().find(m => hpOf(m.family) > 0), Q = W.pet; if (lead && Math.hypot(Q.x - mx, Q.y - my) > 0.3) L.push([Q.y - 0.01, () => mon(lead, Q.x, Q.y, 1.05, Q.back && !lead.img ? -Q.f : Q.f, P.go, Q.back)]);
     const sicht = Math.abs(((P.e ?? P.d * 2) - P.d * 2 + 12) % 8 - 4) > 1 ? P.d * 2 : P.e ?? P.d * 2; // schräg nur, solange es zur Blickrichtung passt
@@ -2827,7 +2849,11 @@ function worldNet() { const r = route(); if (r === 'welt') { Net.join(); Net.sen
 
 // ── Arenen: in jedem Gebiet ein Leiter mit Orden, am Ende die Liga ──
 const GYMS = {
-  wiese: { who: 'Flora', badge: 'Blütenorden', where: 'Blumenwiese', c: '#e4609f', team: [['zwirpel', 5], ['flauschel', 6]], look: { hair: '#f0b6d2', cape: '#e4609f', top: '#fff3f8' }, say: 'Zwischen Blumen wächst die beste Freundschaft. Zeig mir eure!', again: 'Meine Wiese hat noch ein paar Tricks. Kämpfen wir?' },
+  wiese: { who: 'Flora', badge: 'Blütenorden', where: 'Blumenwiese', c: '#e4609f', team: [['zwirpel', 5], ['flauschel', 6]], spaet: [['bluetling', 40], ['zwirpel', 41], ['wolkwidder', 42]], look: { hair: '#f0b6d2', cape: '#e4609f', top: '#fff3f8' }, say: 'Zwischen Blumen wächst die beste Freundschaft. Zeig mir eure!', again: 'Meine Wiese hat noch ein paar Tricks. Kämpfen wir?',
+    skript: { // Texte für die Textbox im Kampf: höchstens zwei Zeilen auf einem schmalen Handy
+      vor: [['flora', 'Willkommen auf meiner Wiese! Schuhe aus, Herz auf.'], ['du', 'Ich bin nur wegen des Ordens hier.'], ['flora', 'Das sagen alle. Wer gut ist, bleibt für die Blumen.'], ['flora', 'Zwirpel, Flauschel! Zeigt mal, wie der Frühling kämpft.']],
+      heil: 'Du pflegst dein Team mitten im Kampf? Schön!', stark: 'Autsch, mitten in die Blüte! Du hast gut aufgepasst.',
+      sieg: [['flora', 'Verloren, und ich strahle trotzdem. Merkst du das?'], ['flora', 'Der Blütenorden gehört dir. Halt ihn in die Sonne!']], weg: [['flora', 'Heute war die Wiese stärker. Morgen vielleicht nicht.'], ['flora', 'Ruh dein Team aus. Ich halte dir den Platz warm.']] } },
   wald: { who: 'Silvan', badge: 'Moosorden', where: 'Flüsterwald', c: '#3f8f4d', team: [['unkel', 11], ['dornigel', 12]], look: { hair: '#4b7a3a', cape: '#2f6b3b', top: '#d9e8b0' }, say: 'Der Wald prüft jeden, der hindurch will. Heute prüft er dich.', again: 'Der Wald erinnert sich an dich. Noch einmal?' },
   see: { who: 'Marina', badge: 'Tropfenorden', where: 'Spiegelsee', c: '#2f86d8', team: [['pinguffel', 16], ['voltuhu', 17], ['blubbel', 18]], look: { hair: '#6fc6ea', cape: '#2368b0', top: '#eaf8ff' }, say: 'Der See sieht ruhig aus. Mein Team ist es nicht.', again: 'Die Flut kommt immer wieder. Ich auch!' },
   wein: { who: 'Vinzenz', badge: 'Traubenorden', where: 'Sonniger Weinberg', c: '#8a4bb5', team: [['buddel', 22], ['glutmops', 23], ['funkfuchs', 24]], look: { hair: '#7a3d2a', cape: '#6d3596', top: '#f6e3b8' }, say: 'Gute Trauben brauchen Sonne, gute Trainer brauchen Feuer.', again: 'Ein neuer Jahrgang ist reif. Kostprobe?' },
@@ -2837,7 +2863,8 @@ const GYMS = {
 };
 const AREAS = Object.keys(GYMS).filter(k => k !== 'liga'), badgeCount = () => AREAS.filter(k => W.badges[k]).length, isChamp = () => !!W.badges.liga, nextGym = () => AREAS.find(k => !W.badges[k]) || (isChamp() ? '' : 'liga');
 const gymHouse = k => HOUSES.find(h => h.gym === k);
-const gymTeam = k => GYMS[k].team.map(([a, lv]) => { const c = COMMUNITY.find(q => q.mon.id === `c-${a}`).mon, l = COMMUNITY.filter(q => q.mon.family === c.family).map(q => normMon(q.mon)).sort((p, q) => p.stage - q.stage); return atLevel(formAt(l, lv), lv); });
+const teamAus = l => l.map(([a, lv]) => { const c = COMMUNITY.find(q => q.mon.id === `c-${a}`).mon, l = COMMUNITY.filter(q => q.mon.family === c.family).map(q => normMon(q.mon)).sort((p, q) => p.stage - q.stage); return atLevel(formAt(l, lv), lv); });
+const gymTeam = k => teamAus(GYMS[k].spaet && W.badges[k] && W.story.s >= 5 ? GYMS[k].spaet : GYMS[k].team);
 // Umriss eines Ordens um den Nullpunkt mit Radius r
 function badgePath(g, k, r) {
   g.beginPath(); const poly = (n, f) => { for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / n, q = f(i); g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); };
@@ -2848,6 +2875,7 @@ function badgePath(g, k, r) {
 }
 const badgePic = (k, got) => `<i class="badge${got ? '' : ' offen'}" style="--k:${Object.keys(GYMS).indexOf(k)}"></i>`; // orden.webp: sieben Bilder nebeneinander in der Reihenfolge von GYMS
 function gymSheet(k) {
+  if (k === 'liga' && storyTor()) return;
   voraus('halle');
   const g = GYMS[k], got = W.badges[k], T = gymTeam(k), n = badgeCount(), shut = k === 'liga' && n < 6, done = W.beat[`gym-${k}`] === dayKey(), out = S.team.every(f => hpOf(f) <= 0), lv = T.map(m => m.level), mine = topLevel();
   openSheet(`${head(k === 'liga' ? 'Liga' : `Arena ${g.where}`)}<div class="gym" style="--c:${g.c}"><canvas id="gymc" width="300" height="300"></canvas><div>${badgePic(k, got)}<b>${g.who}</b><small>${got ? `${g.badge} gewonnen` : `Hier gibt es ${k === 'liga' ? 'die' : 'den'} ${g.badge}`}</small></div></div>
@@ -2856,11 +2884,13 @@ function gymSheet(k) {
     <div class="btns">${shut || done || S.duel ? '' : out ? '<p>Dein Team ist erschöpft. Geh zuerst zur Heilstation.</p>' : btn('gym', 'Herausfordern', k, 'main')}${btn('close', 'Später')}</div>`, 'small');
   drawLeader($('#gymc'), g.look, hash(g.who));
 }
-const fightGym = k => dash(() => worldBattle(gymTeam(k), GYMS[k].who, { npc: `gym-${k}`, gym: k, boss: true, z: k === 'liga' ? 'ruine' : k }), 'boss');
+const fightGym = async k => { const q = GYMS[k].skript; if (q && !W.story.vor) { await szene(q.vor, { ort: 'halle' }); W.story.vor = true; saveW(); } gymLos(k); };
+const gymLos = k => dash(() => worldBattle(gymTeam(k), GYMS[k].who, { npc: `gym-${k}`, gym: k, boss: true, z: k === 'liga' ? 'ruine' : k }), 'boss');
 // Orden und Weg zum nächsten Ziel
 function badgeSheet() {
   const nx = nextGym(), n = badgeCount(); openSheet(`${head('Deine Orden')}<div class="badges">${Object.entries(GYMS).map(([k, g]) => `<button type="button" data-act="wgo" data-arg="${k}" aria-label="${g.badge}, ${W.badges[k] ? 'gewonnen' : 'noch offen'}. Hinlaufen">${badgePic(k, W.badges[k])}<b>${g.badge}</b><small>${k === 'liga' ? 'Liga, alle 6 Orden' : `${g.where}, Lv ${Math.max(...g.team.map(t => t[1]))}`}</small></button>`).join('')}</div>
     ${nx ? `<p>Nächstes Ziel: <b>${GYMS[nx].badge}</b> ${nx === 'liga' ? 'in der Liga, nördlich der Alten Ruine' : `bei ${GYMS[nx].who}, ${GYMS[nx].where}`}.</p><div class="btns">${btn('wgo', 'Hinlaufen', nx, 'main')}</div>` : '<p><b>Du bist Champion!</b> Jeder Arenaleiter nimmt einmal am Tag eine Revanche an.</p>'}
+    ${W.story.s ? `<h3>Geschichte</h3><p>Akt ${aktNr()}: ${AKTE[aktNr()][0]}${W.story.s > 7 ? '. Zu Ende erzählt, das Sonnenfest ist zurück.' : ''}</p>` : ''}
     ${W.hall.length ? `<h3>Ruhmeshalle</h3><div class="zlist">${W.hall.map(h => `<div><b>${esc(h.d)}</b><p>${h.t.map(x => `${esc(x.n)} (Lv ${x.l})`).join(', ')}</p></div>`).join('')}</div>` : ''}`);
 }
 function walkHouse(h, name) { closeSheet(); if (route() !== 'welt') go('welt'); setTimeout(() => { const l = h && pathTo(h.dx, h.dy + 1); if (!l) return toast('Dorthin gibt es gerade keinen Weg.'); W.path = [...l, [h.dx, h.dy]]; W.then = null; toast(`Unterwegs: ${name}. Tippe irgendwohin, um anzuhalten.`); }, 350); }
@@ -2873,8 +2903,171 @@ async function award(k, loot) {
   tune();
 }
 
+// ───────────────────────── 8a. GESCHICHTE: Floria, Linde, Kilian und die Sonnenkrone ─────────────────────────
+// Schritte (W.story.s): 0 Linde kennenlernen, 1 Kilian am Dorfausgang, 2 Floras Arena, 3 Floriana und die Waage am Donnerfels,
+// 4 Alte Ruine, 5 Linde erzählt, 6 Tor der Liga, 7 Finale mit Florajestät, 8 zu Ende. Die Geschichte hält nie das übrige Spiel auf.
+const AKTE = { 1: ['Ein Setzling mit Herz', 'Floria wurde dreimal zurückgegeben, weil sie „nur“ heilt. Zeig allen, was in ihr steckt.'], 2: ['Die Waage am Donnerfels', 'Kilian zählt nur noch Punkte. Vor Petras Arena wartet er auf dich und auf die Budget-Waage.'], 3: ['Die dunkle Krone', 'Seit zehn Sommern leuchtet die Sonnenkrone nicht mehr. Die Antwort liegt in der Alten Ruine.'] };
+const aktNr = () => W.story.s < 3 ? 1 : W.story.s < 4 ? 2 : 3;
+const LEUTE = { linde: { n: 'Linde', look: { f: 'l', hair: '#e2dcd0', cape: '#c23a5c', top: '#f7efdc', skin: '#eebf98' }, col: 3 }, kilian: { n: 'Kilian', look: { f: 'r', hair: '#3a2f3c', cape: '#f0b534', top: '#c92f3c', skin: '#f3c8a0' }, col: 8 }, flora: { n: 'Flora', gym: 'wiese' }, valerian: { n: 'Valerian', gym: 'liga' }, du: { n: 'Du' } };
+const lookVon = k => LEUTE[k].look || GYMS[LEUTE[k].gym].look;
+// Was ein Blütenblatt öffnet, je Stufe fünf Taten: Schlüssel, nötige Zahl, Text
+const TATEN = {
+  1: [['ort', 1, 'Zusammen ein wildes Gebiet betreten'], ['kampf', 3, 'Drei Kämpfe zusammen bestreiten'], ['pflege', 1, 'Floria pflegen, mit Heil-Attacke oder Heilstation'], ['knapp', 1, 'Einen knappen Kampf überstehen oder nach einer Niederlage weitermachen'], ['orden', 1, 'Zusammen einen Arenakampf gewinnen']],
+  2: [['ort', 3, 'Drei Gebiete zusammen besuchen'], ['kampf', 10, 'Zehn Kämpfe zusammen bestreiten'], ['pflege', 3, 'Floriana dreimal pflegen'], ['rivale', 1, 'Kilians Duell an der Waage gewinnen'], ['alle', 6, 'Alle sechs Orden tragen']],
+};
+const MOMENT = {
+  2: { s: 3, akt: 1, ort: 'wiese', zeilen: [['', 'Floria schwankt. Ihre Blätter zittern noch vom letzten Treffer.'], ['du', 'Du hättest dich ausruhen dürfen.'], ['', 'Sie schaut zum Team. Dann zu dir. Dann lächelt sie.'], ['', '„Flo … ria!“ Ihre Ranken greifen nach euren Händen.'], ['', 'Licht steigt aus der Wiese. Niemand lässt los.', 1]], ende: 'Floriana ist da. Mutig wurde sie nicht allein.', frage: 'Wofür sind ihre neuen Ranken da?', wahl: { heil: ['Zum Halten', 'Blütenhauch'], stark: ['Zum Zupacken', 'Rankenwirbel'] } },
+  3: { s: 7, akt: 3, ort: 'ruine', zeilen: [['', 'Vor dem Ligator ist es still. Floriana bleibt stehen.'], ['du', 'Da drin schauen alle nur auf dich.'], ['', 'Sie schüttelt den Kopf und zeigt auf das ganze Team.'], ['', 'Sonnenlicht legt sich wie ein Reif um ihre Stirn.', 1], ['', 'Die Krone ist schwer. Sie trägt sie, ohne sich zu beugen.', 1]], ende: 'Florajestät nickt dir zu. Jetzt geht ihr gemeinsam.', frage: 'Wohin soll ihr Licht fallen?', wahl: { heil: ['Auf das Team', 'Sonnensegen'], stark: ['Nach vorn', 'Kronenstrahl'] } },
+};
+const TEXT = {
+  start: [['linde', 'Da bist du ja! Ich bin Linde, mir gehört der Garten hier.'], ['linde', 'Früher waren Arenen Festplätze. Man zeigte, was man zusammen gelernt hat.'], ['linde', 'In der Liga hängt eine Sonnenkrone. Sie leuchtet nur für ein Team im Gleichgewicht.'], ['linde', 'Seit zehn Sommern ist sie dunkel. Alle zählen nur noch Punkte.'], ['', 'Hinter Lindes Schürze schaut ein kleines Gesicht hervor. Es lächelt dich an.'], ['linde', 'Das ist Floria. Dreimal kam sie zurück, weil sie „nur“ heilt.'], ['linde', 'Ich glaube, sie hat gerade jemanden ausgesucht.']],
+  wieder: [['linde', 'Schau, wer den Weg zurück in den Garten gefunden hat.'], ['linde', 'Floria möchte wieder mit dir gehen.']],
+  k1vor: [['kilian', 'Halt! Ist das da eine Heilerin bei dir?'], ['kilian', 'Heilen? Ich gewinne lieber, bevor es weh tut.'], ['kilian', 'Ich bin Kilian. Merk dir den Namen, der steht bald überall.']],
+  k1sieg: [['kilian', 'Was? Das zählt nicht, ich war noch nicht warm.'], ['kilian', 'Beim nächsten Mal bringe ich mehr Punkte mit. Viel mehr.']],
+  k1weg: [['kilian', 'Siehst du? Kraft gewinnt.'], ['', 'Floria steht wieder auf. Sie klopft dir den Staub von der Jacke.'], ['kilian', 'Komisch. Warum lächelt die jetzt?']],
+  k2vor: [['kilian', 'Da bist du ja. Ich habe mein Team auf Höchstwerte gezüchtet.'], ['kilian', 'Erst die Budget-Waage, dann der Kampf. Du wirst staunen.']],
+  k2waage: [['kilian', 'Alles über der Grenze zählt nicht? Das ist doch gemein!'], ['kilian', 'Egal. Willst du trotzdem mein Rezept für mehr Punkte?']],
+  k2nein: [['du', 'Nein danke. Wir sind gut, so wie wir sind.'], ['kilian', 'Na schön. Dann zeig mal, was „gut“ kann.']],
+  k2ja: [['', 'Auf dem Zettel steht nur: mehr, mehr, mehr. Du faltest ihn zu einem Schiffchen.'], ['kilian', 'He! … Das ist eigentlich ganz hübsch.']],
+  k2sieg: [['kilian', 'Gleiche Grenze, und du gewinnst trotzdem.'], ['kilian', 'Meine Geschwister haben alle sechs Orden. Ich dachte, nur Rekorde zählen.'], ['kilian', 'Wie machst du das? Nein, ehrlich. Ich will es wissen.']],
+  k2weg: [['kilian', 'Gewonnen! … Fühlt sich komisch an.'], ['kilian', 'Komm wieder. Die Waage läuft nicht weg.']],
+  k3: [['kilian', 'Wir passen jetzt aufeinander auf. Nietling ist richtig gut darin.']],
+  k3sieg: [['kilian', 'Stark! Und diesmal habe ich sogar Spaß gehabt.']], k3weg: [['kilian', 'Ha! Aber nur knapp. Nimm dir eine Pause, du schaffst das.']],
+  wand: [['', 'An der Mauer leuchtet ein altes Bild: Menschen und Fakemon um eine Krone.'], ['', 'Niemand trägt sie. Alle halten sie zusammen hoch.'], ['du', 'Sie hat nie den Stärksten gehört.'], ['', 'Floriana legt eine Ranke auf das Bild. Es wird einen Moment lang warm.']],
+  beichte: [['linde', 'Du hast das Wandbild gesehen. Dann sollst du auch den Rest wissen.'], ['linde', 'Ich habe die Liga gewonnen, damals. Die Krone blieb dunkel.'], ['linde', 'Ich hatte nur auf Stärke gesetzt und niemanden gefragt, wie es ihm geht.'], ['linde', 'Du machst es anders. Geh mit Floriana zum Tor der Liga.']],
+  krone: [['', 'Valerian sinkt auf die Knie. In der Halle wird es still.'], ['', 'Florajestät geht zu ihm und reicht ihm die Hand.'], ['valerian', 'Zehn Jahre habe ich darauf gewartet, dass sie leuchtet. Und du hilfst mir auf?'], ['', 'Über euch wird es hell. Erst ein Strahl, dann alle.', 1], ['', 'Die Sonnenkrone leuchtet. Nicht für den Sieg, sondern dafür.', 1], ['linde', 'Hört ihr das? Alle sechs Arenen läuten. Das Sonnenfest ist zurück!']],
+  linde: { 1: 'Kilian wartet am Dorfausgang. Er bellt, aber er beißt nicht.', 2: 'Gießen, nicht ziehen. Dann wächst es von selbst.', 3: 'Floriana steht dir gut. Oder du ihr. Sammelt weiter Orden zusammen.', 4: 'In der Alten Ruine gibt es ein Wandbild. Nimm Floriana mit.', 5: 'Komm wieder, wenn du alle sechs Orden hast. Dann erzähle ich dir etwas.', 6: 'Geh mit Floriana zum Tor der Liga. Sie weiß, was zu tun ist.', 7: 'Die Krone wartet auf euch. Vergiss nicht, wofür sie leuchtet.', 8: 'Jeden Abend sehe ich das Licht über der Liga. Danke, ihr zwei.' },
+};
+const blume = (n, cls = '') => `<svg class="blume ${cls}" viewBox="-50 -50 100 100" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<ellipse class="${i < n ? 'auf' : 'zu'}" cy="-27" rx="17" ry="21" transform="rotate(${i * 72})"/>`).join('')}<circle r="13" fill="#ffc638"/></svg>`;
+const floStufe = () => byId(S.partners[FLO]?.form)?.stage || 0;
+const tatZahl = k => k === 'ort' ? W.story.t.ort.length : k === 'alle' ? badgeCount() : W.story.t[k] || 0;
+const taten = st => (TATEN[st] || []).map(([k, n, t]) => ({ k, n, t, z: Math.min(n, tatZahl(k)), ok: tatZahl(k) >= n }));
+// Wer schon weiter war und eine frühere Stufe gewählt hat, darf jederzeit wieder entwickeln
+const vertraut = st => W.story.s >= (MOMENT[st + 1]?.s ?? 9) || taten(st).every(t => t.ok);
+const tat = k => { W.story.t[k] = Math.min(99, (W.story.t[k] || 0) + 1); };
+const storyWeiter = s => { W.story.s = s; npcCache = null; saveW(); if (route() === 'welt') drawWHud(); };
+function vertrauen() { const st = floStufe(), l = taten(st), n = W.story.s >= MOMENT[st + 1]?.s ? 5 : l.filter(t => t.ok).length; return `<button type="button" class="vert" data-act="vertrauen">${blume(n)}<span>Vertrauen: ${n} von 5<small>${n > 4 ? 'Die Blume ist ganz offen' : esc(l.find(t => !t.ok).t)}</small></span></button>`; }
+function vertrauenSheet() {
+  const m = cur(FLO); if (!m) return; const l = taten(m.stage), n = l.filter(t => t.ok).length, x = nextForm(FLO); if (!x) return;
+  openSheet(`${head('Vertrauen')}${blume(n, 'gross')}<p>Öffnen sich alle fünf Blütenblätter und hat ${esc(m.name)} Level ${x.lv}, beginnt etwas Neues. Vertrauen geht nie verloren.</p><ul class="taten">${l.map(t => `<li class="${t.ok ? 'ok' : ''}"><i></i><span>${esc(t.t)}${t.n > 1 ? ` <small>${t.z} von ${t.n}</small>` : ''}<span class="nurton">${t.ok ? ', geschafft' : ', noch offen'}</span></span></li>`).join('')}</ul><p class="muted">${esc(m.name)} ist auf Level ${m.level}${S.team.includes(FLO) ? '' : ' und gerade nicht in deinem Team'}.</p><div class="btns">${btn('close', 'Alles klar', '', 'main')}</div>`, 'small');
+}
+
+// Szene mit Figur und Textbox: Zeilen [Sprecher, Text, Licht]. Ohne Namen erzählt das Spiel, Bild bleibt stehen. Tippen zeigt erst den ganzen Text, dann den nächsten.
+function szene(zeilen, { akt = 0, ort = 'wiese', mon = null } = {}) {
+  let uhr = 0; $('#toast').classList.remove('show'); return overlay(`<div class="szene" style="--ort:url(${bild(`szene-${ort}`)})"><div class="skopf">${akt ? `<b>Akt ${akt}: ${AKTE[akt][0]}</b>` : ''}${zeilen.length > 1 ? btn('next', 'Überspringen', '', 'ghost small') : ''}</div><div class="sbild" id="sbild">${mon ? sprite(mon, false, 'float') : ''}</div><button type="button" class="sbox" id="sbox"><b></b><span aria-hidden="true"></span><i>${icon('down')}</i><span class="nurton" aria-live="polite"></span></button></div>`, (o, offen) => {
+    const L = $('.szene', o), X = $('#sbox', o), [N, T, , R] = X.children; let i = -1, k = 0, wer = '';
+    const malen = () => { const t = zeilen[i][1]; T.innerHTML = `${esc(t.slice(0, k))}<span class="rest">${esc(t.slice(k))}</span>`; X.classList.toggle('da', k >= t.length); };
+    const tippen = () => { if (!offen()) return; k += 2; malen(); if (k < zeilen[i][1].length) uhr = setTimeout(tippen, 26); };
+    const weiter = () => {
+      if (i >= 0 && k < zeilen[i][1].length) { clearTimeout(uhr); k = 999; return malen(); } if (++i >= zeilen.length) return done?.('1');
+      const [w, t, hell] = zeilen[i]; if (hell && !L.classList.contains('hell')) Sound.fx('heal'); L.classList.toggle('hell', !!hell); N.textContent = w ? LEUTE[w].n : ''; R.textContent = `${w ? `${LEUTE[w].n}: ` : ''}${t}`; k = calm ? 999 : 0;
+      const q = w && w !== 'du' ? w : wer || mon ? '' : zeilen.find(z => z[0] && z[0] !== 'du')?.[0]; if (q && q !== wer) { wer = q; const c = canvas(420, 420); $('#sbild', o).replaceChildren(c); drawLeader(c, lookVon(q), LEUTE[q].col ?? hash(GYMS[LEUTE[q].gym].who)); anim(c, [{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' }); }
+      clearTimeout(uhr); if (calm) malen(); else tippen();
+    };
+    X.addEventListener('click', weiter); X.focus({ preventScroll: true }); weiter();
+  }).finally(() => clearTimeout(uhr));
+}
+const aktKarte = n => overlay(`<div class="xp" style="--t:${{ 1: '#ff9fbd', 2: '#f0b35a', 3: '#8f7ad6' }[n]};--t2:${{ 1: '#3f8a4c', 2: '#7a4526', 3: '#2c2145' }[n]};--on:#1f2618"><i class="rays"></i>${blume(5, 'gross')}<h2>Akt ${n}</h2><div class="xbox"><h3>${AKTE[n][0]}</h3><p>${AKTE[n][1]}</p></div><div class="btns">${btn('next', 'Weiter', '', 'main')}</div></div>`);
+
+// ── Entwicklung mit Dialog und Wahl ──
+async function augenblick(q, a) {
+  await szene(q.zeilen, { akt: q.akt, ort: q.ort, mon: cur(FLO) }); const zeile = k => { const [t, n] = q.wahl[k], m = M(n); return `<button type="button" data-act="next" data-arg="${k}"><b>${t}</b><span>${k === 'heil' ? 'Heilung' : 'Offensive'}: ${n}</span><small>${esc(m.power ? `${TYPES[m.type].n}, Stärke ${m.power}` : fxText(m))}</small></button>`; };
+  const w = await overlay(`<div class="xp" style="${skin(a)}"><i class="rays"></i><h2>${q.frage}</h2><div class="xpic">${sprite(a, false, 'float')}</div><div class="wahl">${zeile('heil')}${zeile('stark')}</div><div class="btns">${btn('next', 'Noch nicht', '', 'ghost')}</div></div>`);
+  if (!w) { W.story.warte = badgeCount(); saveW(); toast(a.stage === 1 ? `${a.name} nickt. Nach dem nächsten Orden fragt sie wieder.` : `${a.name} nickt. Am Tor der Liga fragt sie wieder.`); } return w;
+}
+// Attacken aus den beiden Entscheidungen, sie bleiben auch in der nächsten Stufe
+const wahlAttacken = m => W.story.w.slice(0, m.stage - 1).map((w, i) => MOMENT[i + 2].wahl[w][1]).map(n => { let x = m.moves.find(q => q.name === n); if (!x) { x = normMove(L(1, n)); m.moves.push(x); } return x; });
+async function nachMoment(q, w, b) {
+  W.story.w[b.stage - 2] = w; W.story.t = normStory().t; W.story.warte = -1; storyWeiter(q.s); const n = q.wahl[w][1], A = wahlAttacken(b), x = A.pop();
+  if (!x.on) { if (activeMoves(b).length < 4) x.on = true; persist(); if (!x.on) await learnDialog(b, n); }
+  A.forEach(y => { if (activeMoves(b).length < 4) y.on = true; }); persist();
+  await szene([['', q.ende]], { akt: q.akt, ort: q.ort, mon: b }); await overlay(`<div class="xp" style="${skin(b)}"><i class="rays"></i><h2>Neu im Pokédex</h2><div class="flipin">${card(cur(FLO), 'tilt')}</div><div class="xbox"><p>${esc(b.desc)}</p></div><div class="btns">${btn('next', 'Weiter', '', 'main')}</div></div>`); if (b.stage === 2) await aktKarte(2);
+}
+// Ist die Blume offen und das Level erreicht? Dann beginnt Akt 1 zu enden. Stufe 3 wartet auf das Tor der Liga.
+async function storyReif() { if (floStufe() === 1 && S.team.includes(FLO) && W.story.s < 3 && nextForm(FLO)?.ok && W.story.warte !== badgeCount()) await evolveShow(FLO); }
+// Gibt true zurück, wenn vor dem Tor der Liga zuerst Florianas Augenblick kommt
+function storyTor() {
+  if (W.story.s !== 6 || badgeCount() < 6 || floStufe() !== 2 || !S.team.includes(FLO) || !nextForm(FLO)?.ok || W.torNein) return false;
+  W.tor = true; evolveShow(FLO).then(() => { W.tor = false; W.torNein = W.story.s === 6; if (route() === 'welt') { drawWHud(); gymSheet('liga'); } W.torNein = false; }); return true;
+}
+
+// ── Figuren der Geschichte in der Welt ──
+// Freier Platz neben einem Weg, möglichst nah am gewünschten Feld und mit Blick zum Weg
+const platz = (() => { const M = new Map(); return (a, b) => { const k = `${a},${b}`; if (!M.has(k)) { const voll = new Set(Object.values(SPOTS).flat().map(p => `${p.x},${p.y}`)); let best = null, w = 1e9; for (let y = b - 7; y <= b + 7; y++) for (let x = a - 7; x <= a + 7; x++) { if (!'.f'.includes(tileAt(x, y)) || voll.has(`${x},${y}`)) continue; const d = [2, 1, 3, 0].find(i => tileAt(x + DIRS[i][0], y + DIRS[i][1]) === ',') ?? -1, e = Math.hypot(x - a, y - b) + [3, 1, 0, 1][d]; if (d >= 0 && e < w) { w = e; best = { x, y, d }; } } M.set(k, best || { x: a, y: b, d: 2 }); } return M.get(k); }; })();
+function storyLeute() {
+  const s = W.story.s, l = [{ ...platz(31, 47), id: 'linde', ...LEUTE.linde, story: mitLinde }], k = s === 1 ? platz(31, 42) : s === 3 ? platz(47, 14) : s >= 5 && badgeCount() === 6 ? platz(31, 7) : null;
+  if (k) l.push({ ...k, id: 'kilian', ...LEUTE.kilian, story: mitKilian }); return l;
+}
+const leute = id => npcs().find(n => n.id === id);
+async function mitLinde() {
+  const s = W.story.s; W.lock = true; try {
+    if (s && own(S.partners, FLO)) { if (s === 5 && badgeCount() === 6) { await szene(TEXT.beichte, { akt: 3, ort: 'wiese' }); return storyWeiter(6); } await szene([['linde', TEXT.linde[s]]]); const n = s < 5 ? 1 : 2; if (beaten({ id: `linde-${n}` }) || S.team.every(f => hpOf(f) <= 0)) return;
+      return ask('Mit Linde üben?', n < 2 ? 'Zwei Fakemon, Level 7 und 8. Einmal am Tag.' : 'Ihr alter Partner Lukasmon, Level 40. Einmal am Tag.', 'Üben', () => { W.lock = false; dash(() => worldBattle(teamAus(n < 2 ? [['pilzling', 7], ['dornigel', 8]] : [['lukasmon', 40]]), 'Linde', { npc: `linde-${n}` }), 'npc'); });
+    }
+    await szene(s ? TEXT.wieder : TEXT.start, { akt: s ? 0 : 1 }); const f = normMon(structuredClone(FLORIA[0]));
+    const ja = await overlay(`<div class="xp" style="${skin(f)}"><i class="rays"></i><h2>Nimmst du Floria mit?</h2><div class="flipin">${card(f, 'tilt')}</div><div class="btns">${btn('next', 'Komm mit, Floria!', '1', 'main')}${btn('next', 'Später', '', 'ghost')}</div></div>`, async () => { await wait(calm ? 0 : 500); Sound.cry(f); });
+    if (!ja) { W.story.spaeter = true; saveW(); drawWHud(); return toast('Linde wartet im Dorf auf dich.'); }
+    const st = s >= 7 ? 3 : s >= 3 ? 2 : 1; S.roster.push(...FLORIA.map(m => { const q = normMon(structuredClone(m)); wahlAttacken(q).forEach(x => { const a = activeMoves(q); if (a.length > 3) a[3].on = false; x.on = true; }); return q; })); S.partners[FLO] = { ...start(FLORIA[st - 1].id, st), level: [1, 6, 36][st - 1] }; W.caught['story/floria'] = { f: FLO, by: 'Linde' }; W.story.spaeter = false; persist();
+    if (S.team.length < 3) S.team.push(FLO); else { const w = await overlay(`<div class="xp" style="${skin(f)}"><h2>Wer macht Platz im Team?</h2><div class="xpic small">${sprite(f)}</div><div class="wahl">${S.team.map((q, i) => `<button type="button" data-act="next" data-arg="${i + 1}"><b>${esc(cur(q).name)}</b><small>Level ${cur(q).level}, wartet dann unter „Fakemon“</small></button>`).join('')}</div><div class="btns">${btn('next', 'Team so lassen', '', 'ghost')}</div></div>`); if (w) S.team[+w - 1] = FLO; }
+    persist(); if (!s) { storyWeiter(1); await aktKarte(1); } else saveW(); Sound.fx('caught');
+  } finally { W.lock = false; W.calm = 4; if (route() === 'welt') drawWHud(); }
+}
+async function mitKilian() {
+  const s = W.story.s, los = (l, story) => dash(() => worldBattle(teamAus(l), 'Kilian', { npc: `kilian-${story}`, story }), 'npc'); if (S.team.every(f => hpOf(f) <= 0)) return toast('Dein Team ist erschöpft. Geh zuerst zur Heilstation.');
+  W.lock = true; try {
+    if (s === 1) { await szene(TEXT.k1vor, { akt: 1 }); W.lock = false; return los([['funkfuchs', clamp(topLevel() + 1, 3, 5)]], 1); }
+    if (s === 3) {
+      const T = [['funkfuchs', 31], ['nietling', 30], ['knuffo', 29]], F = teamAus(T), roh = [612, 588, 497], frage = () => { W.lock = false; ask('Kilian', 'Drei Fakemon, Level 29 bis 31. Wer verliert, darf es jederzeit noch einmal versuchen.', 'Kämpfen', () => los(T, 2)); };
+      if (W.story.waage) { await szene([['kilian', 'Noch einmal? Gern. Die Waage steht bereit.']], { ort: 'fels' }); return frage(); }
+      await szene(TEXT.k2vor, { akt: 2, ort: 'fels' });
+      await overlay(`<div class="xp" style="--t:#f0b35a;--t2:#7a4526;--on:#1f2618"><i class="rays"></i><h2>Die Budget-Waage</h2><div class="waage"><h3>Kilians Team</h3>${F.map((m, i) => `<div><b>${esc(m.name)}</b><del>${roh[i]}</del><em>${bst(m)}</em></div>`).join('')}<h3>Dein Team</h3>${team().map(m => `<div><b>${esc(m.name)}</b><span></span><em>${bst(capMon(m))}</em></div>`).join('')}</div><p>Mehr als ${BUDGET[1][1]}, ${BUDGET[2][1]} oder ${BUDGET[3][1]} Punkte zählen je nach Stufe nicht.</p><div class="btns">${btn('next', 'Weiter', '', 'main')}</div></div>`);
+      await szene(TEXT.k2waage, { akt: 2, ort: 'fels' }); const j = await overlay(`<div class="xp" style="--t:#f0b35a;--t2:#7a4526;--on:#1f2618"><h2>Kilians Rezept</h2><div class="wahl"><button type="button" data-act="next" data-arg=""><b>Ablehnen</b><small>Euer Weg ist ein anderer.</small></button><button type="button" data-act="next" data-arg="ja"><b>Erst mal ansehen</b><small>Gucken kostet nichts.</small></button></div></div>`);
+      await szene(j ? TEXT.k2ja : TEXT.k2nein, { akt: 2, ort: 'fels' }); W.story.waage = true; saveW(); return frage();
+    }
+    if (beaten({ id: 'kilian-3' })) return toast('Kilian: Starker Kampf vorhin! Morgen wieder?');
+    await szene([TEXT.k3[0], ['kilian', s < 8 ? 'Lust auf einen Kampf, bevor du da reingehst?' : 'Na, Champion? Lust auf einen Kampf, einfach so?']], { akt: 3, ort: 'ruine' }); W.lock = false; ask('Kilian', 'Ein Übungskampf, Level 43 bis 44.', 'Kämpfen', () => los([['funkfuchs', 43], ['nietling', 43], ['drakel', 44]], 3));
+  } finally { W.lock = false; W.calm = 5; }
+}
+// Beim Betreten eines Gebiets
+function storyOrt(z) {
+  if (!ZONES[z].lv || !S.team.includes(FLO)) return; const t = W.story.t; if (!t.ort.includes(z)) { t.ort.push(z); saveW(); }
+  if (z === 'ruine' && W.story.s === 4 && floStufe() > 1) setTimeout(async () => { if (route() !== 'welt' || fighting() || W.lock || W.story.s !== 4 || !$('#over').hidden) return; W.lock = true; W.hold = null; W.path = []; try { await szene(TEXT.wand, { akt: 3, ort: 'ruine', mon: cur(FLO) }); storyWeiter(5); } finally { W.lock = false; W.calm = 4; } }, 1500);
+}
+// Nächster Schritt der Geschichte für die Zielanzeige. null = das normale Ziel gilt
+function storyZiel() {
+  const s = W.story.s, da = S.team.includes(FLO), n = badgeCount(), akt = aktNr(), offen = da && taten(floStufe()).find(t => !t.ok); if (s === 0) return W.story.spaeter ? null : { akt, t: 'Linde besuchen', s: 'Die Gärtnerin in Startheim braucht dich', n: leute('linde') };
+  if (s === 1) return { akt, t: 'Kilian treffen', s: 'Er wartet am Dorfausgang nach Norden', n: leute('kilian') };
+  if (s === 2 && da && W.badges.wiese) return { akt, t: offen ? 'Florias Vertrauen gewinnen' : `Floria auf Level ${evoLevel(byId('st-floria')) || 6} bringen`, s: offen ? offen.t : 'Kämpft weiter zusammen', b: 1 };
+  if (s === 3 && ['fels', 'ruine', 'liga', ''].includes(nextGym()) && topLevel() >= 27) return { akt, t: 'Kilian an der Waage treffen', s: 'Donnerfels, vor der Arena', n: leute('kilian') };
+  if (s === 4 && da && n > 4) return { akt, t: 'Wandbild suchen', s: 'Alte Ruine, zusammen mit Floriana', z: 'ruine' };
+  if (s === 5 && n === 6) return { akt, t: 'Linde besuchen', s: 'Sie möchte dir etwas erzählen', n: leute('linde') };
+  if (s === 6 && da && floStufe() === 2 && offen) return { akt, t: 'Florianas Vertrauen gewinnen', s: offen.t, b: 1 };
+  if (s === 6 && da && nextForm(FLO)?.ok) return { akt, t: 'Zum Tor der Liga', s: 'Geh mit Floriana dorthin', h: gymHouse('liga') };
+  if (s === 7 && da && topLevel() > 43) return { akt, t: 'Mit Florajestät in die Liga', s: 'Nur zusammen leuchtet die Krone', h: gymHouse('liga') };
+  return null;
+}
+
+// ── Kämpfe ──
+// Zurufe aus dem Kampfskript, jeder höchstens einmal pro Kampf. Merkt sich nebenbei, ob Floria geheilt hat
+function zuruf(B, e) {
+  const w = B.src?.world, g = w?.gym && GYMS[w.gym], k = g?.skript, heil = e.fx === 'heal' && e.side === B.me, stark = e.fx === 'hit' && e.eff > 1 && e.mt && e.side !== B.me; if (!w || !(heil || stark)) return '';
+  if (heil && B.src.mine[e.v.active[B.me]] === FLO) w.gepflegt = 1; const a = heil ? 'heil' : 'stark'; if (!k || B.rief?.[a]) return ''; B.rief = { ...B.rief, [a]: 1 }; return `${esc(g.who)}: „${esc(k[a])}“`;
+}
+// Läuft einmal nach jedem Kampf aus der Welt, vor dem Speichern
+function storyNach(B, win) {
+  const w = B.src.world, T = W.story, i = B.src.mine.indexOf(FLO), b = B.state.teams[0][i]; if (B.over?.void) return;
+  if (i >= 0 && b) { if (B.used.includes(i)) { tat('kampf'); if (T.pech || (win && b.hp / b.max <= 0.5)) tat('knapp'); T.pech = !win; } if (w.gepflegt) tat('pflege'); if (win && w.gym) tat('orden'); }
+  if (w.story === 1 && T.s === 1) T.s = 2; if (w.story === 2 && win && T.s === 3) { T.s = 4; tat('rivale'); } if (w.gym === 'liga' && win && T.s === 7 && i >= 0) { T.s = 8; w.krone = true; } npcCache = null;
+}
+async function storyDanach(B) {
+  const w = B.src.world, win = B.over ? B.over.win : B.state.winner === 0; if (!w) return; const o = { 1: { akt: 1 }, 2: { akt: 2, ort: 'fels' }, 3: { akt: 3, ort: 'ruine' } }[w.story];
+  if (o) { await szene(TEXT[`k${w.story}${win ? 'sieg' : 'weg'}`].filter(z => z[0] || S.team.includes(FLO)), o); if (w.story === 2 && win) await aktKarte(3); }
+  if (w.krone) { await szene(TEXT.krone, { akt: 3, ort: 'halle', mon: cur(FLO) }); await overlay(`<div class="xp" style="--t:#ffd45c;--t2:#ee4f86;--on:#1f2618"><i class="rays"></i><h2>Das Sonnenfest ist zurück</h2><div class="xpic">${sprite(cur(FLO), false, 'float')}</div><div class="xbox"><p>Floria wurde dreimal zurückgegeben. Jetzt trägt sie die Krone, und alle feiern mit.</p></div><div class="btns">${btn('next', 'Weiter', '', 'main')}</div></div>`, async () => { await wait(calm ? 0 : 400); OFx?.confetti(); Sound.play('orden'); }); tune(); }
+  await storyReif();
+}
+
 // ── Dialoge der Welt ──
-function helpWelt() { openSheet(`${head('So geht’s')}<ul class="notes"><li>Laufe mit dem Steuerkreuz in jede Richtung, auch schräg, oder tippe auf ein Ziel. Leicht gezogen gehst du langsamer.</li><li>Oben steht dein nächstes Ziel. Tippe darauf, dann läufst du hin.</li><li>Im hohen Gras leben Fakemon, die Spieler erschaffen haben. Schwäche sie und wirf einen Fangball.</li><li>Sprich Trainer mit A an. Blaue Namen sind Mitspieler, die gerade nicht da sind, grüne sind live in der Welt.</li><li>In jedem Gebiet steht eine Arena. Besiege alle sechs Leiter, dann öffnet sich die Liga im Norden.</li><li>Die Heilstation im Dorf macht dein Team wieder fit.</li><li>Jeder gewonnene Kampf bringt Münzen, Trainer schenken dir dazu Fangbälle. Weitere Fangbälle kaufst du im Laden im Dorf.</li></ul><div class="btns">${btn('close', 'Alles klar', '', 'main')}</div>`, 'small'); }
+function helpWelt() { openSheet(`${head('So geht’s')}<ul class="notes"><li>Laufe mit dem Steuerkreuz in jede Richtung, auch schräg, oder tippe auf ein Ziel. Leicht gezogen gehst du langsamer.</li><li>Oben steht dein nächstes Ziel. Tippe darauf, dann läufst du hin.</li><li>Im hohen Gras leben Fakemon, die Spieler erschaffen haben. Schwäche sie und wirf einen Fangball.</li><li>Sprich Trainer mit A an. Blaue Namen sind Mitspieler, die gerade nicht da sind, grüne sind live in der Welt.</li><li>In jedem Gebiet steht eine Arena. Besiege alle sechs Leiter, dann öffnet sich die Liga im Norden.</li><li>Die Heilstation im Dorf macht dein Team wieder fit.</li><li>Linde, die Gärtnerin im Dorf, erzählt dir die Geschichte von Floria und der Sonnenkrone.</li><li>Jeder gewonnene Kampf bringt Münzen, Trainer schenken dir dazu Fangbälle. Weitere Fangbälle kaufst du im Laden im Dorf.</li></ul><div class="btns">${btn('close', 'Alles klar', '', 'main')}</div>`, 'small'); }
 const KP = 16; // Bildpunkte je Feld auf der Karte
 function mapSheet() {
   const G = wildGroups(); openSheet(`${head('Karte')}<canvas id="mini" width="${MW * KP}" height="${MH * KP}" role="img" aria-label="Übersicht der Welt mit deinem Standort"></canvas><div class="zlist">${Object.entries(ZONES).filter(([, z]) => z.lv).map(([k, z]) => { const l = G.filter(g => g.zone === k), mine = l.filter(g => g.mine), got = l.filter(g => g.got).length; return `<div><div class="row"><b>${z.n}</b><span>Level ${z.lv.join('–')}</span></div><div class="tags">${z.t.map(typeTag).join('')}</div><p class="muted">Arena: ${GYMS[k].who}, ${GYMS[k].badge}${W.badges[k] ? ' gewonnen' : ` (Level ${Math.max(...GYMS[k].team.map(q => q[1]))})`}</p><p class="muted">${got} von ${l.length} gefangen${mine.length ? `. Hier wartet: <b>${mine.map(g => esc(g.forms[0].name)).join(', ')}</b>` : ''}</p></div>`; }).join('')}</div><div class="btns">${btn('wbadge', 'Orden ansehen')}${btn('whelp', 'So geht’s')}</div>`);
@@ -2907,12 +3100,12 @@ function revealWild(m) {
 // ───────────────────────── 8b. SPIELSTAND ONLINE: Sicherung unter einem geheimen Code ─────────────────────────
 // saves/CODE enthält den Stand als Text (s) und jedes Bild einmal (img/Prüfsumme). Wer den Code kennt, kann ihn laden. Auflisten lässt sich nichts.
 const imgKey = i => `${hash(i).toString(36)}${hash(`${i.length}${i.slice(-900)}`).toString(36)}`;
-function snapshot() { return { v: 1, rev: 5, roster: S.roster, partners: S.partners, team: S.team, trainer: S.trainer, mode: S.mode, published: S.published, wild: W.wild, caught: W.caught, hp: W.hp, balls: W.balls, coins: W.coins, beat: W.beat, met: W.met, tour: W.tour < 9 ? W.tour : undefined, badges: W.badges, hall: W.hall, uids: [...new Set([...W.uids, ...(Online.uid ? [Online.uid] : [])])].slice(-20), pos: { x: W.P.x, y: W.P.y, d: W.P.d } }; }
+function snapshot() { return { v: 1, rev: 5, roster: S.roster, partners: S.partners, team: S.team, trainer: S.trainer, mode: S.mode, published: S.published, wild: W.wild, caught: W.caught, hp: W.hp, balls: W.balls, coins: W.coins, beat: W.beat, met: W.met, tour: W.tour < 9 ? W.tour : undefined, badges: W.badges, hall: W.hall, story: W.story, uids: [...new Set([...W.uids, ...(Online.uid ? [Online.uid] : [])])].slice(-20), pos: { x: W.P.x, y: W.P.y, d: W.P.d } }; }
 function applySnapshot(x) {
   const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), list = v => (Array.isArray(v) ? v : []), roster = list(Array.isArray(x) ? x : x?.roster), wild = list(x?.wild); if (!roster.length && !wild.length) throw new Error('leer');
   S.battle = null; store.del('fakemon.battle'); S.draft = null; store.del('fakemon.draft'); const neu = x.rev >= 5 ? l => l : ins3d; S.roster = neu(roster.map(normMon)); S.partners = obj(x.partners); S.team = list(x.team).map(String); if (x.trainer) S.trainer = str(x.trainer, 16) || S.trainer; if (['fair', 'frei'].includes(x.mode)) S.mode = x.mode; S.ask = []; S.given = false; S.slide = 0;
   const uids = list(x.uids).map(String), same = !uids.length || uids.includes(Online.uid); S.published = x.published ? (same ? list(x.published).map(String) : []) : S.published;
-  Object.assign(W, { wild: neu(wild.map(normMon)), caught: obj(x.caught), hp: obj(x.hp), balls: int(x.balls, 0, 99, BALLS), coins: int(x.coins, 0, MAXCOINS, COINS), beat: obj(x.beat), met: x.met !== false, tour: int(x.tour, 0, 9, 9), badges: Object.fromEntries(Object.entries(obj(x.badges)).filter(([k]) => own(GYMS, k))), hall: list(x.hall).slice(0, 10).map(h => ({ d: str(h?.d, 12), t: list(h?.t).slice(0, 3).map(q => ({ n: str(q?.n, 16), l: int(q?.l, 1, 100, 1) })) })), uids });
+  Object.assign(W, { wild: neu(wild.map(normMon)), caught: obj(x.caught), hp: obj(x.hp), balls: int(x.balls, 0, 99, BALLS), coins: int(x.coins, 0, MAXCOINS, COINS), beat: obj(x.beat), met: x.met !== false, tour: int(x.tour, 0, 9, 9), badges: Object.fromEntries(Object.entries(obj(x.badges)).filter(([k]) => own(GYMS, k))), hall: list(x.hall).slice(0, 10).map(h => ({ d: str(h?.d, 12), t: list(h?.t).slice(0, 3).map(q => ({ n: str(q?.n, 16), l: int(q?.l, 1, 100, 1) })) })), story: normStory(x.story), uids });
   const P = { x: int(x.pos?.x, 0, MW - 1, HOME.x), y: int(x.pos?.y, 0, MH - 1, HOME.y), d: int(x.pos?.d, 0, 3, 2) }; if (SOLID.has(tileAt(P.x, P.y)) || tileAt(P.x, P.y) === 'D') Object.assign(P, HOME); put(P); savePos(); npcCache = null; persist(); pruneCaught();
 }
 const Cloud = {
