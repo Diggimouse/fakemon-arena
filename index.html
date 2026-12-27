@@ -2182,7 +2182,7 @@ const FORMS = {
   join: () => tryJoin($('#joincode').value),
   settings: () => { S.trainer = str($('#s-name').value, 16) || 'Trainer'; persist(); const t = $('#s-conf').value.trim(); if (t) { try { store.set('fakemon.firebase', parseConfig(t)); } catch (e) { return toast(e.message); } closeSheet(); location.hash = 'freunde'; return location.reload(); } closeSheet(); render(); },
   cloud: () => loadCode($('#s-code').value),
-  restore: () => { let x; try { x = JSON.parse($('#s-back').value); if (!(Array.isArray(x) ? x : [...(x.roster || []), ...(x.wild || [])]).length) throw 0; } catch { return toast('Der Text enthält keine gültige Sicherung.'); } const n = (Array.isArray(x) ? x : x.roster || []).length; ask('Alles ersetzen?', `Deine jetzigen Fakemon (${S.roster.length}) werden durch ${n} aus dem Text ersetzt.`, 'Ersetzen', () => { try { applySnapshot(Array.isArray(x) ? { roster: x } : x); render(); toast('Sicherung geladen.'); } catch { toast('Der Text enthält keine gültige Sicherung.'); } }); },
+  restore: () => loadText($('#s-back').value),
 };
 
 // ───────────────────────── 7. ONLINE-DUELL: ABLAUF ─────────────────────────
@@ -3365,7 +3365,7 @@ const imgKey = i => `${hash(i).toString(36)}${hash(`${i.length}${i.slice(-900)}`
 function snapshot() { return { v: 1, rev: 5, roster: S.roster, partners: S.partners, team: S.team, trainer: S.trainer, mode: S.mode, published: S.published, wild: W.wild, caught: W.caught, hp: W.hp, balls: W.balls, coins: W.coins, items: W.items, fund: W.fund, quests: W.quests, siege: W.siege, beat: W.beat, met: W.met, tour: W.tour < 9 ? W.tour : undefined, badges: W.badges, hall: W.hall, story: W.story, uids: [...new Set([...W.uids, ...(Online.uid ? [Online.uid] : [])])].slice(-20), pos: { x: W.P.x, y: W.P.y, d: W.P.d } }; }
 function applySnapshot(x) {
   const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), list = v => (Array.isArray(v) ? v : []), roster = list(Array.isArray(x) ? x : x?.roster), wild = list(x?.wild); if (!roster.length && !wild.length) throw new Error('leer');
-  S.battle = null; store.del('fakemon.battle'); S.draft = null; store.del('fakemon.draft'); const neu = x.rev >= 5 ? l => l : ins3d; S.roster = neu(roster.map(normMon)); S.partners = obj(x.partners); S.team = list(x.team).map(String); if (x.trainer) S.trainer = str(x.trainer, 16) || S.trainer; if (['fair', 'frei'].includes(x.mode)) S.mode = x.mode; S.ask = []; S.given = false; S.slide = 0;
+  S.battle = null; store.del('fakemon.battle'); S.draft = null; store.del('fakemon.draft'); const neu = x.rev >= 5 ? l => l : ins3d; S.roster = neu(roster.map(normMon)); S.partners = obj(x.partners); S.team = list(x.team).map(String); if (!S.team.length) { const alt = given(), lv = q => (alt.includes(q[0]) ? 0 : 100) + int(q[1]?.level, 1, MAXLV, 1); S.team = Object.entries(S.partners).sort((a, b) => lv(b) - lv(a)).slice(0, 3).map(q => q[0]); } if (x.trainer) S.trainer = str(x.trainer, 16) || S.trainer; if (['fair', 'frei'].includes(x.mode)) S.mode = x.mode; S.ask = []; S.given = false; S.slide = 0;
   const uids = list(x.uids).map(String), same = !uids.length || uids.includes(Online.uid); S.published = x.published ? (same ? list(x.published).map(String) : []) : S.published;
   Object.assign(W, { wild: neu(wild.map(normMon)), caught: obj(x.caught), hp: obj(x.hp), balls: int(x.balls, 0, 99, BALLS), coins: int(x.coins, 0, MAXCOINS, COINS), items: normItems(x.items && obj(x.items)), fund: normFund(x.fund), quests: normQuests(x.quests), siege: normSiege(x.siege), beat: obj(x.beat), met: x.met !== false, tour: int(x.tour, 0, 9, 9), badges: Object.fromEntries(Object.entries(obj(x.badges)).filter(([k]) => own(GYMS, k))), hall: list(x.hall).slice(0, 10).map(h => ({ d: str(h?.d, 12), t: list(h?.t).slice(0, 3).map(q => ({ n: str(q?.n, 16), l: int(q?.l, 1, 100, 1) })) })), story: normStory(x.story), uids });
   const P = { x: int(x.pos?.x, 0, MW - 1, HOME.x), y: int(x.pos?.y, 0, MH - 1, HOME.y), d: int(x.pos?.d, 0, 3, 2) }; put(P); alteWege(); if (!platzFrei(P.x, P.y)) put(HOME); savePos(); npcCache = null; persist(); pruneCaught();
@@ -3409,8 +3409,16 @@ function cloudBox() {
 }
 function cloudCard() { if (Cloud.on() || Online.status !== 'an' || !S.roster.length || store.get('fakemon.cloudlater') > Date.now()) return ''; return `<section class="card askcard"><h2>Spielstand sichern</h2>${cloudBox().replace('</div>', `${btn('cloudLater', 'Später', '', 'ghost')}</div>`)}</section>`; }
 function cloudRefresh() { const e = $('#cloudbox'), k = $('#cloudcard'), h = k && cloudCard(); if (e) e.innerHTML = cloudBox(); if (k && k.dataset.h !== h) { k.dataset.h = h; k.innerHTML = h; } }
-const loadForm = `<form data-form="cloud"><label>Code von einem anderen Gerät<input id="s-code" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX" maxlength="60"></label><div class="btns"><button class="btn">Spielstand laden</button></div></form>`;
+const loadForm = `<form data-form="cloud"><label>Code oder Sicherungstext<input id="s-code" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX"></label><p class="muted">Den Sicherungstext gibt es auch in älteren Fassungen, dort unter „Sichern oder laden“.</p><div class="btns"><button class="btn">Spielstand laden</button></div></form>`;
+// Sicherungstexte aus allen bisherigen Fassungen
+function loadText(t) {
+  const bad = () => toast('Der Text enthält keine gültige Sicherung.'); let x; try { x = JSON.parse(t); if (Array.isArray(x)) x = { roster: x }; if (![...(x.roster || []), ...(x.wild || [])].length) throw 0; } catch { return bad(); } if (S.duel || fighting()) return toast('Beende zuerst den laufenden Kampf.');
+  const n = (x.roster || []).length, los = () => { try { applySnapshot(x); } catch { return bad(); } closeSheet(); render(); toast(`Sicherung geladen. ${zahl(S.roster.length, 'Fakemon ist', 'Fakemon sind')} da.`); };
+  if (!S.roster.length && !W.wild.length) return los(); ask('Alles ersetzen?', `Deine jetzigen Fakemon (${S.roster.length}) werden durch ${n} aus dem Text ersetzt.`, 'Ersetzen', los);
+}
+const zahl = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
 async function loadCode(t) {
+  if (/^\s*[{[]/.test(t)) return loadText(t);
   const id = Cloud.read(t); if (id.length !== 12) return toast('Der Code hat 12 Zeichen, zum Beispiel ABCD-EFGH-JKLM.'); if (id === Cloud.id) return toast('Das ist dein aktueller Spielstand.'); if (S.duel || fighting()) return toast('Beende zuerst den laufenden Kampf.');
   if (!(await Online.connect())) return toast('Keine Verbindung. Versuche es gleich nochmal.'); let r; try { r = await Cloud.fetch(id); } catch (e) { return toast(/permission/i.test(e.message) ? 'Die Datenbankregeln in Firebase kennen die Sicherung noch nicht.' : e.message); }
   const l = r.data.roster || [], go2 = async () => { if (Cloud.on()) await Cloud.save(); else if (S.roster.length) store.set('fakemon.vorher', { at: Date.now(), roster: S.roster.length }); try { Cloud.take(id, r); } catch { return toast('Dieser Spielstand ist beschädigt.'); } history.replaceState(null, '', '#welt'); render(); toast(`Willkommen zurück, ${S.trainer}!`); };
@@ -3472,6 +3480,10 @@ addEventListener('hashchange', onHash);
 const lb = store.get('fakemon.battle');
 if (lb?.state?.teams && lb.state.phase && lb.src) S.battle = { ...lb, busy: false, panel: 'moves' };
 onHash();
+// Wer aus einer Fassung ohne Welt kommt, soll sofort sehen, dass alles noch da ist
+if (saved && S.roster.length && !store.get('fakemon.welt')) { saveW(); setTimeout(() => toast(`Willkommen zurück! ${zahl(families().length, 'Fakemon ist', 'Fakemon sind')} mitgekommen.`), 1200); }
+// Der Browser soll den Spielstand nicht von selbst wegräumen. Firefox würde dafür eine Frage einblenden.
+if (S.roster.length && !/firefox/i.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => {});
 if (!navigator.connection?.saveData) setTimeout(() => weltBilder().catch(() => {}), 1500); // damit die Welt beim ersten Antippen schon da ist
 (async () => { const code = store.get('fakemon.duel'); if (await Online.connect() && code && !S.duel) { watchDuel(code); refreshOnline(); } })();
 }

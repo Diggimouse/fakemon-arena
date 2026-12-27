@@ -63,6 +63,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 ## Spielstand
 - Im Browser: `fakemon.v1` (Bestand), `fakemon.welt` (Ungefangene, Herkunft, KP, Bälle, Münzen, Gegenstände, Orden, Entdecktes, Aufgaben), `fakemon.pos` (Standort), `fakemon.cloud` (Sicherungscode), `fakemon.hide` (Ausgeblendetes), `fakemon.ton`.
 - Online: `Cloud` sichert den Stand unter `saves/CODE`. Der zwölfstellige Code ist der einzige Schlüssel, wer ihn kennt, kann den Stand laden und überschreiben.
+- Alte Fassungen: Beim Laden bringen die Schritte „Fassung 2“ bis „Fassung 5“ jeden früheren `fakemon.v1` auf den neuen Stand. Wer am Format etwas ändert, prüft vorher mit Ständen aus allen bisherigen Fassungen. `loadText` liest Sicherungstexte aus jeder Fassung, auch im Feld auf der Startseite.
 
 ## Melden
 Meldungen stehen unter `reports/EINTRAG/SPIELER`. Ab drei Meldungen blendet das Spiel ein freigelassenes Fakemon für alle aus. Aus der Datenbank löschen kann es nur der Erschaffer oder jemand in der Firebase-Konsole.
