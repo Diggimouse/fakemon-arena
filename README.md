@@ -10,7 +10,9 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Eigene ungefangene Fakemon erscheinen immer auf Level 1.
 - In den sechs Gebieten rund um Startheim steht je eine Arena (`GYMS`). Sechs Orden öffnen die Liga. Leiter nehmen einmal am Tag eine Revanche an.
 - In der Welt kämpft jedes Fakemon höchstens mit dem Budget seiner Stufe (`capMon`, `CAP`). Gespeicherte Werte bleiben unverändert, im Freien Showkampf unter „Kämpfen“ gelten sie weiterhin voll.
-- `epNeed` und `epGain` bestimmen, wie schnell Fakemon leveln. In der Welt gibt ein Sieg das Anderthalbfache, wer nur zusieht, geht ohne EP-Teiler leer aus.
+- `epNeed`, `epGain` und `epLohn` bestimmen, wie schnell Fakemon leveln. In der Welt gibt ein Sieg das Anderthalbfache, gegen Trainer, Arenen und in Missionen noch mehr. Ab Level 15 steigt der Lohn mit dem Level des Gegners. Wer nur zusieht, geht ohne EP-Teiler leer aus.
+- In freien Kämpfen unter „Kämpfen“ zählt ein Gegner höchstens zwei Level über dem eigenen Fakemon, und eine Niederlage bringt fast nichts. Sonst wäre der Fairness-Modus ein Aufzug nach oben.
+- Tagesfragen und Revanchen richten sich nach `dayKey`. Die Zeit dafür liest `Uhr` aus der Antwort des Servers, der die Seite ausliefert. Nur ohne Antwort gilt die Uhr des Geräts.
 - Gegner: `aiChoose` nimmt meist die stärkste Attacke, wilde Fakemon handeln in drei von zehn Runden nach Gefühl. Arenaleiter spielen mit `denke` jede Möglichkeit mehrmals zu Ende, ohne deine Wahl zu kennen. In `GYMS` stehen dafür eigene Attacken (`team`, `:2` = zweimal einsetzbar), `klug` (Anteil der durchdachten Runden), `traenke`, `gern` (Lieblingsattacken), `taktik` und `tipp` für die Anzeige und Zurufe in `ruf`. Eingestellt ist das auf rund die Hälfte gewonnener Kämpfe mit einem zufälligen Dreierteam auf dem Level des Leiters.
 - Gegenstände stehen in `ITEMS`, die Vorräte in `W.items`. `mitItem` wendet sie vor der Runde an, danach setzt die Seite aus. Das geht nur in Kämpfen der Welt (`state.tasche`), gegen Trainer höchstens `TASCHE_MAX`-mal. Online-Duelle kennen keine Gegenstände, darum bleibt `ENGINE_V` gleich.
 - Eine Niederlage gegen Trainer oder ein ganz erschöpftes Team kostet `verlust()`. Kämpfe der Geschichte und mit Linde kosten nichts.
@@ -58,6 +60,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - `W.fund` ist die Liste von allem, was schon geöffnet, gefunden oder frei ist: Truhen (`TRUHEN`), Sperren (`SPERREN`), Fundstücke (`FUNDE`) und geheime Orte (`PLAETZE`). `hat` und `merke` lesen und schreiben sie.
 - Die Karte hat unter der offenen Welt (`KH` Zeilen hoch) zwei abgetrennte Bereiche: Feenlichtung und Kristallhöhle. Sie sind Gebiete mit `geheim`, hinein führen nur die Tore in `TORE`. Die Kamera bleibt in ihrem Rand. Geheime Orte kommen beim Bau der Karte zuletzt (`stempel`), damit alles andere an seinem Platz bleibt.
 - Sperren öffnen sich für immer, sobald jemand mit dem passenden Orden näher kommt (`oeffneSperre`). `ZUGANG` sagt, welche Sperre vor welchem Gebiet liegt. Wer beim Laden schon dahinter ist, behält den Weg (`alteWege`). Ein eigenes Fakemon wartet nie hinter einer Sperre (`ortVon`).
+- Schnellreise: `W.orte` merkt sich besuchte Gebiete, `reiseFrage` prüft und fragt, `reiseOrt` nennt den Ankunftsort (vor der Arena, sonst auf der Strasse nahe der Mitte). Ältere Spielstände ohne `orte` bekommen ihre Orte aus Orden, Missionen und Geschichte (`normOrte`).
 - Aufgaben stehen in `AUFGABEN`, ihr Stand in `W.quests` (1 angenommen, 2 erledigt). Lehrerin Ada fragt einmal am Tag nach der Typentabelle (`quiz`).
 - Feste Trainer haben in `CPU` mehrere Sprüche. `W.siege` zählt, wie oft man sie besiegt hat, `spruch` wählt danach.
 - Nach Änderungen an der Karte prüfen, ob jede Truhe, Person und jedes Fundstück erreichbar ist, auch ohne Orden.
@@ -86,6 +89,10 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Die Einführung läuft in der Welt mit (`W.tour`: 0 laufen, 1 ins Gras und fangen, 2 geschafft, 9 vorbei). `tourWild` wählt den ersten Gegner passend zum eigenen Typ, der Fangball trifft dabei immer. Trainer sprechen einen erst danach an. Wer die Welt schon kannte, sieht die Einführung nicht.
 - Die Figur läuft stufenlos in jede Richtung (`stride`, `walk`, Tempo in `SPEED`). Genauer Ort ist `W.P.px/py`; `W.P.x/y` ist das Feld darunter und gilt für Gras, Trainer, Spielstand und Netz. Wege (`pathTo`) sind Listen von Feldern.
 - `nextGoal` bestimmt das eine Ziel, das in der Welt oben steht. Antippen läuft hin. Der Kasten öffnet sich bei einem neuen Ziel für ein paar Sekunden (`zielAuf`) und wird dann zur schmalen Zeile, der Pfeil rechts klappt ihn ganz ein (`zielklapp`).
+- Rechts über dem A-Knopf liegen „Beutel“ und „Aufgaben“ (`aufgabenSheet`): nächstes Ziel, Aufträge, Missionen und Geschichte auf einem Blatt, mit „Hinlaufen“ (`zielVon`). Versteckte Fundorte verrät es nicht. Eine Zahl am Knopf zählt, was schon erfüllt ist.
+- Meldungen (`toast`, `meldung`) liegen nie über Anzeigen: in der Welt unter dem Ziel, im Kampf zwischen den beiden Anzeigen, auf den Seiten unten. Ein Seitenwechsel räumt sie weg. `popover` hebt sie über offene Fenster.
+- Ein wilder Kampf führt von selbst zurück in die Welt, EP und Münzen stehen dort kurz als Meldung (`epBand`). Ein Fenster gibt es nur bei Aufstieg, neuer Attacke, Fang oder Niederlage. `B.nach` hält die Knöpfe zurück, bis alles gezeigt ist.
+- Kampftempo: `Tempo` und `kampfzeit` halbieren Bewegungen und Pausen, gespeichert in `fakemon.tempo`. Die Regeln bleiben gleich, Online-Duelle laufen immer normal.
 - Oben links stehen Team, Fangbälle und Münzen (ab vier Fakemon in zwei Zeilen, Klasse `voll`), rechts Karte, Orden und Profil (`drawWHud`). Der Ring um das Profilbild zeigt die gewonnenen Orden. Mitspieler, Ton und Trainername liegen im Profil (`profilSheet`), „online“ steht nur in der Welt, wenn wirklich jemand da ist.
 - Die Navigation hat drei Punkte. Zu „Kämpfen“ (`#lobby`) gehören `#computer`, `#freunde` und der laufende Kampf `#arena`.
 - Im Kampf stehen nur KP, Attacke und Wirkung. Fairness, genaue Werte, Einsätze (AP), Verlauf und Schadensrechnung zeigt `battleSheet` unter „Details“.
@@ -119,7 +126,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - `Sound` erzeugt Musik, Effekte und Rufe im Browser. Es gibt keine Tondateien.
 
 ## Spielstand
-- Im Browser: `fakemon.v1` (Bestand), `fakemon.welt` (Ungefangene, Herkunft, KP, Bälle, Münzen, Gegenstände, Orden, Entdecktes, Aufgaben), `fakemon.pos` (Standort), `fakemon.cloud` (Sicherungscode), `fakemon.hide` (Ausgeblendetes), `fakemon.ton`.
+- Im Browser: `fakemon.v1` (Bestand), `fakemon.welt` (Ungefangene, Herkunft, KP, Bälle, Münzen, Gegenstände, Orden, Entdecktes, Aufgaben), `fakemon.pos` (Standort), `fakemon.cloud` (Sicherungscode), `fakemon.hide` (Ausgeblendetes), `fakemon.ton`, `fakemon.tempo`.
 - Online: `Cloud` sichert den Stand unter `saves/CODE`. Der zwölfstellige Code ist der einzige Schlüssel, wer ihn kennt, kann den Stand laden und überschreiben.
 - Alte Fassungen: Beim Laden bringen die Schritte „Fassung 2“ bis „Fassung 5“ jeden früheren `fakemon.v1` auf den neuen Stand. Wer am Format etwas ändert, prüft vorher mit Ständen aus allen bisherigen Fassungen. `loadText` liest Sicherungstexte aus jeder Fassung, auch im Feld auf der Startseite.
 
