@@ -16,7 +16,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Gegner: `aiChoose` nimmt meist die stärkste Attacke, wilde Fakemon handeln in drei von zehn Runden nach Gefühl. Arenaleiter spielen mit `denke` jede Möglichkeit mehrmals zu Ende, ohne deine Wahl zu kennen. In `GYMS` stehen dafür eigene Attacken (`team`, `:2` = zweimal einsetzbar), `klug` (Anteil der durchdachten Runden), `traenke`, `gern` (Lieblingsattacken), `taktik` und `tipp` für die Anzeige und Zurufe in `ruf`. Eingestellt ist das auf rund die Hälfte gewonnener Kämpfe mit einem zufälligen Dreierteam auf dem Level des Leiters.
 - Gegenstände stehen in `ITEMS`, die Vorräte in `W.items`. `mitItem` wendet sie vor der Runde an, danach setzt die Seite aus. Das geht nur in Kämpfen der Welt (`state.tasche`), gegen Trainer höchstens `TASCHE_MAX`-mal. Online-Duelle kennen keine Gegenstände, darum bleibt `ENGINE_V` gleich.
 - Eine Niederlage gegen Trainer oder ein ganz erschöpftes Team kostet `verlust()`. Kämpfe der Geschichte und mit Linde kosten nichts.
-- Jeder Sieg bringt Münzen (`PAY`, `lootOf`), Trainer, Arenaleiter und Mitspieler geben dazu Fangbälle. Der Laden (`shopSheet`, in Startheim und Muschelhafen) verkauft Bälle zu den Preisen in `PACKS` und Gegenstände aus `ITEMS`. Neue Spieler starten mit `BALLS` Fangbällen und `COINS` Münzen. Die Heilstation heilt nur noch.
+- Jeder Sieg bringt Münzen (`PAY`, `lootOf`), Trainer, Arenaleiter und Mitspieler geben dazu Fangbälle. Der Laden (`shopSheet`, in Startheim, Muschelhafen und der Oase) verkauft Bälle zu den Preisen in `PACKS` und Gegenstände aus `ITEMS`. Neue Spieler starten mit `BALLS` Fangbällen und `COINS` Münzen. Die Heilstation heilt nur noch.
 - Trainer und Arenaleiter zahlen einmal am Tag. Ein Mitspieler zahlt im Duell einmal am Tag voll, danach wie ein wildes Fakemon.
 
 ## Osten
@@ -35,6 +35,15 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Die Gegner stehen in `KAMPF`, die Wächter des Erzes in `FUNDE.….wache`. `missionKampf` startet den Kampf, eine Niederlage kostet keine Münzen. Eingestellt ist das auf rund 40 bis 80 % gewonnener Kämpfe mit einem zufälligen Team auf dem empfohlenen Level.
 - Spielstände aus der Zeit vor den Missionen beginnen die Kette bei Ebba (`normMission`). Wer gerade im Osten stand, steht danach neben ihr (`heimholen`). Alles Gefangene und Gewonnene bleibt.
 
+## Wüste
+- Hinter dem Sonnentor in der Alten Ruine liegt die zweite Welt: Oase Palmenruh, Singende Dünen, Kaktustal, Salzsee, Echo-Canyon, Sturmplateau, Tal der Könige und Sonnentempel. Sie belegt auf der Karte die Zeilen `WY` bis `MH` und die ersten `WB` Spalten, unter den geheimen Orten. In `ZONES` tragen ihre Gebiete `wueste`. `reich` und `reichVon` sagen, in welchem abgeschlossenen Teil der Karte etwas liegt, `torNach` nennt das Tor dorthin, und `raus` führt zuerst hindurch, wenn ein Ziel auf der anderen Seite liegt.
+- Das Tor (`SPERREN.sonnentor`, Fenster `torSheet`) öffnet sich für Champions mit mindestens zwei selbst erstellten Fakemon. `eigeneReihen` zählt sie: Jede Reihe zählt einmal, egal wie viele Stufen sie hat, und es genügt, sie erstellt zu haben. Gefangene Fakemon anderer Spieler, eingebaute und Floria zählen nicht. Einmal offen, bleibt es offen. `torRuf` ist die Szene, in der Valerian jeden Champion darauf hinweist, auch wer es schon vor der Wüste war.
+- Die sechs Wüstenarenen und die Wüstenliga stehen wie alle anderen in `GYMS`. `WARENEN` nennt die sechs, `LIGEN` beide Ligen, `wOrden` zählt die Wüstenorden, `wChamp` sagt, ob Zahra besiegt ist. Die Level gehen von 52 bis 84.
+- `WUESTE` nennt die elf neuen Reihen und ihre Gebiete. Sie erscheinen nur in der Wüste (`heiss`). Der Pokédex zählt sie mit.
+- Sieben Missionen öffnen die Gebiete der Reihe nach (`MISSION2`, zusammen mit dem Osten in `MISSIONEN`). Sperren, Fortschritt und Kämpfe funktionieren wie im Osten. Die Prüfungen: drei Kamelots suchen (`KAMELE`, eines will eine Heilbeere, eines wird belagert, eines läuft dreimal weg, `momoRennt`), Fährten lesen (`faehrten`), Reaktionsduell (`highNoon`), das echte Kamelot am Schatten erkennen (`fataMorgana`), Töne nachspielen, zuletzt rückwärts (`echoLied`), fünf Blitzableiter im Gewitter (`sturmStart`, `sturmTakt`) und zwei Spiegelrätsel (`spiegelgrab`). Die Rätsel in `KAMMERN` haben genau eine Lösung, neue bitte durchrechnen.
+- `wuestenZiel` bestimmt das nächste Ziel: in der Wüste und nach dem Tor immer abwechselnd Mission und Arena, zuletzt Zahra. Die Karte (`mapSheet`) hat für die Wüste ein eigenes Blatt mit eigenem Luftbild (`karte2`).
+- Heilstation, Laden und Heim gibt es auch in der Oase. Wer in der Wüste verliert, wacht dort auf.
+
 ## Angeln
 - Wasser-Fakemon (`istNass`, einer der Typen ist Wasser) erscheinen nie im hohen Gras, sie beissen nur an der Angel. `FISCH` nennt für die eingebauten Reihen die Gewässer. Eigene und von Mitspielern freigelassene beissen überall, sonst müsste man raten, wo sie sind.
 - Die Angel ist der Lohn von Heins Aufgabe am Spiegelsee, dem Gebiet der dritten Arena (`AUFGABEN.hein`, drei Fundstücke am Ufer). Sie braucht kein eigenes Speicherfeld: `hatAngel` schaut, ob die Aufgabe erledigt ist.
@@ -43,7 +52,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Die Fischerhütte in Muschelhafen zeigt, was wo beisst (`fischSheet`).
 
 ## Team und Heim
-- Bis zu `TEAM_MAX` (sechs) Fakemon sind dabei (`S.team`), alle anderen wohnen im Heim (`imHeim`), das in Startheim und in Muschelhafen steht. Dafür gibt es keinen eigenen Speicher: Im Heim ist, wer zum Bestand gehört und nicht im Team steht. Ältere Spielstände brauchen darum keine Umstellung.
+- Bis zu `TEAM_MAX` (sechs) Fakemon sind dabei (`S.team`), alle anderen wohnen im Heim (`imHeim`), das in Startheim, in Muschelhafen und in der Oase steht. Dafür gibt es keinen eigenen Speicher: Im Heim ist, wer zum Bestand gehört und nicht im Team steht. Ältere Spielstände brauchen darum keine Umstellung.
 - `teamSheet` zeigt beides. Holen und ablegen geht nur im Dorf (`zuHause`), am Haus oder über das Team oben links. Unterwegs lässt sich nur die Reihenfolge ändern. Im Heim erholen sich Fakemon von selbst.
 - Ein Fang kommt ins Team, solange Platz ist, sonst ins Heim (`adopt`). `platzMachen` fragt, wer dafür nach Hause geht.
 - In Online-Duellen tritt das ganze Team an (`TEAM_MAX`). `duellTeam` verkleinert die Bilder so weit, dass auch sechs eigene unter die 200 000 Zeichen passen, die `database.rules.json` je Team erlaubt.
@@ -104,7 +113,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Im Kampf stehen nur KP, Attacke und Wirkung. Fairness, genaue Werte, Einsätze (AP), Verlauf und Schadensrechnung zeigt `battleSheet` unter „Details“.
 
 ## Bilder
-- Alle Seiten teilen sich Farben, Karten und Schatten aus den Variablen in `:root` (`--karte`, `--kante`, `--wurf`, `--rot`). `skin(m)` gibt zu einem Fakemon die Typfarben und mit `--land` seine Landschaft. `hintergrund.webp` ist die unscharfe Wiese hinter allen Seiten, `orden.webp` enthält die sieben Orden in der Reihenfolge von `GYMS`.
+- Alle Seiten teilen sich Farben, Karten und Schatten aus den Variablen in `:root` (`--karte`, `--kante`, `--wurf`, `--rot`). `skin(m)` gibt zu einem Fakemon die Typfarben und mit `--land` seine Landschaft. `hintergrund.webp` ist die unscharfe Wiese hinter allen Seiten, `orden.webp` enthält die vierzehn Orden in der Reihenfolge von `GYMS`.
 - Der Ordner `bilder/` enthält fertige Bilder (WebP). In Kämpfen, Listen und Bildnissen haben Fakemon und Trainer glatte Flächen, gemalte Augen, zwei Lichtstufen und eine feine Kontur. `bild(name)` gibt den Pfad samt `STAND`. Wer ein Bild ändert, erhöht `STAND` (auch in den Bildadressen im CSS), sonst zeigt der Browser bis zu zehn Minuten lang alte Bilder mit neuen Ausschnitten, `pic(name)` lädt eines und behält es in `PIC`.
 - Mitgelieferte Fakemon stehen in `BILD`, je drei Dateien: `name` (vorn), `name-r` (hinten), `name-z` (Augen zu). Fehlt eine Datei, erscheint die Zeichnung aus `ART`. Die gemalten Originale der Barbison-Reihe stehen in `PAINT` und springen genauso ein.
 - Hochgeladene Bilder rechnet `plastik` im Browser in den Fakemon-Look um: Die Zeichnung bleibt erhalten und bekommt dasselbe zweistufige Licht wie die gerechneten Bilder, bei den Typen in `GLATT` mit Glanz. Gespeichert und übertragen wird immer das Original, `LOOKS` nennt die wählbaren Darstellungen. Bilder mit unruhigem Hintergrund werden zum Kissen.
@@ -125,7 +134,8 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - `ball` und `muenze` sind die Symbole für Beutel, Laden und Belohnung. `dinge` zeigt die Gegenstände nebeneinander in der Reihenfolge von `ITEMS`.
 - `geheim` enthält Truhen, Sperren, Tore, Kristalle und Pilze samt Schatten (Namen mit `x_` in `TEILE`), `funde` die großen Bilder der Fundstücke in der Reihenfolge von `FUNDBILD`, `funde2` und `funde3` die aus dem Osten (`FUNDBILD2`, `FUNDBILD3`).
 - `ost` enthält alles, was nur im Osten steht, samt Schatten (Namen mit `o_` und `s_o_` in `TEILE`). Dinge ohne eigenen Schatten (`o_saum_…`, `o_zier_…`, Seerosen, Steg) gehören in den Boden, nicht in `STEHT`.
-- `karte` ist ein Luftbild der Welt. Wer `ZONES`, `HOUSES` oder die Wege ändert, muss es neu erzeugen, sonst zeigt die Karte den alten Stand. Geheime Orte fehlen darauf mit Absicht.
+- `wueste` enthält alles, was nur in der Wüste steht, samt Schatten (Namen mit `w_` und `s_w_` in `TEILE`), `boden-…` die Böden ihrer Gebiete, `sonnentor` das Tor von beiden Seiten.
+- `karte` ist ein Luftbild der Welt, `karte2` das der Wüste. Wer `ZONES`, `HOUSES` oder die Wege ändert, muss es neu erzeugen, sonst zeigt die Karte den alten Stand. Geheime Orte fehlen darauf mit Absicht.
 
 ## Figuren, Effekte und Ton
 - Android räumt im Hintergrund den Speicher der Grafikkarte leer, danach ist jedes `<canvas>` durchsichtig. `canvas()` legt darum alles Aufgehobene in eine OffscreenCanvas im Arbeitsspeicher, `leinwand()` ist nur für die Anzeige und für `toDataURL`. Einmal gemalte Flächen malen sich mit `oncontextrestored` neu. Kommt die Grafikkarte nicht wieder, baut sich die Welt nach zwei Sekunden neu auf.
