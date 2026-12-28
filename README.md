@@ -89,6 +89,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - `karte` ist ein Luftbild der Welt. Wer `ZONES`, `HOUSES` oder die Wege ändert, muss es neu erzeugen, sonst zeigt die Karte den alten Stand. Geheime Orte fehlen darauf mit Absicht.
 
 ## Figuren, Effekte und Ton
+- Android räumt im Hintergrund den Speicher der Grafikkarte leer, danach ist jedes `<canvas>` durchsichtig. `canvas()` legt darum alles Aufgehobene in eine OffscreenCanvas im Arbeitsspeicher, `leinwand()` ist nur für die Anzeige und für `toDataURL`. Einmal gemalte Flächen malen sich mit `oncontextrestored` neu. Kommt die Grafikkarte nicht wieder, baut sich die Welt nach zwei Sekunden neu auf.
 - `Soft` und `Puppet` legen jedes Bild auf ein weiches Gitter (WebGL). So atmen und schwingen auch hochgeladene Bilder. Ohne WebGL bewegt sich das Bild als Ganzes, bei „Bewegung reduzieren“ steht es still.
 - `particles` zeichnet die Attacken, `backdrop` die Landschaft im Kampf, `paintWelt` die Karte. Tag und Nacht folgen der Uhr des Geräts (`nightness`).
 - `Sound` erzeugt Musik, Effekte und Rufe im Browser. Es gibt keine Tondateien.
