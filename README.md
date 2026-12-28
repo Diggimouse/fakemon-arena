@@ -68,6 +68,14 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - `Net.challenge` legt das Duell an und schreibt die Anfrage nach `world/calls`, `Net.called` empfängt sie. Ist beim Empfänger ein Fenster offen, wartet die Frage, bis es zu ist, höchstens 45 Sekunden. Rufen sich zwei gegenseitig, tritt der mit der kleineren Kennung dem anderen bei.
 - Wer in einem Duell gewinnt, bekommt Erfahrung nur für die Gegner, die wirklich besiegt sind. Sonst würde sich Aufgeben lohnen.
 
+## Chat im Online-Duell
+
+- `Chat` läuft vom Beginn des Duells, bis man die Arena verlässt, also auch noch auf der Ergebnisseite. Verlauf, Eingabefeld und Kurzworte (`CHATWORTE`, nach dem Kampf `CHATENDE`) stehen unter den Attacken. Neue Nachrichten erscheinen zusätzlich als Sprechblase im Kampfbild, auf anderen Seiten als Hinweis.
+- Die Datenbankregeln sind dafür nicht geändert. Der Chat liegt neben den Runden: `turns/CODE/ch0`, `ch1` … gehört dem Gastgeber, `cg0`, `cg1` … dem Gast. Lesen darf man ein Fach erst, wenn man selbst etwas hineingelegt hat. Darum legt der Empfänger immer schon ein Zeichen in das nächste Fach (`hoeren`). Mitlesen können nur die beiden Spieler, `Online.cleanup` löscht alles nach einem Tag.
+- Eine Nachricht hat höchstens `CHATLEN` Zeichen, ein Duell höchstens `CHATMAX` je Spieler, und es geht höchstens eine alle 0,7 Sekunden. Nach einem Neuladen liest `eigene` den Verlauf wieder ein.
+- Der Knopf links neben dem Eingabefeld schaltet den anderen stumm. Wer jemanden ausgeblendet hat, sieht von Anfang an nichts von ihm.
+- Hat der andere noch eine Fassung ohne Chat offen, fehlt sein Zeichen im ersten Fach. Dann steht im Chat, dass er die Seite neu laden muss (`versteht`).
+
 ## Erfahrung und EP-Teiler
 - EP und den Sieg für TM-Attacken bekommt nur, wer im Kampf war (`B.used` in `finish`). Wer eingewechselt wurde, zählt voll, die EP werden nicht geteilt.
 - Der EP-Teiler (`ITEMS.teiler`) lässt zehn Kämpfe lang auch den Rest des Teams mitlernen, mit dem Anteil `TEIL`. `W.teiler` zählt die übrigen Kämpfe, jeder Kampf mit EP zieht einen ab. Mehrere verlängern die Wirkung. Steht dort -1, kam die Erklärung (`teilerNeu`) noch nicht.
@@ -105,7 +113,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Hat eine Stufe schon ein Bild, fragt `neuesFoto` nach, ob das neue Foto für eine freie Stufe ist oder das vorhandene ersetzt.
 - Die Attackenliste zeigt zuerst „Deine Attacken“. `eigeneAttacken` sammelt sie aus allen selbst erstellten Fakemon, gefangene von anderen zählen nicht. Übernommen wird eine Kopie, spätere Änderungen gelten nur für das eine Fakemon.
 - Wer ein Fakemon erst fangen muss, kann seine Stufen trotzdem schon ergänzen (`wildCards`). In `W.wild` stehen dann mehrere Einträge mit derselben `family`.
-- Die Einführung läuft in der Welt mit (`W.tour`: 0 laufen, 1 ins Gras und fangen, 2 geschafft, 9 vorbei). `tourWild` wählt den ersten Gegner passend zum eigenen Typ, der Fangball trifft dabei immer. Trainer sprechen einen erst danach an. Wer die Welt schon kannte, sieht die Einführung nicht.
+- Die Einführung läuft in der Welt mit (`W.tour`: 0 laufen, 1 ins Gras und fangen, 2 geschafft, 9 vorbei). `tourWild` wählt den ersten Gegner passend zum eigenen Typ, der Fangball trifft dabei immer. Trainer am Weg kommen nicht von selbst auf einen zu, man spricht sie mit A oder durch Antippen an (`talk`). Wer die Welt schon kannte, sieht die Einführung nicht.
 - Die Figur läuft stufenlos in jede Richtung (`stride`, `walk`, Tempo in `SPEED`). Genauer Ort ist `W.P.px/py`; `W.P.x/y` ist das Feld darunter und gilt für Gras, Trainer, Spielstand und Netz. Wege (`pathTo`) sind Listen von Feldern.
 - `nextGoal` bestimmt das eine Ziel, das in der Welt oben steht. Antippen läuft hin. Der Kasten öffnet sich bei einem neuen Ziel für ein paar Sekunden (`zielAuf`) und wird dann zur schmalen Zeile, der Pfeil rechts klappt ihn ganz ein (`zielklapp`).
 - Rechts über dem A-Knopf liegen „Beutel“ und „Aufgaben“ (`aufgabenSheet`): nächstes Ziel, Aufträge, Missionen und Geschichte auf einem Blatt, mit „Hinlaufen“ (`zielVon`). Versteckte Fundorte verrät es nicht. Eine Zahl am Knopf zählt, was schon erfüllt ist.
@@ -146,6 +154,8 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - `Soft` und `Puppet` legen jedes Bild auf ein weiches Gitter (WebGL). So atmen und schwingen auch hochgeladene Bilder. Ohne WebGL bewegt sich das Bild als Ganzes, bei „Bewegung reduzieren“ steht es still.
 - `particles` zeichnet die Attacken, `backdrop` die Landschaft im Kampf, `paintWelt` die Karte. Tag und Nacht folgen der Uhr des Geräts (`nightness`).
 - `Sound` erzeugt Musik, Effekte und Rufe im Browser. Es gibt keine Tondateien.
+- `ansage` zeigt den Namen jeder Attacke in ihrer Farbe neben der Figur, die sie einsetzt. Ist auf dem Gerät „Bewegung reduzieren“ eingestellt, ersetzt `ruhig` die Bewegungen durch einen Lichtfleck und die Schadenszahl.
+- `paintArena` legt die Figuren immer neu an. Steht die Arena schon, ruft `resumeTurns` nur `drawHud` und `drawPanel` auf. Vorher verlor ein Online-Duell nach dem Verbinden seine Figuren, und keine Attacke war zu sehen.
 
 ## Spielstand
 - Im Browser: `fakemon.v1` (Bestand), `fakemon.welt` (Ungefangene, Herkunft, KP, Bälle, Münzen, Gegenstände, Orden, Entdecktes, Aufgaben), `fakemon.pos` (Standort), `fakemon.cloud` (Sicherungscode), `fakemon.hide` (Ausgeblendetes), `fakemon.ton`, `fakemon.tempo`.
