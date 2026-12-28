@@ -20,10 +20,18 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 ## Osten
 - Die offene Welt ist `MW` × `KH` (120 × 56) Felder gross. Alles ab Spalte `OST` ist der Osten: Muschelhafen, Perlenstrand, Windfelder, Nebelmoor, Frostgipfel, Glutkrater und Sternengarten. Gebaut wird er in `osten`, nach allem anderen, damit im Westen jedes Feld an seinem Platz bleibt. Alte Spielstände merken sich ihren Ort in Feldern, darum darf sich dort nichts verschieben.
 - Der Osten hat keine Arenen. In `ZONES` steht statt `t` die Liste `wer`: Wer einen dieser Typen hat, lebt dort im Gras. Eigene ungefangene und von Mitspielern freigelassene Reihen haben ihre Heimat weiter im Westen (`habitat`), `gast` nennt eingebaute Reihen, die sich zusätzlich in einem Gebiet wohlfühlen.
-- Hafen, Strand, Windfelder und Moor sind von Anfang an offen. Der Frostgipfel öffnet sich mit dem Donnerorden (`eiswand`), der Sternengarten mit allen sechs Orden (`sternnebel`).
+- Jedes Gebiet im Osten ist gesperrt, bis die Mission davor geschafft ist, siehe „Missionen im Osten“.
 - Heilstation, Laden und Heim gibt es auch in Muschelhafen (`naechstes`, `hausOrt`). Wer schon dort war (`hafen` in `W.fund`) und im Osten verliert, wacht dort auf (`blackout`).
-- `DEKO` stellt einzelne Dinge wie Schirme, Boote und Kisten auf, `MUEHLEN` die Windmühlen. Gesas Mühle dreht sich erst nach ihrer Aufgabe.
+- `DEKO` stellt einzelne Dinge wie Schirme, Boote und Kisten auf, `MUEHLEN` die Windmühlen. Gesas Mühle dreht sich erst nach ihrer Mission.
 - Neue Zeichen in `MAP`: `S` Steg, `v` Lava, `q` Platz für etwas aus `DEKO`, um das man herumläuft. `OSTWEG` merkt sich die neuen Wege im Westen, damit feste Trainer dort ihren alten Platz behalten.
+
+## Missionen im Osten
+- `MISSION` nennt die acht Missionen in ihrer Reihenfolge und das Gebiet, das jede öffnet: Ebba (Muschelhafen), Mette (Perlenstrand), Krall (Windfelder), Gesa (Nebelmoor), Walda (Frostgipfel), Yuna (Glutkrater), Esse (Sternengarten) und zuletzt Cosmo. Text, Lohn und empfohlenes Level (`lv`) stehen in `AUFGABEN`, dort sind Missionen an `m` zu erkennen.
+- Die Sperren stehen in `SPERREN`. `orden` prüft bei ihnen `geschafft(…)` statt eines Ordens. `offenes` verlangt im Osten die ganze Kette, ein Gebiet ist also erst offen, wenn auch alle davor offen sind. Ein Zaun mit Tor trennt Hafen und Strand.
+- Den Fortschritt speichert `W.serie`: 0 = noch nicht erzählt, 1 = angenommen, darüber je nach Mission, `voll` = geschafft. `W.quests` bleibt wie bei allen Aufgaben 1 (offen) oder 2 (belohnt).
+- Die Prüfungen: `serieBiss` (drei Bisse am Stück), `briefeLegen` und `laufTakt` (Briefe gegen die Zeit, die Uhr richtet sich nach dem kürzesten Weg und wird nach jedem Fehlversuch grosszügiger), `mahlwerk` (vier Räder, vier Hebel in `HEBEL`), `laternenFolge` und `zettel` (Rätsel, je Trainername eine eigene, eindeutige Lösung), `gipfelAbbruch` (Yunas drei Kämpfe ohne Heilung) und `schmieden` (drei Schläge im richtigen Moment). `mahlwerk` und `schmieden` lassen sich unterbrechen und beginnen dann von vorn.
+- Die Gegner stehen in `KAMPF`, die Wächter des Erzes in `FUNDE.….wache`. `missionKampf` startet den Kampf, eine Niederlage kostet keine Münzen. Eingestellt ist das auf rund ein Drittel bis zwei Drittel gewonnener Kämpfe mit einem zufälligen Team auf dem empfohlenen Level.
+- Spielstände aus der Zeit vor den Missionen beginnen die Kette bei Ebba (`normMission`). Wer gerade im Osten stand, steht danach neben ihr (`heimholen`). Alles Gefangene und Gewonnene bleibt.
 
 ## Angeln
 - Wasser-Fakemon (`istNass`, einer der Typen ist Wasser) erscheinen nie im hohen Gras, sie beissen nur an der Angel. `FISCH` nennt für die eingebauten Reihen die Gewässer. Eigene und von Mitspielern freigelassene beissen überall, sonst müsste man raten, wo sie sind.
@@ -100,7 +108,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - `figur-a`, `-b`, `-k` sind Spielfiguren mit neun Schritten in fünf Richtungen, jede Zelle 168 × 212 bei 108 Bildpunkten je Feld (`FW`, `FH`, `FP`), der Fusspunkt liegt `FU` über dem Rand. Die Dateien mit `-m` zeigen, welche Stellen `umfaerben` einfärbt, sie müssen verlustfrei bleiben. `leiter-a`, `-c`, `-k` zeigen sie gross für Avatar und Arena. `szene-…` sind die Kampflandschaften.
 - `welt-NAME` zeigt ein Fakemon für die Spielwelt seitlich (nach rechts), von vorn und von hinten nebeneinander, mit Breite in Feldern und Bodenhöhe in `WESEN`. `gang-NAME` enthält stattdessen echte Laufbilder, acht je Schritt und eine Zeile je Ansicht (`GANG`), bisher für Kragbär. Bei allen anderen hebt `schrittVon` abwechselnd den linken und den rechten Fuss. Eigene Fakemon zeigen in der Welt ihr eigenes Bild.
 - `ball` und `muenze` sind die Symbole für Tasche, Laden und Belohnung. `dinge` zeigt die Gegenstände nebeneinander in der Reihenfolge von `ITEMS`.
-- `geheim` enthält Truhen, Sperren, Tore, Kristalle und Pilze samt Schatten (Namen mit `x_` in `TEILE`), `funde` die großen Bilder der Fundstücke in der Reihenfolge von `FUNDBILD`, `funde2` die aus dem Osten (`FUNDBILD2`).
+- `geheim` enthält Truhen, Sperren, Tore, Kristalle und Pilze samt Schatten (Namen mit `x_` in `TEILE`), `funde` die großen Bilder der Fundstücke in der Reihenfolge von `FUNDBILD`, `funde2` und `funde3` die aus dem Osten (`FUNDBILD2`, `FUNDBILD3`).
 - `ost` enthält alles, was nur im Osten steht, samt Schatten (Namen mit `o_` und `s_o_` in `TEILE`). Dinge ohne eigenen Schatten (`o_saum_…`, `o_zier_…`, Seerosen, Steg) gehören in den Boden, nicht in `STEHT`.
 - `karte` ist ein Luftbild der Welt. Wer `ZONES`, `HOUSES` oder die Wege ändert, muss es neu erzeugen, sonst zeigt die Karte den alten Stand. Geheime Orte fehlen darauf mit Absicht.
 
