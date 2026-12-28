@@ -30,7 +30,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Die Sperren stehen in `SPERREN`. `orden` prüft bei ihnen `geschafft(…)` statt eines Ordens. `offenes` verlangt im Osten die ganze Kette, ein Gebiet ist also erst offen, wenn auch alle davor offen sind. Ein Zaun mit Tor trennt Hafen und Strand.
 - Den Fortschritt speichert `W.serie`: 0 = noch nicht erzählt, 1 = angenommen, darüber je nach Mission, `voll` = geschafft. `W.quests` bleibt wie bei allen Aufgaben 1 (offen) oder 2 (belohnt).
 - Die Prüfungen: `serieBiss` (drei Bisse am Stück), `briefeLegen` und `laufTakt` (Briefe gegen die Zeit, die Uhr richtet sich nach dem kürzesten Weg und wird nach jedem Fehlversuch grosszügiger), `mahlwerk` (vier Räder, vier Hebel in `HEBEL`), `laternenFolge` und `zettel` (Rätsel, je Trainername eine eigene, eindeutige Lösung), `gipfelAbbruch` (Yunas drei Kämpfe ohne Heilung) und `schmieden` (drei Schläge im richtigen Moment). `mahlwerk` und `schmieden` lassen sich unterbrechen und beginnen dann von vorn.
-- Die Gegner stehen in `KAMPF`, die Wächter des Erzes in `FUNDE.….wache`. `missionKampf` startet den Kampf, eine Niederlage kostet keine Münzen. Eingestellt ist das auf rund ein Drittel bis zwei Drittel gewonnener Kämpfe mit einem zufälligen Team auf dem empfohlenen Level.
+- Die Gegner stehen in `KAMPF`, die Wächter des Erzes in `FUNDE.….wache`. `missionKampf` startet den Kampf, eine Niederlage kostet keine Münzen. Eingestellt ist das auf rund 40 bis 80 % gewonnener Kämpfe mit einem zufälligen Team auf dem empfohlenen Level.
 - Spielstände aus der Zeit vor den Missionen beginnen die Kette bei Ebba (`normMission`). Wer gerade im Osten stand, steht danach neben ihr (`heimholen`). Alles Gefangene und Gewonnene bleibt.
 
 ## Angeln
