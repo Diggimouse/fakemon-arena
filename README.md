@@ -46,8 +46,14 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Bis zu `TEAM_MAX` (sechs) Fakemon sind dabei (`S.team`), alle anderen wohnen im Heim (`imHeim`), das in Startheim und in Muschelhafen steht. Dafür gibt es keinen eigenen Speicher: Im Heim ist, wer zum Bestand gehört und nicht im Team steht. Ältere Spielstände brauchen darum keine Umstellung.
 - `teamSheet` zeigt beides. Holen und ablegen geht nur im Dorf (`zuHause`), am Haus oder über das Team oben links. Unterwegs lässt sich nur die Reihenfolge ändern. Im Heim erholen sich Fakemon von selbst.
 - Ein Fang kommt ins Team, solange Platz ist, sonst ins Heim (`adopt`). `platzMachen` fragt, wer dafür nach Hause geht.
-- Online-Duelle bleiben bei `DUELL_MAX` (den ersten drei des Teams), damit ältere Fassungen mitspielen können und auch drei eigene Bilder in die Datenbank passen.
+- In Online-Duellen tritt das ganze Team an (`TEAM_MAX`). `duellTeam` verkleinert die Bilder so weit, dass auch sechs eigene unter die 200 000 Zeichen passen, die `database.rules.json` je Team erlaubt.
 - Arenaleiter bringen ab vier starken eigenen Fakemon gleich viele mit (`dazu`, Verstärkung in `GYMS.….mehr`), Trainer eines mehr. Stark ist, wer mindestens 80 % des gegnerischen Levels hat (`starke`), damit Fakemon im Training den Kampf nicht schwerer machen. Ohne Verstärkung wären die Arenen mit sechs Fakemon fast immer gewonnen.
+
+## Andere Spieler herausfordern
+- `Net` zeigt nach der Einführung jeden als online, der das Spiel offen hat, nur nicht beim Erstellen eines Fakemons (`worldNet`). `hierNeu` hält die Listen „Spieler online“ und „Gerade online“ aktuell.
+- `greet` ist das Fenster eines Spielers. Es öffnet sich über die Liste, durch Antippen in der Welt aus jeder Entfernung, über den grünen Punkt auf der Karte und nach einem Duell. „Herausfordern“ nimmt die echten Level (`mode: 'welt'`), „Auf gleichem Level“ den Modus `fair` mit gleich vielen Fakemon auf beiden Seiten.
+- `Net.challenge` legt das Duell an und schreibt die Anfrage nach `world/calls`, `Net.called` empfängt sie. Ist beim Empfänger ein Fenster offen, wartet die Frage, bis es zu ist, höchstens 45 Sekunden. Rufen sich zwei gegenseitig, tritt der mit der kleineren Kennung dem anderen bei.
+- Wer in einem Duell gewinnt, bekommt Erfahrung nur für die Gegner, die wirklich besiegt sind. Sonst würde sich Aufgeben lohnen.
 
 ## Erfahrung und EP-Teiler
 - EP und den Sieg für TM-Attacken bekommt nur, wer im Kampf war (`B.used` in `finish`). Wer eingewechselt wurde, zählt voll, die EP werden nicht geteilt.
