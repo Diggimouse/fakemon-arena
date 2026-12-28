@@ -52,7 +52,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Der EP-Teiler (`ITEMS.teiler`) lässt zehn Kämpfe lang auch den Rest des Teams mitlernen, mit dem Anteil `TEIL`. `W.teiler` zählt die übrigen Kämpfe, jeder Kampf mit EP zieht einen ab. Mehrere verlängern die Wirkung. Steht dort -1, kam die Erklärung (`teilerNeu`) noch nicht.
 - Es gibt ihn im Laden, bei jedem Orden, bei der täglichen Revanche, in einigen Truhen und als Pokédex-Belohnung. Den ersten bekommt jeder Spielstand geschenkt (`normItems`).
 - Nach dem Kampf zeigt `xpAlle` die Erfahrung auf einer Seite, wenn mehrere gelernt haben. Einzeln erscheint nur, wer aufsteigt oder etwas lernt.
-- Im Kampf selbst gibt es ihn nicht. Gegenstände für die Tasche im Kampf stehen in `KAMPFDINGE`.
+- Einsetzen lässt er sich im Beutel (`bagSheet`), beim Team (`teilerZeile`) und im Kampf (`taschenPanel`), dort kostet er keine Runde. Gegenstände, die eine Runde kosten, stehen in `KAMPFDINGE`.
 
 ## Entdecken
 - `W.fund` ist die Liste von allem, was schon geöffnet, gefunden oder frei ist: Truhen (`TRUHEN`), Sperren (`SPERREN`), Fundstücke (`FUNDE`) und geheime Orte (`PLAETZE`). `hat` und `merke` lesen und schreiben sie.
@@ -107,7 +107,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - `figur-l` und `leiter-l` zeigen Linde, `figur-r` und `leiter-r` Kilian. Beide stehen nur, darum hat ihr Bogen eine Spalte.
 - `figur-a`, `-b`, `-k` sind Spielfiguren mit neun Schritten in fünf Richtungen, jede Zelle 168 × 212 bei 108 Bildpunkten je Feld (`FW`, `FH`, `FP`), der Fusspunkt liegt `FU` über dem Rand. Die Dateien mit `-m` zeigen, welche Stellen `umfaerben` einfärbt, sie müssen verlustfrei bleiben. `leiter-a`, `-c`, `-k` zeigen sie gross für Avatar und Arena. `szene-…` sind die Kampflandschaften.
 - `welt-NAME` zeigt ein Fakemon für die Spielwelt seitlich (nach rechts), von vorn und von hinten nebeneinander, mit Breite in Feldern und Bodenhöhe in `WESEN`. `gang-NAME` enthält stattdessen echte Laufbilder, acht je Schritt und eine Zeile je Ansicht (`GANG`), bisher für Kragbär. Bei allen anderen hebt `schrittVon` abwechselnd den linken und den rechten Fuss. Eigene Fakemon zeigen in der Welt ihr eigenes Bild.
-- `ball` und `muenze` sind die Symbole für Tasche, Laden und Belohnung. `dinge` zeigt die Gegenstände nebeneinander in der Reihenfolge von `ITEMS`.
+- `ball` und `muenze` sind die Symbole für Beutel, Laden und Belohnung. `dinge` zeigt die Gegenstände nebeneinander in der Reihenfolge von `ITEMS`.
 - `geheim` enthält Truhen, Sperren, Tore, Kristalle und Pilze samt Schatten (Namen mit `x_` in `TEILE`), `funde` die großen Bilder der Fundstücke in der Reihenfolge von `FUNDBILD`, `funde2` und `funde3` die aus dem Osten (`FUNDBILD2`, `FUNDBILD3`).
 - `ost` enthält alles, was nur im Osten steht, samt Schatten (Namen mit `o_` und `s_o_` in `TEILE`). Dinge ohne eigenen Schatten (`o_saum_…`, `o_zier_…`, Seerosen, Steg) gehören in den Boden, nicht in `STEHT`.
 - `karte` ist ein Luftbild der Welt. Wer `ZONES`, `HOUSES` oder die Wege ändert, muss es neu erzeugen, sonst zeigt die Karte den alten Stand. Geheime Orte fehlen darauf mit Absicht.
