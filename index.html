@@ -61,7 +61,7 @@ label{display:grid;gap:5px;font-size:15px;font-weight:700}input,select,textarea{
 .code{font-size:42px;font-weight:800;letter-spacing:.08em;text-align:center;background:#fff;padding:18px 4px;border-radius:18px}.join{display:flex;gap:10px;margin-top:10px}.join input{text-transform:uppercase}.duel{gap:22px}.duel>div{display:grid;gap:10px}
 /* Hochladen */
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px}.steps button{border:0;background:none;padding:6px 2px;font-size:13px;font-weight:700;color:var(--mut);display:grid;gap:6px;min-height:44px}.steps i{height:6px;border-radius:6px;background:var(--line)}.steps .done i{background:var(--ink)}.steps [aria-current] i{background:var(--hot)}.steps [aria-current]{color:var(--ink)}
-.builder,.bpane{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}.drop{position:relative;border-radius:34px;min-height:300px;padding:20px;cursor:pointer;display:grid;align-content:center;justify-items:center;text-align:center;gap:6px;overflow:hidden;color:#fff;text-shadow:0 1px 8px #10180acc;background:linear-gradient(#141c0b8c,#141c0b59),var(--land,none) 50% 92%/cover,linear-gradient(#7fb6e2,#e9f0dc 62%);box-shadow:var(--wurf),inset 0 0 0 1px #ffffff40;font-weight:500}.drop b{font:700 24px var(--head)}.drop input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.drop .spr{width:min(240px,66vw)}.dhint{text-shadow:none;display:flex;gap:6px;align-items:center;background:#fff;color:var(--ink);border-radius:99px;padding:8px 16px;font-weight:700}
+.builder,.bpane{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}.drop{position:relative;border-radius:34px;min-height:300px;padding:20px;cursor:pointer;display:grid;align-content:center;justify-items:center;text-align:center;gap:6px;overflow:hidden;color:#fff;text-shadow:0 1px 8px #10180acc;background:linear-gradient(#141c0b8c,#141c0b59),var(--land,none) 50% 92%/cover,linear-gradient(#7fb6e2,#e9f0dc 62%);box-shadow:var(--wurf),inset 0 0 0 1px #ffffff40;font-weight:500}.pill.selt{color:#fff}.s1{--s:#4d7a34}.s2{--s:#4a5568}.s3{--s:#2b63a8}.s4{--s:#7a3aa8}.s5{--s:#b0480c}.pill.selt{background:var(--s)}.seltpick{display:grid;gap:10px}.seltpick p{margin:0}.seltwahl{display:flex;flex-wrap:wrap;gap:8px}.seltwahl .selt{border:2px solid var(--s);background:#fffdf7;color:var(--s);border-radius:999px;min-height:44px;padding:6px 14px;font-weight:700;font-size:15px}.seltwahl [aria-pressed=true]{background:var(--s);color:#fff;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--s)}.dloch{background:#fff;color:#8d1a26;text-shadow:none;border-radius:12px;padding:4px 10px;font-weight:700;font-size:15px;line-height:1.3}.drop b{font:700 24px var(--head)}.drop input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.drop .spr{width:min(240px,66vw)}.dhint{text-shadow:none;display:flex;gap:6px;align-items:center;background:#fff;color:var(--ink);border-radius:99px;padding:8px 16px;font-weight:700}
 .opts2{display:grid;gap:12px}.sw{display:flex;align-items:center;gap:10px;min-height:44px}.sw input,.chk input{width:26px;height:26px;min-height:0;accent-color:var(--hot);flex:none}details summary{cursor:pointer;font-weight:700;min-height:44px;padding-top:10px}details[open]{display:grid;gap:10px}
 .tpick{display:flex;flex-wrap:wrap;gap:8px}.tpick .type{min-height:44px;font-size:15px;padding:8px 14px;opacity:.45;transition:.2s}.tpick [aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
 .radar{width:min(270px,100%);display:block;margin:auto;overflow:visible}.radar text{font:700 12px "Figtree",sans-serif;text-anchor:middle;fill:var(--mut)}.grid0 polygon{fill:#1f261808;stroke:#1f261822}.val{fill:#dd1f4540;stroke:var(--hot);stroke-width:3;stroke-linejoin:round}
@@ -426,6 +426,12 @@ function normMove(m = {}) {
     fx: { k, v, c: int(f.c, 1, 100, 100), n: int(f.n, 1, 3, 1) } };
 }
 // Bringt jedes Fakemon (auch von fremden Spielern) in eine gültige, sichere Form.
+// Seltenheit einer Reihe, 1 bis 5: selten = wie oft man sie trifft (t), fang = wie schwer sie zu fangen ist (f). 2 ist normal
+const SELTENHEIT = [null, { n: 'Häufig', t: 1.6, f: 1.15, oft: 'sehr oft', schwer: 'sehr leicht' }, { n: 'Normal', t: 1, f: 1, oft: 'oft', schwer: 'normal' }, { n: 'Selten', t: 0.45, f: 0.7, oft: 'ab und zu', schwer: 'schwer' }, { n: 'Sehr selten', t: 0.18, f: 0.45, oft: 'selten', schwer: 'sehr schwer' }, { n: 'Legendär', t: 0.06, f: 0.25, oft: 'fast nie', schwer: 'extrem schwer' }];
+// Die eingebauten Fakemon, je Bild
+const SELTART = Object.fromEntries(Object.entries({ 1: 'flauschel wolkwidder zwirpel brummsel blubbel robbalto buddel', 3: 'voltuhu kristor traumotte nietling laternix drakel drakonar mondloeffel qualumi', 4: 'krakuma' }).flatMap(([n, l]) => l.split(' ').map(a => [a, +n])));
+const seltenVon = m => (!m.img && own(SELTART, m.art) ? { selten: SELTART[m.art], fang: SELTART[m.art] } : { selten: int(m.selten, 1, 5, 2), fang: int(m.fang ?? m.selten, 1, 5, 2) });
+const seltenTag = m => { const n = seltenVon(m).selten; return n === 2 ? '' : `<span class="pill selt s${n}">${SELTENHEIT[n].n}</span>`; };
 function normMon(m = {}) {
   m = m || {};
   const types = [...new Set((Array.isArray(m.types) ? m.types : []).filter(t => pick(TYPES, t, '')))].slice(0, 2);
@@ -441,7 +447,7 @@ function normMon(m = {}) {
     return { name: str(a.name, 24) || HOOKS[hook].n, note: str(a.note, 140), hook, p: from ? pick(from, a.p, Object.keys(from)[0]) : '' };
   });
   return { id: str(m.id, 60).replace(/[^\w-]/g, '') || 'x', family: str(m.family, 60).replace(/[^\w-]/g, '') || 'x', nr: int(m.nr, 0, 9999, 0), name: str(m.name, 16) || 'Namenlos',
-    species: str(m.species, 32), types: types.length ? types : ['normal'], stage: int(m.stage, 1, 3, 1), evo: str(m.evo, 40), level: int(m.level, 1, 100, 5),
+    species: str(m.species, 32), types: types.length ? types : ['normal'], stage: int(m.stage, 1, 3, 1), evo: str(m.evo, 40), level: int(m.level, 1, 100, 5), selten: int(m.selten, 1, 5, 2), fang: int(m.fang ?? m.selten, 1, 5, 2),
     height: num(m.height, 0, 99, 1), weight: num(m.weight, 0, 9999, 10), desc: str(m.desc, 280), base, moves, abilities,
     build: m.build && Array.isArray(m.build.moves) ? { name: str(m.build.name, 24) || 'Build', text: str(m.build.text, 600), moves: m.build.moves.slice(0, 4).map(x => str(x, 24)) } : null,
     art: str(m.art, 20).replace(/[^\w-]/g, ''), img: typeof m.img === 'string' && SAFE_IMG.test(m.img) ? m.img : '', filter: pick({ ...LOOKS, fertig: 1 }, m.filter, 'orig'), ...(m.glanz ? { glanz: 1 } : {}) };
@@ -1087,22 +1093,78 @@ async function slim(m, max = 36000) {
   for (const n of [220, 160, 110, 70]) { const out = encode(i, n); if (out.length < max) return { ...m, img: out }; }
   return { ...m, img: '' };
 }
-function encode(i, max, q = 0.8) {
+function encode(i, max, q = 0.8, rund = 0) {
   const c = document.createElement('canvas'), f = Math.min(1, max / Math.max(i.width, i.height)); c.width = Math.max(1, Math.round(i.width * f)); c.height = Math.max(1, Math.round(i.height * f));
-  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, c.width, c.height); return c.toDataURL('image/webp', q);
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; if (rund) { g.beginPath(); g.roundRect(0, 0, c.width, c.height, Math.min(c.width, c.height) * rund); g.clip(); } g.drawImage(i, 0, 0, c.width, c.height); return c.toDataURL('image/webp', q);
 }
-// Entfernt einen einfarbigen Hintergrund (Papier, Weiß), indem es vom Rand her füllt. Liefert null, wenn der Rand nicht einfarbig ist.
+// Entfernt einen einfarbigen Hintergrund (Papier, Weiß), indem es vom Rand her füllt. Liefert null, wenn das nicht sauber geht.
+// Lieber ein ganzes Bild mit Hintergrund als ein Fakemon mit Löchern: Am Schluss prüft die Funktion ihr eigenes Ergebnis.
 function cutout(i) {
-  const n = 420, c = document.createElement('canvas'), f = Math.min(1, n / Math.max(i.width, i.height)), w = c.width = Math.max(1, Math.round(i.width * f)), h = c.height = Math.max(1, Math.round(i.height * f));
+  const n = 420, c = document.createElement('canvas'), f = Math.min(1, n / Math.max(i.width, i.height)), w = c.width = Math.max(1, Math.round(i.width * f)), h = c.height = Math.max(1, Math.round(i.height * f)), N = w * h;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0, w, h); const d = g.getImageData(0, 0, w, h), q = d.data, edge = [];
   for (let x = 0; x < w; x++) edge.push(x, (h - 1) * w + x); for (let y = 0; y < h; y++) edge.push(y * w, y * w + w - 1);
   if (edge.filter(k => q[k * 4 + 3] < 30).length > edge.length * 0.3) return trim(c); // schon freigestellt
-  const med = [0, 1, 2].map(j => edge.map(k => q[k * 4 + j]).sort((a, b) => a - b)[edge.length >> 1]), dist = k => Math.hypot(q[k * 4] - med[0], q[k * 4 + 1] - med[1], q[k * 4 + 2] - med[2]);
-  if (edge.filter(k => dist(k) < 48).length < edge.length * 0.7) return null;
-  const seen = new Uint8Array(w * h), st = edge.filter(k => dist(k) < 48); st.forEach(k => { seen[k] = 1; });
-  while (st.length) { const k = st.pop(), x = k % w; for (const o of [x > 0 ? k - 1 : -1, x < w - 1 ? k + 1 : -1, k - w, k + w]) if (o >= 0 && o < w * h && !seen[o] && dist(o) < 42) { seen[o] = 1; st.push(o); } }
-  for (let k = 0; k < w * h; k++) if (seen[k]) q[k * 4 + 3] = 0; else if ((seen[k - 1] || seen[k + 1] || seen[k - w] || seen[k + w]) && dist(k) < 110) q[k * 4 + 3] = 120;
+  const dist = randFarbe(q, w, h, edge), rand = edge.map(dist).sort((a, b) => a - b), rausch = rand[Math.floor(rand.length * 0.6)];
+  if (rausch > 14 || rand.filter(v => v < 30).length < rand.length * 0.72) return null; // der Rand ist nicht einfarbig
+  const dunkel = q[edge[0] * 4] + q[edge[0] * 4 + 1] + q[edge[0] * 4 + 2] < 200, T = Math.max(dunkel ? 15 : 20, Math.min(dunkel ? 26 : 40, (dunkel ? 11 : 14) + rausch * 2.2)), D = new Float32Array(N), nah = new Uint8Array(N), weit = new Uint8Array(N), weg = new Uint8Array(N), R = 2;
+  for (let k = 0; k < N; k++) { D[k] = dist(k); nah[k] = D[k] < T ? 1 : 0; }
+  // Nur durch Lücken füllen, die breiter als 2 · R sind. So läuft die Füllung nicht durch eine kleine Lücke im Umriss ins Fakemon
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let ok = 1; for (let v = Math.max(0, y - R); ok && v <= Math.min(h - 1, y + R); v++) for (let u = Math.max(0, x - R); u <= Math.min(w - 1, x + R); u++) if (!nah[v * w + u]) { ok = 0; break; } weit[y * w + x] = ok; }
+  const { um, fuelle } = felder(w, h);
+  const kern = fuelle(edge.filter(k => weit[k]), o => weit[o] && !weg[o], k => { weg[k] = 1; });
+  for (const k of kern) { const x = k % w, y = (k - x) / w; for (let v = Math.max(0, y - R); v <= Math.min(h - 1, y + R); v++) for (let u = Math.max(0, x - R); u <= Math.min(w - 1, x + R); u++) weg[v * w + u] = 1; }
+  // Schmale Ecken gehören dazu, grosse Flächen hinter einer Engstelle nicht: Das wäre das Innere des Fakemon
+  const da = new Uint8Array(N); for (let k = 0; k < N; k++) if (nah[k] && !weg[k] && !da[k] && um(k).some(o => o >= 0 && weg[o] === 1)) { const l = fuelle([k], o => nah[o] && !weg[o] && !da[o], o => { da[o] = 1; }); if (l.length < N * 0.006) for (const o of l) weg[o] = 2; }
+  // Prüfung: Bleibt ein zusammenhängendes Fakemon übrig, das sich rundum klar vom Hintergrund abhebt?
+  const { rest, gross, koerner } = teile(weg, w, h); for (const k of koerner) weg[k] = 2; // Staub und Bildrauschen
+  let saum = 0, blass = 0; for (let k = 0; k < N; k++) if (!weg[k] && um(k).some(o => o >= 0 && weg[o])) { saum++; const x = k % w, y = (k - x) / w; let m = 0; for (let v = Math.max(0, y - 2); v <= Math.min(h - 1, y + 2); v++) for (let u = Math.max(0, x - 2); u <= Math.min(w - 1, x + 2); u++) m = Math.max(m, D[v * w + u]); if (m < T * 1.7) blass++; }
+  if (rest < N * 0.03 || rest > N * 0.94 || gross < rest * 0.8 || blass > saum * 0.24 || saum > ZERFRANST * Math.sqrt(rest)) return null;
+  for (let k = 0; k < N; k++) if (weg[k]) q[k * 4 + 3] = 0; else if (D[k] < 110 && um(k).some(o => o >= 0 && weg[o])) q[k * 4 + 3] = 150;
   g.putImageData(d, 0, 0); return trim(c);
+}
+const ZERFRANST = 14; // so lang darf der Umriss höchstens sein, gemessen an der Wurzel der Fläche. Ein Kreis hat 3,5, Fakemon haben 5 bis 13
+function felder(w, h) {
+  const N = w * h, um = k => { const x = k % w; return [x > 0 ? k - 1 : -1, x < w - 1 ? k + 1 : -1, k - w, k + w < N ? k + w : -1]; };
+  return { um, fuelle: (start, darf, tu) => { const st = [...start], l = []; for (const k of st) tu(k); while (st.length) { const k = st.pop(); l.push(k); for (const o of um(k)) if (o >= 0 && darf(o)) { tu(o); st.push(o); } } return l; } };
+}
+// Zählt, was vom Bild übrig ist: ganze Fläche, grösstes zusammenhängendes Stück und winzige Körner
+function teile(weg, w, h) {
+  const N = w * h, { fuelle } = felder(w, h), teil = new Uint8Array(N), koerner = []; let rest = 0, gross = 0;
+  for (let k = 0; k < N; k++) if (!weg[k] && !teil[k]) { const l = fuelle([k], o => !weg[o] && !teil[o], o => { teil[o] = 1; }); if (l.length < 14) koerner.push(...l); else { rest += l.length; gross = Math.max(gross, l.length); } }
+  return { rest, gross, koerner };
+}
+// Frühere Versionen haben Bilder mit gemaltem Hintergrund beim Freistellen durchlöchert. Die fehlenden Stellen sind verloren, aber solche Bilder lassen sich erkennen
+const heil = new Map(); // Bild → true oder false
+async function istHeil(img) {
+  if (heil.has(img)) return heil.get(img);
+  let ok = true; try {
+    const i = await loadImg(img), f = Math.min(1, 360 / Math.max(i.width, i.height)), c = canvas(i.width * f, i.height * f), w = c.width, h = c.height, g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0, w, h);
+    const q = g.getImageData(0, 0, w, h).data, N = w * h, weg = new Uint8Array(N); for (let k = 0; k < N; k++) weg[k] = q[k * 4 + 3] < 100 ? 1 : 0;
+    const { rest, gross } = teile(weg, w, h), { um } = felder(w, h); let saum = 0; for (let k = 0; k < N; k++) if (!weg[k] && um(k).some(o => o >= 0 && weg[o])) saum++;
+    ok = gross >= rest * 0.8 && saum <= ZERFRANST * Math.sqrt(rest);
+  } catch { /* unlesbare Bilder meldet die App an anderer Stelle */ }
+  heil.set(img, ok); return ok;
+}
+// Prüft die eigenen Bilder einmal nach dem Start und beim Bearbeiten, danach stehen die Hinweise auf der Fakemon-Seite und im Entwurf
+const lochbilder = () => [...S.roster, ...W.wild].filter(m => m.img && heil.get(m.img) === false && !origin(m.family));
+async function bilderPruefen() {
+  const d = S.draft, l = [...S.roster, ...W.wild, d, ...(d?.mit || [])].filter(m => m?.img && !heil.has(m.img)); let neu = false;
+  for (const m of l) neu = !(await istHeil(m.img)) || neu;
+  if (neu && (route() === 'roster' || route() === 'builder')) render();
+}
+const lochKarte = () => { const l = lochbilder(); return l.length ? `<section class="card askcard"><h2>${l.length > 1 ? 'Diese Bilder haben' : 'Dieses Bild hat'} Löcher</h2><p>Das war ein Fehler beim Entfernen des Hintergrunds. Er ist behoben. Wähle ${l.length > 1 ? 'die Bilder' : 'das Bild'} bitte noch einmal aus, alles andere bleibt.</p><div class="btns">${l.map(m => btn('edit', `${esc(m.name)}: Bild wählen`, m.id)).join('')}</div></section>` : ''; };
+// Schätzt den Hintergrund aus dem Bildrand, auch wenn er von hell nach dunkel verläuft (Papier im Lampenlicht). Liefert den Farbabstand jedes Punkts dazu
+function randFarbe(q, w, h, edge) {
+  const X = k => { const x = (k % w) / w * 2 - 1, y = Math.floor(k / w) / h * 2 - 1; return [1, x, y, x * x, y * y, x * y]; }, med = [0, 1, 2].map(j => edge.map(k => q[k * 4 + j]).sort((a, b) => a - b)[edge.length >> 1]);
+  let P = med.map(v => [v, 0, 0, 0, 0, 0]); const dist = k => { const v = X(k); let s = 0; for (let j = 0; j < 3; j++) { let m = -q[k * 4 + j]; for (let a = 0; a < 6; a++) m += P[j][a] * v[a]; s += m * m; } return Math.sqrt(s); };
+  for (const r of [48, 32, 24]) {
+    const l = edge.filter(k => dist(k) < r); if (l.length < edge.length * 0.5) break;
+    const A = Array.from({ length: 6 }, (_, a) => Array.from({ length: 9 }, (_, b) => a === b ? l.length * 0.002 : 0));
+    for (const k of l) { const v = X(k); for (let a = 0; a < 6; a++) { for (let b = 0; b < 6; b++) A[a][b] += v[a] * v[b]; for (let j = 0; j < 3; j++) A[a][6 + j] += v[a] * (q[k * 4 + j] - med[j]); } }
+    for (let a = 0; a < 6; a++) { let p = a; for (let b = a + 1; b < 6; b++) if (Math.abs(A[b][a]) > Math.abs(A[p][a])) p = b; [A[a], A[p]] = [A[p], A[a]]; for (let b = 0; b < 6; b++) if (b !== a) { const m = A[b][a] / A[a][a]; for (let e = a; e < 9; e++) A[b][e] -= m * A[a][e]; } }
+    P = med.map((v, j) => A.map((z, a) => z[6 + j] / z[a] + (a ? 0 : v)));
+  }
+  return dist;
 }
 // Schneidet leere Ränder ab, damit das Fakemon groß im Bild steht
 function trim(c) {
@@ -1116,7 +1178,7 @@ async function importImage(file, cut) {
   const url = URL.createObjectURL(file);
   try {
     const i = await loadImg(url), k = cut ? cutout(i) : null;
-    for (const n of [360, 260, 180, 110]) { const out = encode(k || i, n, 0.86); if (SAFE_IMG.test(out)) return { img: out, cut: !!k }; }
+    for (const n of [360, 260, 180, 110]) { const out = encode(k || i, n, 0.86, k ? 0 : 0.07); if (SAFE_IMG.test(out)) return { img: out, cut: !!k }; }
     throw new Error('Das Bild ist zu groß.');
   } finally { URL.revokeObjectURL(url); }
 }
@@ -1627,6 +1689,7 @@ const GLANZPILLE = '<span class="pill glanz">✦ Glanz</span>';
 const card = (m, x = '') => `<div class="tcg ${x}${m.glanz ? ' gl' : ''}" style="${skin(m)}"><div class="tin"><div class="ttop"><b>${esc(m.name)}</b><span>Lv ${m.level}</span></div><div class="tart"><i class="num">${pad(m.nr)}</i>${sprite(m)}</div><div class="tags">${types(m)}${m.glanz ? GLANZPILLE : ''}<span class="pill">Stufe ${m.stage}</span></div><p>${esc(m.species) || 'Fakemon'} · ${dec(m.height)}\u00a0m · ${dec(m.weight)}\u00a0kg</p><i class="holo"></i></div></div>`;
 let insp = null;
 function inspect(m, x = {}) { Sound.cry(m); insp = { m, tab: 'dex', ...x }; drawInspect(); }
+const seltenText = m => { const { selten, fang } = seltenVon(m); return `${SELTENHEIT[selten].n}, ${SELTENHEIT[fang].schwer === 'normal' ? 'normal' : SELTENHEIT[fang].schwer} zu fangen`; };
 function drawInspect() {
   const { m, tab, foe, mode, trainer } = insp, a = analyze(m), shown = mode ? forMode(m, mode) : m, tabs = { dex: 'Steckbrief', fa: 'Fähigkeiten', at: 'Attacken', ba: 'Balancing' };
   const fam = byId(m.id) ? forms(m.family) : [m], P = insp.own && S.partners[m.family], locked = P && m.stage > P.stage;
@@ -1634,7 +1697,7 @@ function drawInspect() {
   const weak = {}; for (const t in TYPES) { const e = effect(t, m.types); if (e !== 1) (weak[e] ||= []).push(t); }
   const body = {
     dex: () => `<p class="desc">${esc(m.desc) || 'Noch kein Pokédex-Text.'}</p>
-      <dl><dt>Spezies</dt><dd>${esc(m.species) || '–'}</dd><dt>Größe</dt><dd>${dec(m.height)} m</dd><dt>Gewicht</dt><dd>${dec(m.weight)} kg</dd><dt>Stufe</dt><dd>${m.stage} (${STAGE[m.stage]})</dd><dt>Entwicklung</dt><dd>${m.stage === 3 ? 'Endstufe erreicht' : esc(m.evo) || 'Bedingung noch offen'}</dd></dl>
+      <dl><dt>Spezies</dt><dd>${esc(m.species) || '–'}</dd><dt>Größe</dt><dd>${dec(m.height)} m</dd><dt>Gewicht</dt><dd>${dec(m.weight)} kg</dd><dt>Stufe</dt><dd>${m.stage} (${STAGE[m.stage]})</dd><dt>Entwicklung</dt><dd>${m.stage === 3 ? 'Endstufe erreicht' : esc(m.evo) || 'Bedingung noch offen'}</dd>${m.family === FLO ? '' : `<dt>Seltenheit</dt><dd>${seltenText(m)}</dd>`}</dl>
       ${fam.length > 1 ? `<h3>Entwicklungsreihe</h3><div class="chain">${fam.map((r, i) => `${i ? `<span>${esc(fam[i - 1].evo) || '→'}</span>` : ''}<button type="button" class="${r.id === m.id ? 'cur' : ''}" data-act="own" data-arg="${r.id}">${sprite(insp.own ? imGlanz(r) : r)}<small>${esc(r.name)}</small></button>`).join('')}</div>${byId(m.id) ? btn('tree', 'Ganzen Stammbaum ansehen', m.family) : ''}` : ''}
       <h3>Schadensfaktoren gegen ${esc(m.name)}</h3><dl>${[4, 2, 0.5, 0.25, 0].filter(k => weak[k]).map(k => `<dt>×${dec(k)}</dt><dd>${weak[k].map(typeTag).join(' ')}</dd>`).join('')}</dl>`,
     fa: () => m.abilities.length ? m.abilities.map(q => `<div class="mv" style="${skin(m)}"><b>${esc(q.name)}</b><p>${esc(hookText(q))}</p>${hookWhen(q) ? `<p class="when">Bedingung: ${esc(hookWhen(q))}</p>` : ''}${q.note ? `<p class="muted">${esc(q.note)}</p>` : ''}</div>`).join('') : '<p>Keine Fähigkeit eingetragen.</p>',
@@ -1729,7 +1792,7 @@ const heimKarte = () => `<button type="button" class="card dexkarte" data-act="t
 function viewRoster() {
   const F = families(); if (!F.length) return welcome();
   return `<header class="top"><h1>Deine Fakemon</h1>${btn('new', `${icon('up')} Hochladen`, '', 'main small')}</header>${dexKarte()}${heimKarte()}${beutelKarte()}${inviteCard()}${givenCard() || askCard() || appCard() || `<div id="cloudcard">${cloudCard()}</div>`}
-  <div class="deck" id="deck">${F.map(hero).join('')}<button type="button" class="hero addhero" data-act="new"><span class="ring">${icon('up')}</span><b>Fakemon hochladen</b><span>Mit Bild, Pokédex und bis zu drei Stufen</span></button></div>
+  ${lochKarte()}<div class="deck" id="deck">${F.map(hero).join('')}<button type="button" class="hero addhero" data-act="new"><span class="ring">${icon('up')}</span><b>Fakemon hochladen</b><span>Mit Bild, Pokédex und bis zu drei Stufen</span></button></div>
   <div class="dots" id="dots">${[...F, ''].map((f, i) => `<button type="button" data-act="slide" data-arg="${i}" aria-label="${f ? esc(cur(f).name) : 'Neues Fakemon'}"></button>`).join('')}</div>
   ${wildCards()}<div class="btns foot">${btn('settings', 'Trainername und Online')}${btn('sound', 'Ton')}${btn('backup', 'Spielstand sichern')}${App.laeuft() ? '' : btn('app', 'Als App spielen')}</div>`;
 }
@@ -1832,7 +1895,7 @@ const quelle = d => [d.stage - 1, d.stage - 2, d.stage + 1, d.stage + 2].map(stu
 const stufenName = d => { const q = quelle(d), n = q && (str(q.name, 16) || stufenName(q)); return n ? `${n.replace(/ \d$/, '').slice(0, 13).trim()} ${d.stage}` : ''; };
 function neueStufe(f, n) {
   const alle = [...formsAny(f), ...(S.draft?.family === f ? reihe() : [])], q = alle.find(m => m.stage === n - 1) || alle[0];
-  return { ...blank(), family: f, nr: Math.max(0, ...S.roster.concat(W.wild, alle).map(m => m.nr)) + 1, stage: n, evo: n < 3 ? `ab Level ${n * 18}` : '', level: S.partners[f]?.level || 1, ...(q && !q.untyped ? { types: [...q.types], untyped: undefined } : {}) };
+  return { ...blank(), family: f, nr: Math.max(0, ...S.roster.concat(W.wild, alle).map(m => m.nr)) + 1, stage: n, evo: n < 3 ? `ab Level ${n * 18}` : '', level: S.partners[f]?.level || 1, ...(q ? { selten: q.selten, fang: q.fang } : {}), ...(q && !q.untyped ? { types: [...q.types], untyped: undefined } : {}) };
 }
 // Andere Stufe öffnen. Was in der bisherigen steht, bleibt im Entwurf
 function zuStufe(n) {
@@ -1852,6 +1915,14 @@ function fillDraft(d = S.draft) {
   } else if (!d.moves.length) { applyRole(d, l[Math.floor(r() * l.length)]); d.height = Math.round(3 + r() * 7) / 10; d.weight = Math.round(20 + r() * 130) / 10; d.abilities = [{ name: `${t}kraft`, note: '', hook: 'pinch', p: d.types[0] }]; suggest(d); }
   if (!d.species) d.species = `${t}-Fakemon`; store.set('fakemon.draft', S.draft);
 }
+// Wie oft und wie schwer: gerechnet mit dem Gebiet, in dem das Fakemon leben wird, und einem geschwächten Fakemon der ersten Stufe
+function seltenSatz(d) {
+  const { selten, fang } = seltenVon(d), S0 = SELTENHEIT, m = { ...normMon(d), stage: Math.min(...reihe().map(q => q.stage)) }, nass = istNass(m), z = nass ? 'see' : ortVon(m), l = wildGroups().filter(g => g.key !== `own/${d.family}` && !g.nachts && (nass ? imWasser(g, z) : imGras(g, z))), w = nass ? angelGewicht : grasGewicht;
+  const ich = w({ mine: true, forms: [m], rar: S0[selten].t }, z), n = (l.reduce((a, g) => a + w(g, z), 0) + ich) / ich, k = 1 / clamp({ 1: 0.85, 2: 0.6, 3: 0.4 }[m.stage] * 0.8 * S0[fang].f, 0.02, 0.95), jede = (x, e) => { const v = Math.round(x); return v < 2 ? `fast jede${e}` : `etwa jede${e} ${v}.`; };
+  return `Du triffst es ${S0[selten].oft}${d.untyped ? '' : `: ${jede(n, '')} Begegnung ${nass ? 'an der Angel' : `im Gebiet ${ZONES[z].n}`}`}. Es ist ${S0[fang].schwer} zu fangen: Geschwächt hält ${jede(k, 'r')} Fangball.`;
+}
+const seltenPick = fein => { const { selten, fang } = seltenVon(S.draft); return `<div class="seltpick" id="bselt"><div class="seltwahl" role="group" aria-label="Seltenheit">${SELTENHEIT.slice(1).map((q, i) => `<button type="button" class="selt s${i + 1}" data-act="selten" data-arg="${i + 1}" aria-pressed="${selten === i + 1}">${q.n}</button>`).join('')}</div><p class="muted">${seltenSatz(S.draft)}</p>${fein ? `<div class="grid"><label>So oft trifft man es<select id="b-selten">${opts(Object.fromEntries(SELTENHEIT.slice(1).map((q, i) => [i + 1, q.oft])), selten)}</select></label><label>So schwer zu fangen<select id="b-fang">${opts(Object.fromEntries(SELTENHEIT.slice(1).map((q, i) => [i + 1, q.schwer])), fang)}</select></label></div>` : ''}</div>`; };
+function setSelten(selten, fang) { for (const d of reihe()) Object.assign(d, { selten, fang }); touch(); const e = $('#bselt'); if (e) e.outerHTML = seltenPick(!S.draft.quick); }
 const typePick = () => `<div class="tpick">${Object.keys(TYPES).map(t => `<button type="button" class="type" style="${tcol(t)}" aria-pressed="${!S.draft.untyped && S.draft.types.includes(t)}" data-act="type" data-arg="${t}">${TYPES[t].n}</button>`).join('')}</div>`;
 function viewQuick() {
   const d = S.draft, da = formsAny(d.family).length > 0, q = quelle(d), auto = stufenName(d), weg = reihe().length > 1 && !leer(d);
@@ -1860,6 +1931,7 @@ function viewQuick() {
     <label class="drop" id="bpic" style="${skin(d)}">${picHtml()}<input type="file" id="b-file" accept="image/*"></label>
     ${bf('Name', 'name', `maxlength="16" autocomplete="off" placeholder="${auto ? `Ohne Eingabe: ${esc(auto)}` : 'Wie heißt es?'}"`)}
     <div class="stack"><b>Typ <span class="muted">(einer oder zwei)</span></b>${typePick()}</div>
+    ${d.family === FLO ? '' : `<div class="stack"><b>Seltenheit <span class="muted">(gilt für alle Stufen)</span></b>${seltenPick()}</div>`}
     ${d.img ? lookPick(d, !!rawFile) : ''}
     <p class="muted">${q ? 'Werte und Attacken übernimmt die App von der anderen Stufe und passt die Stärke an.' : 'Tippe oben auf Stufe 2 oder 3, wenn du gleich weitere Fotos hinzufügen willst. Das geht auch später. Werte und Attacken schlägt die App vor.'}</p>${weg ? btn('stufeWeg', `Stufe ${d.stage} weglassen`, '', 'ghost') : ''}
     <div class="live" id="live">${live()}</div></form>`;
@@ -1879,6 +1951,7 @@ const PANE = [
   () => { const d = S.draft; return `${stufenLeiste()}<label class="drop" id="bpic" style="${skin(d)}">${picHtml()}<input type="file" id="b-file" accept="image/*"></label>
     <section class="card">${bf('Name', 'name', 'maxlength="16" required')}${d.img ? `<div class="opts2">${lookPick(d, true)}${btn('noimg', 'Bild entfernen', '', 'ghost')}</div>` : ''}</section>`; },
   () => { const d = S.draft; return `<section class="card"><h2>Typ</h2><p class="muted">Wähle einen oder zwei Typen.</p>${typePick()}</section>
+    ${d.family === FLO || origin(d.family) ? '' : `<section class="card"><h2>Seltenheit</h2><p class="muted">Sie gilt für alle Stufen, auch bei anderen Spielern, wenn du es freilässt.</p>${seltenPick(true)}</section>`}
     <section class="card"><h2>Pokédex-Eintrag</h2><label>Beschreibung<textarea id="b-desc" data-f="desc" maxlength="280" rows="4" placeholder="Was macht dein Fakemon besonders?">${esc(d.desc)}</textarea></label><div class="grid">${bf('Nummer', 'nr', nu(0, 9999))}${bf('Spezies', 'species', 'maxlength="32" placeholder="z. B. Weinberg-Fakemon"')}${bf('Größe (m)', 'height', nu(0, 99, 0.1))}${bf('Gewicht (kg)', 'weight', nu(0, 9999, 0.1))}</div><details><summary>Fertigen Pokédex-Text einfügen</summary><p class="muted">Schreib oder kopier Zeilen wie „Typ: Pflanze/Boden“ oder „Größe: 1,6 m“. Die App füllt die Felder daraus.</p><textarea id="b-paste" rows="6" placeholder="Name: …&#10;Typ: …&#10;Größe: …&#10;Gewicht: …&#10;Beschreibung: …"></textarea>${btn('paste', 'Felder ausfüllen')}</details></section>`; },
   () => { const d = S.draft, n = isNew(), frei = [1, 2, 3].filter(x => x === d.stage || !stufe(x)); return `<section class="card"><h2>Entwicklung</h2><p class="muted">Eine Reihe hat bis zu drei Stufen mit eigenem Bild. Tippe auf eine Stufe, um ihr Bild hinzuzufügen oder zu ändern.</p>${stufenLeiste()}
     ${frei.length > 1 ? `<label>Dieses Bild ist<select id="b-stage">${frei.map(x => `<option value="${x}"${x === d.stage ? ' selected' : ''}>Stufe ${x}, ${STAGE[x]}</option>`).join('')}</select></label>` : ''}
@@ -1888,7 +1961,7 @@ const PANE = [
   () => `<section class="card" id="bmoves">${builderMoves()}</section>`,
   () => `<section class="card" id="babil">${builderAbil()}</section>`,
 ];
-const picHtml = () => S.draft.img ? `${sprite(S.draft, false, 'float')}<span class="dhint">${icon('up')} Anderes Bild</span>` : `<span class="ring">${icon('up')}</span><b>Bild auswählen</b><span>Foto, Zeichnung oder PNG. Einfarbiger Hintergrund wird entfernt.</span>`;
+const picHtml = () => S.draft.img ? `${sprite(S.draft, false, 'float')}${heil.get(S.draft.img) === false ? '<span class="dloch">Dieses Bild hat Löcher. Wähle es bitte noch einmal aus.</span>' : ''}<span class="dhint">${icon('up')} Anderes Bild</span>` : `<span class="ring">${icon('up')}</span><b>Bild auswählen</b><span>Foto, Zeichnung oder PNG. Einfarbiger Hintergrund wird entfernt, ein gemalter bleibt im Bild.</span>`;
 // Selbst erstellte Attacken stehen in den eigenen Fakemon, darum braucht die Sammlung keinen eigenen Speicher. Gleicher Name: die zuletzt angelegte zählt
 function eigeneAttacken() {
   const l = new Map(); for (const m of [...S.roster, ...W.wild, ...reihe()]) if (m.family !== FLO && !origin(m.family)) for (const x of m.moves) if (!M(x.name) && !['Neue Attacke', 'Attacke'].includes(x.name)) l.set(x.name, x);
@@ -1924,11 +1997,11 @@ function touch(part) {
   if (part === 'moves') put('#bmoves', builderMoves()); if (part === 'abil') put('#babil', builderAbil()); if (part === 'radar') put('#bradar', radar(S.draft));
 }
 function edit(m) { S.draft = structuredClone(m); S.step = 0; stepDir = 1; rawFile = null; rohe.clear(); builderMoves.open = -1; live.open = false; store.set('fakemon.draft', S.draft); closeSheet(); go('builder'); scrollTo(0, 0); }
-async function takeImage(file) { const d = S.draft; takeImage.busy = true; try { const r = await importImage(file, cutOn); if (S.draft !== d) return; rawFile = file; rohe.set(d.id, file); if (!d.img || d.filter === 'fertig') d.filter = 'orig'; d.img = r.img; if (cutOn && !r.cut) toast('Der Hintergrund ist nicht einfarbig, deshalb bleibt er im Bild.'); touch(); render(); anim($('#bpic .spr'), [{ transform: 'scale(.3) rotate(-14deg)', opacity: 0 }, { transform: 'scale(1.1) rotate(3deg)', opacity: 1, offset: 0.65 }, { transform: 'none' }], { duration: 650 }); } catch (e) { toast(e.message); } finally { takeImage.busy = false; } }
+async function takeImage(file) { const d = S.draft; takeImage.busy = true; try { const r = await importImage(file, cutOn); if (S.draft !== d) return; rawFile = file; rohe.set(d.id, file); if (!d.img || d.filter === 'fertig') d.filter = 'orig'; d.img = r.img; if (cutOn && !r.cut) toast('Der Hintergrund ist nicht einfarbig. Dein Bild bleibt deshalb ganz, mit Hintergrund.'); touch(); render(); anim($('#bpic .spr'), [{ transform: 'scale(.3) rotate(-14deg)', opacity: 0 }, { transform: 'scale(1.1) rotate(3deg)', opacity: 1, offset: 0.65 }, { transform: 'none' }], { duration: 650 }); } catch (e) { toast(e.message); } finally { takeImage.busy = false; } }
 // Hat die Stufe schon ein Bild, fragt die App erst nach, damit ein Foto für die nächste Stufe nicht das vorhandene ersetzt
 let foto = null;
 function neuesFoto(file) {
-  const d = S.draft, frei = [1, 2, 3].filter(n => n !== d.stage && !(stufe(n) && (stufe(n).img || !stufe(n).quick))); if (!(d.img || !d.quick) || !frei.length) return takeImage(file);
+  const d = S.draft, frei = [1, 2, 3].filter(n => n !== d.stage && !(stufe(n) && (stufe(n).img || !stufe(n).quick))); if (!(d.img || !d.quick) || !frei.length || heil.get(d.img) === false) return takeImage(file); // ein durchlöchertes Bild ersetzt das neue ohne Rückfrage
   if (foto) URL.revokeObjectURL(foto.url); foto = { file, url: URL.createObjectURL(file) }; $('#b-file').value = '';
   openSheet(`${head('Wofür ist das Foto?')}<img class="fotowahl" src="${foto.url}" alt="Gewähltes Foto"><div class="stapel">${frei.sort((a, b) => (a < d.stage) - (b < d.stage) || a - b).map((n, i) => btn('fotoFuer', `Für Stufe ${n}`, n, i ? '' : 'main')).join('')}${btn('fotoFuer', `Bild von Stufe ${d.stage} ersetzen`, d.stage, 'ghost')}</div>`, 'small');
 }
@@ -1950,7 +2023,7 @@ function readDex(text) {
   return hit;
 }
 function onBuilder(e) {
-  const t = e.target, d = S.draft; if (!d) return; if (t.id === 'b-stage') return ACT.setstage(t.value);
+  const t = e.target, d = S.draft; if (!d) return; if (t.id === 'b-stage') return ACT.setstage(t.value); if (t.id === 'b-selten' || t.id === 'b-fang') { const id = t.id; setSelten(+$('#b-selten').value, +$('#b-fang').value); return $(`#${id}`)?.focus({ preventScroll: true }); }
   if (t.id === 'b-cut') { cutOn = t.checked; if (rawFile) takeImage(rawFile); }
   else if (t.dataset.f) { const k = t.dataset.f, v = t.value; if (['nr', 'height', 'weight', 'level'].includes(k)) { if (v !== '') d[k] = +v; } else d[k] = v; touch(); if (k === 'filter') { render(); $('#b-filter')?.focus({ preventScroll: true }); } }
   else if (t.dataset.stat) { const s = t.dataset.stat; if (t.value === '') return; d.base[s] = clamp(+t.value, 1, 255); (t.type === 'range' ? $(`#bn-${s}`) : $(`#b-${s}`)).value = d.base[s]; touch('radar'); }
@@ -2008,7 +2081,7 @@ function drawHud(v) {
     }
     m.classList.toggle('under', x.hidden); m.classList.toggle('faint', x.hp <= 0); const pp = S.pup?.[id]; if (pp) { pp.state = x.status; pp.mood = ['schlaf', 'frost'].includes(x.status) ? x.status : x.hp / b.max < 0.25 ? 'matt' : ''; }
     const boosts = Object.entries(x.boost).filter(([, n]) => n).map(([q, n]) => `<span class="pill ${n > 0 ? 'plus' : 'minus'}">${STATS[q]} ${n > 0 ? '+' : '−'}${Math.abs(n)}</span>`).join('');
-    if (h.dataset.key !== key) { h.dataset.key = key; h.innerHTML = `<span class="hn"><b>${esc(b.mon.name)}</b><span>Lv ${b.mon.level}</span></span><span class="hp"><i class="lag" style="width:${pc}%"></i><i class="bar" style="width:${pc}%"></i></span><span class="hpn"></span><span class="tags">${types(b.mon)}<i class="st"></i><span class="bo"></span></span>`; }
+    if (h.dataset.key !== key) { h.dataset.key = key; h.innerHTML = `<span class="hn"><b>${esc(b.mon.name)}</b><span>Lv ${b.mon.level}</span></span><span class="hp"><i class="lag" style="width:${pc}%"></i><i class="bar" style="width:${pc}%"></i></span><span class="hpn"></span><span class="tags">${types(b.mon)}${id === 'foe' && S.battle?.src?.world?.wild ? seltenTag(b.mon) : ''}<i class="st"></i><span class="bo"></span></span>`; }
     $('.bar', h).style.width = $('.lag', h).style.width = `${pc}%`; $('.bar', h).className = `bar ${pc > 50 ? '' : pc > 20 ? 'mid' : 'low'}`;
     $('.hpn', h).textContent = `${x.hp} / ${b.max} KP${teams[i].length > 1 ? ` · Team ${teams[i].filter((q, j) => (j === k ? x.hp : q.hp) > 0).length}/${teams[i].length}` : ''}`;
     const st = $('.st', h); st.className = `st ${x.status}`; st.textContent = x.status ? STATUS_TAG[x.status] : ''; st.title = x.status ? STATUS[x.status] : ''; $('.bo', h).innerHTML = boosts;
@@ -2035,7 +2108,7 @@ function drawPanel() {
   }
   if (B.busy) { p.innerHTML = `<p class="hint">${B.waiting ? 'Deine Wahl steht. Warte auf den Gegner …' : 'Tippe auf das Textfeld, um weiterzuspringen.'}</p>${B.waiting ? `<div class="btns">${B.gone ? btn('claim', 'Sieg beanspruchen', '', 'main') : ''}${btn('forfeit', 'Aufgeben', '', 'ghost')}</div>` : ''}`; return; }
   const L = legal(s, i), rep = s.phase === 'replace', sw = L.filter(a => a.t === 'switch');
-  setSay(!rep && B.panel === 'moves' && B.src?.world?.wild && s.turn === 1 && act(s, 1 - i).mon.glanz ? `${esc(act(s, 1 - i).mon.name)} trägt eine seltene Farbe!` : rep ? 'Wen schickst du als Nächstes?' : B.panel === 'switch' ? 'Wen wechselst du ein? Es kostet eine Runde, bringt aber EP.' : `Was soll ${esc(me.mon.name)} tun?`);
+  setSay(!rep && B.panel === 'moves' && B.src?.world?.wild && s.turn === 1 && act(s, 1 - i).mon.glanz ? `${esc(act(s, 1 - i).mon.name)} trägt eine seltene Farbe!` : !rep && B.panel === 'moves' && B.src?.world?.wild && s.turn === 1 && seltenVon(act(s, 1 - i).mon).selten > 3 ? `${SELTENHEIT[seltenVon(act(s, 1 - i).mon).selten].n}! ${esc(act(s, 1 - i).mon.name)} triffst du ${SELTENHEIT[seltenVon(act(s, 1 - i).mon).selten].oft === 'selten' ? 'nicht oft' : 'fast nie'}.` : rep ? 'Wen schickst du als Nächstes?' : B.panel === 'switch' ? 'Wen wechselst du ein? Es kostet eine Runde, bringt aber EP.' : `Was soll ${esc(me.mon.name)} tun?`);
   const status = B.gone ? '<p class="hint">Dein Gegner ist gerade nicht verbunden.</p>' : '';
   if (rep || B.panel === 'switch') { p.innerHTML = `${status}<div class="swap">${s.teams[i].map((b, k) => `<button type="button" class="tile" data-act="switch" data-arg="${k}"${sw.some(a => a.i === k) ? '' : ' disabled'}>${sprite(b.mon)}<span><b>${esc(b.mon.name)}</b><small>${b.hp}/${b.max} KP${b.status ? ` · ${STATUS[b.status]}` : ''}${k === s.active[i] ? ' · im Kampf' : ''}</small></span></button>`).join('')}</div>${rep ? '' : `<div class="btns">${btn('back', 'Zurück')}</div>`}`; return; }
   if (B.panel.startsWith('tasche')) { p.innerHTML = taschenPanel(B); return; }
@@ -2392,7 +2465,8 @@ const ACT = {
   // Hochladen
   more: () => { fillDraft(); S.step = 1; stepDir = 1; render(); scrollTo(0, 0); }, step: i => { stepDir = +i > S.step ? 1 : -1; S.step = clamp(+i, 0, STEPS.length - 1); if (S.step === 4 && !S.draft.moves.length) suggest(); render(); scrollTo(0, 0); }, discard: () => { const weg = () => { S.draft = null; store.del('fakemon.draft'); go('roster'); }, n = reihe().filter(d => d.quick && d.img).length; if (n) ask('Entwurf verwerfen?', n > 1 ? `${n} Bilder sind noch nicht gespeichert.` : 'Das Bild ist noch nicht gespeichert.', 'Verwerfen', weg); else weg(); }, noimg: () => { S.draft.img = ''; rawFile = null; touch(); render(); }, why: () => { live.open = !live.open; $('#live').innerHTML = live(); },
   paste: () => { const l = readDex($('#b-paste').value); touch(); render(); toast(l.length ? `Übernommen: ${l.join(', ')}.` : 'Keine Zeile im Format „Feld: Wert“ gefunden.'); },
-  type: t => { const d = S.draft, i = d.types.indexOf(t); if (d.untyped) { delete d.untyped; d.types = [t]; } else if (i >= 0) { if (d.types.length > 1) d.types.splice(i, 1); } else { if (d.types.length > 1) d.types.shift(); d.types.push(t); } touch(); document.querySelectorAll('.tpick .type').forEach(b => b.setAttribute('aria-pressed', d.types.includes(b.dataset.arg))); $('#bpic')?.setAttribute('style', skin(d)); const b = $('#bpic .spr'); if (b && d.img) b.outerHTML = sprite(d, false, 'float'); },
+  selten: n => setSelten(+n, +n),
+  type: t => { const d = S.draft, i = d.types.indexOf(t); if (d.untyped) { delete d.untyped; d.types = [t]; } else if (i >= 0) { if (d.types.length > 1) d.types.splice(i, 1); } else { if (d.types.length > 1) d.types.shift(); d.types.push(t); } touch(); document.querySelectorAll('.tpick .type').forEach(b => b.setAttribute('aria-pressed', d.types.includes(b.dataset.arg))); $('#bpic')?.setAttribute('style', skin(d)); if ($('#bselt')) $('#bselt').outerHTML = seltenPick(!d.quick); const b = $('#bpic .spr'); if (b && d.img) b.outerHTML = sprite(d, false, 'float'); },
   setstage: s => { S.draft.stage = +s; if (+s === 3) S.draft.evo = ''; else if (!S.draft.evo || /^ab Level (16|18|36)$/.test(S.draft.evo)) S.draft.evo = `ab Level ${s * 18}`; touch(); render(); },
   role: r => { const d = S.draft; applyRole(d, r); Object.keys(STATS).forEach(s => { $(`#b-${s}`).value = $(`#bn-${s}`).value = d.base[s]; }); touch('radar'); },
   fit: () => { const d = S.draft, [lo, hi] = BUDGET[d.stage], n = bst(d), g = n > hi ? hi : n < lo ? lo : 0; if (!g) return toast('Die Werte liegen schon im Budget.'); for (const s in STATS) d.base[s] = clamp(Math.floor(d.base[s] * g / n), 1, 255); const o = Object.keys(STATS); for (let i = 0; bst(d) < g; i++) d.base[o[i % 6]]++; touch(); render(); },
@@ -2419,6 +2493,7 @@ const FORMS = {
       const m = normMon(d), i = alle.findIndex(x => x.id === m.id); if (!activeMoves(m).length && m.moves.length) m.moves.slice(0, 4).forEach(x => { x.on = true; });
       if (neu) m.level = 1; if (i < 0) { alle.push(m); frisch.push(m); } else alle[i] = m;
     }
+    const { selten, fang } = normMon(S.draft); for (const m of alle) if (m.family === f) Object.assign(m, { selten, fang });
     if (neu) { // Ohne Attacke auf Level 1 wäre der erste Kampf nicht zu schaffen: die früheste vorziehen
       const m = alle.filter(x => x.family === f).sort((a, b) => a.stage - b.stage)[0], first = [...m.moves].sort((a, b) => (a.lvl || 101) - (b.lvl || 101))[0]; if (first && first.lvl !== 1) { first.lvl = 1; toast(`${first.name} ist jetzt schon ab Level 1 dabei.`); }
       if (!wild) S.partners[f] = start(m.id, m.stage);
@@ -2784,7 +2859,7 @@ function wildGroups() {
   W.wild.forEach(m => add(`own/${m.family}`, m, { mine: true, by: '' }));
   Online.community.forEach(c => { if (!Online.mine(c.uid)) add(`${c.uid}/${c.mon.family}`, c.mon, { by: c.trainer }); });
   COMMUNITY.forEach(c => add(`demo/${c.mon.family}`, normMon(c.mon), { by: c.trainer, demo: true, nachts: NACHTS[c.mon.family] }));
-  return [...G.values()].map(g => { g.forms.sort((a, b) => a.stage - b.stage); return { ...g, zone: (g.mine ? ortVon : habitat)(g.forms[0]), nass: istNass(g.forms[0]), got: own(W.caught, g.key) }; });
+  return [...G.values()].map(g => { g.forms.sort((a, b) => a.stage - b.stage); return { ...g, zone: (g.mine ? ortVon : habitat)(g.forms[0]), nass: istNass(g.forms[0]), got: own(W.caught, g.key), rar: SELTENHEIT[seltenVon(g.forms[0]).selten].t }; });
 }
 // Wer lebt im hohen Gras von z? Wasser-Fakemon nie, die beißen nur an der Angel. gast = Reihen, die sich dort auch wohlfühlen
 const imGras = (g, z) => { const Z = ZONES[z]; return !g.nass && (g.nachts ? g.nachts.includes(z) : Z.wer ? !g.mine && g.forms[0].types.some(t => Z.wer.includes(t)) : g.zone === z || (!!g.demo && !!Z.gast?.includes(g.forms[0].family))); };
@@ -2792,15 +2867,16 @@ const imWasser = (g, z) => g.nass && (!g.demo || !!FISCH[g.forms[0].family]?.inc
 const topLevel = () => Math.max(1, ...team().map(m => m.level));
 const levelIn = z => { const [lo, hi] = ZONES[z].lv || ZONES[z].wasser || [2, 8]; return clamp(topLevel() + Math.round(rand(-2.4, 1.4)), lo, hi); };
 function formAt(forms, level) { let f = forms[0]; for (const n of forms.slice(1)) { const need = evoLevel(f) || n.stage * 16; if (level >= need) f = n; else break; } return f; }
+const grasGewicht = (g, z) => (g.mine ? (g.rar < 1 ? 2 : 6) : g.zone !== z && !ZONES[z].wer ? 0.5 : g.nachts ? 1.6 : g.demo ? 1 : 3) * g.rar * (g.got ? 0.3 : 1), angelGewicht = (g, z) => (g.mine ? (g.rar < 1 ? 2 : 6) : !g.demo ? 2 : FISCH[g.forms[0].family][0] === z ? 3 : 1.4) * g.rar * (g.got ? 0.5 : 1);
 function pickWild(z, skip = []) {
   const nacht = istNacht(), all = wildGroups().filter(g => !g.nass && !skip.includes(g.key) && (!g.nachts || nacht)), here = all.filter(g => imGras(g, z)), l = here.length ? here : all.filter(g => g.demo && !g.nachts && (g.forms[0].stage === 1 || ZONES[z].lv[1] > 15)); if (!l.length) return null;
-  const w = l.map(g => (g.mine ? 6 : g.zone !== z && !ZONES[z].wer ? 0.5 : g.nachts ? (g.forms[0].stage > 1 ? 0.7 : 1.6) : g.demo ? 1 : 3) * (g.got ? 0.3 : 1)); let r = Math.random() * w.reduce((a, b) => a + b, 0); const g = l[w.findIndex(x => (r -= x) < 0)] || l[0];
+  const w = l.map(g => grasGewicht(g, z)), alt = skip.length ? wildGroups().filter(g => g.rar >= 1 && skip.includes(g.key)).reduce((a, g) => a + grasGewicht(g, z), 0) : 0, neu = l.reduce((a, g, i) => a + (g.rar < 1 ? 0 : w[i]), 0); if (alt) l.forEach((g, i) => { if (g.rar < 1) w[i] *= neu / (neu + alt); }); if (!w.some(x => x > 0)) return null; let r = Math.random() * w.reduce((a, b) => a + b, 0); const g = l[w.findIndex(x => (r -= x) < 0)] || l[0];
   const level = g.mine ? 1 : levelIn(z); return { key: g.key, by: g.by, mine: g.mine, got: g.got, mon: funkelt(atLevel(formAt(g.forms, level), level)) };
 }
 // Was an der Angel beißt. Der allererste Fisch ist ein Karpfino oder ein eigenes Fakemon, das noch niemand gefangen hat
 function pickFisch(z) {
-  const all = wildGroups().filter(g => g.nass), erst = !hat('fisch'), l = erst ? [all.find(g => g.mine) || all.find(g => g.key === 'demo/karpfino')] : all.filter(g => imWasser(g, z)); if (!l[0]) return null;
-  const w = l.map(g => (g.mine ? 6 : !g.demo ? 2 : g.forms[0].stage > 1 ? 0.35 : FISCH[g.forms[0].family][0] === z ? 3 : 1.4) * (g.got ? 0.5 : 1)); let r = Math.random() * w.reduce((a, b) => a + b, 0); const g = l[w.findIndex(x => (r -= x) < 0)] || l[0];
+  const all = wildGroups().filter(g => g.nass), erst = !hat('fisch'), l = erst ? [all.find(g => g.mine && g.rar >= 1) || all.find(g => g.key === 'demo/karpfino')] : all.filter(g => imWasser(g, z)); if (!l[0]) return null;
+  const w = l.map(g => angelGewicht(g, z)); let r = Math.random() * w.reduce((a, b) => a + b, 0); const g = l[w.findIndex(x => (r -= x) < 0)] || l[0];
   const level = g.mine ? 1 : levelIn(z); return { key: g.key, by: g.by, mine: g.mine, got: g.got, mon: funkelt(atLevel(formAt(g.forms, level), level)) };
 }
 // Eines von 64 wilden Fakemon trägt die seltene Farbe, mit dem Glanzamulett eines von 32
@@ -2934,8 +3010,8 @@ function buyItem(k) {
   W.coins -= it.c; W.items[k]++; saveW(); Sound.fx('coin'); navigator.vibrate?.(20); const y = $('#sheet').scrollTop; shopSheet(); $('#sheet').scrollTop = y; drawWHud(); toast(it.teilt ? 'EP-Teiler gekauft. Einsetzen kannst du ihn in deinem Beutel.' : `${it.n} gekauft. Du hast jetzt ${W.items[k]}.`);
 }
 
-// Fangchance: weniger KP und ein Statusproblem helfen, höhere Stufen und Level wehren sich stärker
-function catchChance(b, mine) { return clamp({ 1: 0.85, 2: 0.6, 3: 0.4 }[b.mon.stage] * (1 - 0.75 * b.hp / b.max) * (['schlaf', 'frost'].includes(b.status) ? 1.6 : b.status ? 1.3 : 1) * (1 - b.mon.level / 220) * (mine ? 1.3 : 1), 0.05, 0.95); }
+// Fangchance: weniger KP und ein Statusproblem helfen, höhere Stufen, Level und seltene Fakemon wehren sich stärker
+function catchChance(b, mine) { return clamp({ 1: 0.85, 2: 0.6, 3: 0.4 }[b.mon.stage] * (1 - 0.75 * b.hp / b.max) * (['schlaf', 'frost'].includes(b.status) ? 1.6 : b.status ? 1.3 : 1) * (1 - b.mon.level / 220) * (mine ? 1.3 : 1) * SELTENHEIT[seltenVon(b.mon).fang].f, 0.02, 0.95); }
 async function throwBall() {
   const B = S.battle, w = B?.src?.world?.wild; if (!w || B.busy || B.over || B.state.phase !== 'choose') return;
   const neu = glanzNeu({ ...w, mon: act(B.state, 1).mon }); if (w.got && !neu) return toast('Dieses Fakemon hast du schon gefangen.'); if (W.balls < 1) return toast('Keine Fangbälle mehr. Im Laden kaufst du neue.');
@@ -3109,8 +3185,8 @@ function banner(t, x) { const e = $('#wzone'); if (!e) return; e.innerHTML = `<b
 function spawn(n) {
   if (W.tour < 2) { if (W.roam.length) return; n = 1; }
   const [x0, y0, x1, y1] = ZONES[W.zone].r, spots = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (tileAt(x, y) === 'G' && Math.abs(x - W.P.x) + Math.abs(y - W.P.y) > 3 && !roamAt(x, y)) spots.push([x, y]);
-  const mine = wildGroups().filter(g => g.mine && !g.nass && g.zone === W.zone).map(g => ({ key: g.key, by: '', mine: true, got: false, mon: funkelt(atLevel(g.forms[0], 1)) })), near = p => Math.abs(p[0] - W.P.x) + Math.abs(p[1] - W.P.y) + Math.random() * 14;
-  for (let i = 0; i < n && spots.length; i++) { const w = W.tour < 2 ? tourWild() : mine.find(q => !W.roam.some(r => r.w.key === q.key)) || pickWild(W.zone, W.roam.map(r => r.w.key)); if (!w) return; const p = spots.splice(spots.indexOf([...spots].sort((a, b) => near(a) - near(b))[0]), 1)[0]; W.roam.push({ w, x: p[0], y: p[1], px: p[0], py: p[1], next: performance.now() + rand(600, 2200), flip: 1 }); if (w.mon.glanz) setTimeout(() => { if (route() === 'welt' && !fighting()) { Sound.fx('glanz'); toast('Im hohen Gras funkelt etwas …'); } }, 1500); }
+  const mine = wildGroups().filter(g => g.mine && !g.nass && g.zone === W.zone && g.rar >= 1).map(g => ({ key: g.key, by: '', mine: true, got: false, mon: funkelt(atLevel(g.forms[0], 1)) })), near = p => Math.abs(p[0] - W.P.x) + Math.abs(p[1] - W.P.y) + Math.random() * 14;
+  for (let i = 0; i < n && spots.length; i++) { const w = W.tour < 2 ? tourWild() : mine.find(q => !W.roam.some(r => r.w.key === q.key)) || pickWild(W.zone, W.roam.map(r => r.w.key)); if (!w) return; const p = spots.splice(spots.indexOf([...spots].sort((a, b) => near(a) - near(b))[0]), 1)[0]; W.roam.push({ w, x: p[0], y: p[1], px: p[0], py: p[1], next: performance.now() + rand(600, 2200), flip: 1 }); if (w.mon.glanz) setTimeout(() => { if (route() === 'welt' && !fighting()) { Sound.fx('glanz'); toast('Im hohen Gras funkelt etwas …'); } }, 1500); else if (seltenVon(w.mon).selten > 3 && !w.got) setTimeout(() => { if (route() === 'welt' && !fighting()) { Sound.fx('glanz'); toast(seltenVon(w.mon).selten > 4 ? 'Im hohen Gras bewegt sich etwas Legendäres!' : 'Im hohen Gras bewegt sich etwas sehr Seltenes.'); } }, 1500); }
 }
 function roamStep(now) {
   for (const r of W.roam) {
@@ -3219,7 +3295,7 @@ function nextGoal() {
   if (!W.balls) return W.coins < PACKS[0][1] ? { t: 'Münzen verdienen', s: `Besiege wilde Fakemon, ${ZONES[train].n}`, z: train } : { t: 'Fangbälle kaufen', s: `Laden in ${hausOrt(shop())}`, h: shop() };
   const angel = angelZiel(top); if (angel) return angel;
   const mission = missionsZiel(); if (mission) return mission;
-  const mine = W.wild.find(m => !istNass(m) && ZONES[ortVon(m)].lv[0] <= top + 3); if (mine) return { t: `${mine.name} fangen`, s: ZONES[ortVon(mine)].n, z: ortVon(mine) };
+  const mine = W.wild.find(m => !istNass(m) && seltenVon(m).selten < 4 && ZONES[ortVon(m)].lv[0] <= top + 3); if (mine) return { t: `${mine.name} fangen`, s: ZONES[ortVon(mine)].n, z: ortVon(mine) };
   if (families().length < 2) return { t: 'Zweites Fakemon fangen', s: `Hohes Gras, ${ZONES[train].n}`, z: train };
   const k = nextGym(); if (!k) return { t: 'Du bist Champion!', s: 'Jeder Arenaleiter nimmt täglich eine Revanche an' };
   const g = GYMS[k], need = Math.max(...g.team.map(t => t[1])) - 2; if (top < need) return { t: `Bis Level ${need} trainieren`, s: `Hohes Gras, ${ZONES[train].n}. Danach wartet ${g.who}`, z: train };
@@ -4249,7 +4325,7 @@ async function storyDanach(B) {
 }
 
 // ── Dialoge der Welt ──
-function helpWelt() { openSheet(`${head('So geht’s')}<div class="hilfe"><details name="hilfe" open><summary>Laufen und ansprechen</summary><ul class="notes"><li>Zieh am Steuerkreuz oder tippe auf ein Ziel. Leicht gezogen gehst du langsamer.</li><li>Mit A sprichst du Leute an. Ein „!“ über dem Kopf heißt: Hier gibt es etwas zu tun.</li><li>Oben steht dein nächstes Ziel. Tippe darauf, dann läufst du hin.</li><li>Auf der Karte reist du mit einem Tipp an jeden Ort, an dem du schon warst.</li></ul></details><details name="hilfe"><summary>Fangen</summary><ul class="notes"><li>Im hohen Gras leben Fakemon. Schwäche sie zuerst, dann wirf einen Fangball. Besiegte lassen sich nicht mehr fangen.</li><li>Wasser-Fakemon beißen nur an der Angel. Die bekommst du von Hein am Spiegelsee. Stell dich ans Ufer und drück A. Taucht der Schwimmer unter, drück noch einmal.</li><li>Manche sind nur nachts wach, von 20 bis 6 Uhr.</li><li>Eines von 64 funkelt und trägt eine seltene Farbe.</li></ul></details><details name="hilfe"><summary>Kämpfen und stärker werden</summary><ul class="notes"><li>EP bekommt nur, wer im Kampf war. Wechselst du, lernen beide.</li><li>Mit einem EP-Teiler aus dem Beutel lernt zehn Kämpfe lang das ganze Team mit. Wer zusieht, bekommt die Hälfte.</li><li>Trainer, Arenen und Missionen bringen viel mehr EP als wilde Fakemon.</li><li>Der Knopf 1× im Kampf macht Kämpfe doppelt so schnell.</li><li>Grüne Namen sind Spieler, die gerade online sind. Tippe sie an und fordere sie heraus.</li></ul></details><details name="hilfe"><summary>Heilen</summary><ul class="notes"><li>Die Heilstationen in Startheim und Muschelhafen machen alle wieder fit.</li><li>Unterwegs und im Kampf helfen Tränke und Beeren aus dem Beutel. Er liegt über dem A-Knopf.</li><li>Eine Niederlage kostet ein Fünftel deiner Münzen, höchstens 300.</li></ul></details><details name="hilfe"><summary>Orden und Missionen</summary><ul class="notes"><li>Rund um Startheim stehen sechs Arenen. Mit allen sechs Orden öffnet sich die Liga im Norden.</li><li>Östlich vom Spiegelsee führen acht Missionen durch sieben neue Gebiete. Die erste gibt dir Lotsin Ebba.</li><li>Versperrte Wege öffnen sich mit dem passenden Orden oder der passenden Mission.</li><li>Was gerade offen ist, steht unter „Aufgaben“.</li></ul></details><details name="hilfe"><summary>Team, Münzen und Schätze</summary><ul class="notes"><li>Bis zu sechs Fakemon begleiten dich. Alle anderen wohnen im Heim in Startheim und Muschelhafen.</li><li>Jeder Sieg bringt Münzen. Im Laden gibt es dafür Bälle, Tränke, Beeren und EP-Teiler.</li><li>Truhen öffnest du, indem du dagegen läufst. Es gibt drei geheime Orte.</li><li>Für gefangene Arten bekommst du Belohnungen. Der Pokédex steht unter „Fakemon“.</li></ul></details></div><div class="btns">${btn('close', 'Alles klar', '', 'main')}</div>`); }
+function helpWelt() { openSheet(`${head('So geht’s')}<div class="hilfe"><details name="hilfe" open><summary>Laufen und ansprechen</summary><ul class="notes"><li>Zieh am Steuerkreuz oder tippe auf ein Ziel. Leicht gezogen gehst du langsamer.</li><li>Mit A sprichst du Leute an. Ein „!“ über dem Kopf heißt: Hier gibt es etwas zu tun.</li><li>Oben steht dein nächstes Ziel. Tippe darauf, dann läufst du hin.</li><li>Auf der Karte reist du mit einem Tipp an jeden Ort, an dem du schon warst.</li></ul></details><details name="hilfe"><summary>Fangen</summary><ul class="notes"><li>Im hohen Gras leben Fakemon. Schwäche sie zuerst, dann wirf einen Fangball. Besiegte lassen sich nicht mehr fangen.</li><li>Wasser-Fakemon beißen nur an der Angel. Die bekommst du von Hein am Spiegelsee. Stell dich ans Ufer und drück A. Taucht der Schwimmer unter, drück noch einmal.</li><li>Seltene Fakemon triffst du weniger oft, und sie brechen leichter aus. Beim Erstellen legst du die Seltenheit selbst fest.</li><li>Manche sind nur nachts wach, von 20 bis 6 Uhr.</li><li>Eines von 64 funkelt und trägt eine seltene Farbe.</li></ul></details><details name="hilfe"><summary>Kämpfen und stärker werden</summary><ul class="notes"><li>EP bekommt nur, wer im Kampf war. Wechselst du, lernen beide.</li><li>Mit einem EP-Teiler aus dem Beutel lernt zehn Kämpfe lang das ganze Team mit. Wer zusieht, bekommt die Hälfte.</li><li>Trainer, Arenen und Missionen bringen viel mehr EP als wilde Fakemon.</li><li>Der Knopf 1× im Kampf macht Kämpfe doppelt so schnell.</li><li>Grüne Namen sind Spieler, die gerade online sind. Tippe sie an und fordere sie heraus.</li></ul></details><details name="hilfe"><summary>Heilen</summary><ul class="notes"><li>Die Heilstationen in Startheim und Muschelhafen machen alle wieder fit.</li><li>Unterwegs und im Kampf helfen Tränke und Beeren aus dem Beutel. Er liegt über dem A-Knopf.</li><li>Eine Niederlage kostet ein Fünftel deiner Münzen, höchstens 300.</li></ul></details><details name="hilfe"><summary>Orden und Missionen</summary><ul class="notes"><li>Rund um Startheim stehen sechs Arenen. Mit allen sechs Orden öffnet sich die Liga im Norden.</li><li>Östlich vom Spiegelsee führen acht Missionen durch sieben neue Gebiete. Die erste gibt dir Lotsin Ebba.</li><li>Versperrte Wege öffnen sich mit dem passenden Orden oder der passenden Mission.</li><li>Was gerade offen ist, steht unter „Aufgaben“.</li></ul></details><details name="hilfe"><summary>Team, Münzen und Schätze</summary><ul class="notes"><li>Bis zu sechs Fakemon begleiten dich. Alle anderen wohnen im Heim in Startheim und Muschelhafen.</li><li>Jeder Sieg bringt Münzen. Im Laden gibt es dafür Bälle, Tränke, Beeren und EP-Teiler.</li><li>Truhen öffnest du, indem du dagegen läufst. Es gibt drei geheime Orte.</li><li>Für gefangene Arten bekommst du Belohnungen. Der Pokédex steht unter „Fakemon“.</li></ul></details></div><div class="btns">${btn('close', 'Alles klar', '', 'main')}</div>`); }
 const KP = 16; // Bildpunkte je Feld auf der Karte
 function mapSheet() {
   const G = wildGroups(); openSheet(`${head('Karte')}<div class="karte" id="karte"><canvas id="mini" width="${MW * KP}" height="${KH * KP}" role="img" aria-label="Übersicht der Welt mit deinem Standort"></canvas></div><p class="muted">Tippe auf einen Ort, an dem du schon warst, dann reist du sofort hin.</p>${W.orte.filter(z => z !== W.zone && reisbar(z)).length ? `<h3>Schnellreise</h3><div class="btns reise">${Object.keys(ZONES).filter(z => z !== W.zone && reisbar(z)).map(z => btn('reise', ZONES[z].n, z, 'small')).join('')}</div>` : ''}<h3>Gebiete</h3><div class="zlist gebiete">${GEBIETE.map(k => { const z = ZONES[k], T = TRUHEN.filter(t => t.z === k); const l = G.filter(g => imGras(g, k)), mine = l.filter(g => g.mine), got = l.filter(g => g.got).length, F = G.filter(g => g.demo && imWasser(g, k)); return `<details${k === W.zone ? ' open' : ''}><summary><b>${z.n}</b><span>${offenes(k) ? `Level ${z.lv.join('–')}` : icon('lock')}</span></summary><div class="tags">${(z.t || z.wer).map(typeTag).join('')}</div>${own(GYMS, k) ? `<p class="muted">Arena: ${GYMS[k].who}, ${GYMS[k].badge}${W.badges[k] ? ' gewonnen' : ` (Level ${Math.max(...GYMS[k].team.map(q => q[1]))})`}</p>` : ''}<p class="muted">${got} von ${l.length} gefangen${mine.length ? `. Hier wartet: <b>${mine.map(g => esc(g.forms[0].name)).join(', ')}</b>` : ''}</p>${F.length ? `<p class="muted">An der Angel: ${F.map(g => W.dex[g.forms[0].art] ? esc(g.forms[0].name) : '???').join(', ')}</p>` : ''}<p class="muted">${offenes(k) ? `${T.filter(t => hat(t.id)).length} von ${T.length} Truhen geöffnet` : SPERREN[ZUGANG[k]].kurz}</p></details>`; }).join('')}<div><div class="row"><b>Geheime Orte</b><span>${Object.keys(PLAETZE).filter(hat).length} von 3</span></div><p class="muted">${Object.keys(PLAETZE).filter(hat).map(k => { const T = TRUHEN.filter(t => t.z === k); return `${PLAETZE[k]}${T.length ? ` (${T.filter(t => hat(t.id)).length} von ${T.length} Truhen)` : ''}`; }).join(', ') || 'Noch keiner entdeckt. Die Leute in der Welt wissen mehr.'}</p></div></div><div class="btns">${btn('aufgaben', 'Aufgaben ansehen')}${btn('whelp', 'So geht’s')}</div>`);
@@ -4282,10 +4358,10 @@ const freeBtn = f => btn('free', isFree(f) ? 'Nur noch für mich' : 'Für alle f
 const ortText = m => istNass(m) ? 'An der Angel, in jedem Gewässer' : ZONES[ortVon(m)].n;
 function wildCards() {
   const L = [...new Set(W.wild.map(m => m.family))].map(formsAny); if (!L.length) return '';
-  return `<section class="card wildbox"><h2>Noch nicht gefangen</h2><p class="muted">Diese Fakemon hast du erschaffen. Fang sie in der Welt, dann kannst du mit ihnen kämpfen.</p>${L.map(l => { const m = l[0]; return `<div class="wrow">${sprite(m)}<div><b>${esc(m.name)}</b><small>${ortText(m)}${isFree(m.family) ? ' · für alle' : ''}</small></div><div class="stages">${[1, 2, 3].map(n => { const q = l.find(x => x.stage === n); return q ? `<button type="button" data-act="edit" data-arg="${q.id}" aria-label="${esc(q.name)} bearbeiten">${sprite(q)}<small>${esc(q.name)}</small></button>` : `<button type="button" class="st0" data-act="stage" data-arg="${esc(m.family)}:${n}">${icon('plus')}<small>Stufe ${n}</small></button>`; }).join('')}</div><div class="btns">${btn('edit', 'Bearbeiten', m.id, 'small')}${Online.status === 'an' ? freeBtn(m.family).replace('class="btn ', 'class="btn small ') : ''}${btn('wdel', 'Löschen', m.family, 'ghost small')}</div></div>`; }).join('')}${btn('goto', 'Zur Welt', 'welt', 'main')}</section>`;
+  return `<section class="card wildbox"><h2>Noch nicht gefangen</h2><p class="muted">Diese Fakemon hast du erschaffen. Fang sie in der Welt, dann kannst du mit ihnen kämpfen.</p>${L.map(l => { const m = l[0]; return `<div class="wrow">${sprite(m)}<div><b>${esc(m.name)}</b><small>${ortText(m)}${isFree(m.family) ? ' · für alle' : ''}</small>${seltenTag(m)}</div><div class="stages">${[1, 2, 3].map(n => { const q = l.find(x => x.stage === n); return q ? `<button type="button" data-act="edit" data-arg="${q.id}" aria-label="${esc(q.name)} bearbeiten">${sprite(q)}<small>${esc(q.name)}</small></button>` : `<button type="button" class="st0" data-act="stage" data-arg="${esc(m.family)}:${n}">${icon('plus')}<small>Stufe ${n}</small></button>`; }).join('')}</div><div class="btns">${btn('edit', 'Bearbeiten', m.id, 'small')}${Online.status === 'an' ? freeBtn(m.family).replace('class="btn ', 'class="btn small ') : ''}${btn('wdel', 'Löschen', m.family, 'ghost small')}</div></div>`; }).join('')}${btn('goto', 'Zur Welt', 'welt', 'main')}</section>`;
 }
 function revealWild(m) {
-  return overlay(`<div class="xp" style="${skin(m)}"><i class="rays"></i><h2>${esc(m.name)} lebt jetzt in der Welt</h2><div class="flipin">${card(m, 'tilt')}</div><p>${istNass(m) ? `Als Wasser-Fakemon beißt es nur an der Angel. ${hatAngel() ? 'Wirf sie an einem beliebigen Ufer aus.' : 'Die bekommst du von Hein am Spiegelsee.'}` : `Du findest es hier: <b>${ZONES[ortVon(m)].n}</b>. Fang es, um es zu benutzen.`}</p><div class="btns">${Online.status === 'an' && !isFree(m.family) ? btn('next', 'Auch für andere freilassen', 'frei') : ''}${btn('next', 'Los, fangen!', 'welt', 'main')}</div></div>`)
+  return overlay(`<div class="xp" style="${skin(m)}"><i class="rays"></i><h2>${esc(m.name)} lebt jetzt in der Welt</h2><div class="flipin">${card(m, 'tilt')}</div><p>${istNass(m) ? `Als Wasser-Fakemon beißt es nur an der Angel. ${hatAngel() ? 'Wirf sie an einem beliebigen Ufer aus.' : 'Die bekommst du von Hein am Spiegelsee.'}` : `Du findest es hier: <b>${ZONES[ortVon(m)].n}</b>. ${seltenVon(m).selten > 2 ? `Weil es ${SELTENHEIT[seltenVon(m).selten].n.toLowerCase()} ist, brauchst du etwas Geduld.` : 'Fang es, um es zu benutzen.'}`}</p><div class="btns">${Online.status === 'an' && !isFree(m.family) ? btn('next', 'Auch für andere freilassen', 'frei') : ''}${btn('next', 'Los, fangen!', 'welt', 'main')}</div></div>`)
     .then(async v => { if (v === 'frei') await ACT.free(m.family); go('welt'); });
 }
 
@@ -4379,6 +4455,7 @@ function render() {
   const tab = TAB[r] || r, i = ['welt', 'roster', 'lobby'].indexOf(tab); $('nav').style.setProperty('--n', i); document.querySelectorAll('nav a').forEach(a => { a.setAttribute('aria-current', a.hash === `#${tab}` ? 'page' : 'false'); const e = a.querySelector('.neu'), da = a.hash === '#roster' && dexReif(); if (da && !e) a.insertAdjacentHTML('beforeend', '<i class="neu"></i>'); else if (!da) e?.remove(); });
   if (r === 'welt') paintWelt(); worldNet();
   if (r === 'arena') { paintArena(); auto(); }
+  if (r === 'roster' || r === 'builder') bilderPruefen();
   if (r === 'roster') document.querySelectorAll('.hpic').forEach((b, i) => { const f = families()[i]; if (f) enliven($('.spr', b), cur(f), { shadow: $('.shadow', b) }); });
   tune(); if (r === 'roster' && $('#deck')) { $('#deck').addEventListener('scroll', onDeck, { passive: true }); toSlide(S.slide); }
   if (last !== r) scrollTo(0, 0); last = r;
