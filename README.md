@@ -146,6 +146,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - `wirkung(typ, fakemon)` sagt, wie eine Attacke auf ein bestimmtes Fakemon wirkt. Im Kampf immer diese Funktion nehmen: `effect` kennt nur die Typentabelle und weiss nichts vom Schweben.
 - Schwebende trifft keine Boden-Attacke (`schwebt`). Bei eingebauten Fakemon steht das in `SCHWEBT`, je Bild. Bei selbst erstellten zählt das Feld `schwebt` je Stufe, der Haken steht beim Typ (`schwebtPick`). Fehlt das Feld, schweben nur Geister. So brauchen alte Spielstände keine Umstellung.
 - `FEST` nennt die Typen, die ein Statusproblem nicht bekommen können (Drachen etwa verbrennen nie, Feuer trifft sie aber weiter schwach), `prallt` gilt für Status-Attacken vom Typ Elektro und Boden. Feuer taut Eingefrorene auf, und wer sich eingegraben hat, wird von physischen Boden-Attacken trotzdem getroffen.
+- Verwirrung (`wirr`, Effekt von Konfusion mit 30 % Chance, auch für eigene Attacken wählbar) ist kein Statusproblem und kommt dazu. Zwei bis vier eigene Züge lang trifft das Fakemon nur mit `WIRR` seiner Genauigkeit. Auswechseln oder eine Heilbeere beendet sie. Gespeicherte Kopien von Konfusion ohne Effekt hebt `normMove` an.
 - Kann keine Attacke dem Gegner schaden (`machtlos`), steht zusätzlich der Verzweifler zur Wahl. Gegner wechseln dann, wenn jemand im Team mehr ausrichtet.
 
 ## Bilder

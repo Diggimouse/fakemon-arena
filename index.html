@@ -238,6 +238,7 @@ const EFFECTS = {
   drop:   { n: 'Senkt gegnerischen Wert', v: 'stat', nc: 1 },
   wetter: { n: 'Ruft Wetter', v: WEATHER, nc: 1 },
   flinch: { n: 'Lässt zurückschrecken' },
+  wirr:   { n: 'Verwirrt den Gegner', nc: 1 },
   crit:   { n: 'Hohe Volltrefferquote' },
   focus:  { n: 'Erhöht die eigene Volltrefferquote' },
   level:  { n: 'Schaden in Höhe des eigenen Levels' },
@@ -247,6 +248,8 @@ const EFFECTS = {
   dig:    { n: 'Runde 1 abtauchen, Runde 2 treffen' },
 };
 
+// Verwirrte treffen mit jeder Attacke gegen den Gegner nur noch in WIRR der Fälle, die sonst träfen
+const WIRR = 2 / 3;
 const mv = (name, type, cat, power, acc, pp, k = 'none', v = '', c = 100, n = 1, prio = 0) =>
   ({ name, type, cat, power, acc, pp, prio, fx: { k, v, c, n } });
 
@@ -274,7 +277,7 @@ const MOVES = [
   mv('Toxin', 'gift', 'status', 0, 90, 10, 'status', 'gift'), mv('Schaufler', 'boden', 'phys', 80, 100, 10, 'dig'),
   mv('Erdbeben', 'boden', 'phys', 100, 100, 10), mv('Lehmschelle', 'boden', 'spez', 40, 100, 15, 'drop', 'ini', 50, 1),
   mv('Windstoß', 'flug', 'spez', 40, 100, 35), mv('Aero-Ass', 'flug', 'phys', 60, 100, 20), mv('Luftschnitt', 'flug', 'spez', 75, 95, 15, 'flinch', '', 30),
-  mv('Konfusion', 'psycho', 'spez', 50, 100, 25), mv('Psychokinese', 'psycho', 'spez', 90, 100, 10, 'drop', 'spd', 10, 1),
+  mv('Konfusion', 'psycho', 'spez', 50, 100, 25, 'wirr', '', 30), mv('Psychokinese', 'psycho', 'spez', 90, 100, 10, 'drop', 'spd', 10, 1),
   mv('Käferbiss', 'kaefer', 'phys', 60, 100, 20), mv('Steinhagel', 'gestein', 'phys', 75, 90, 10, 'flinch', '', 30),
   mv('Sandsturm', 'gestein', 'status', 0, 100, 10, 'wetter', 'sand'), mv('Spukball', 'geist', 'spez', 80, 100, 15, 'drop', 'spd', 20, 1),
   mv('Drachenklaue', 'drache', 'phys', 80, 100, 15), mv('Knirscher', 'unlicht', 'phys', 80, 100, 15, 'drop', 'def', 20, 1),
@@ -471,7 +474,8 @@ const haut3d = m => m.filter === 'glatt' || (m.filter === 'orig' && m.types.some
 
 function normMove(m = {}) {
   m = m || {};
-  const f = m.fx || {}, k = pick(EFFECTS, f.k, 'none'), want = EFFECTS[k].v;
+  const alt = m.name === 'Konfusion' && m.type === 'psycho' && m.power > 0 && m.power <= 50 && (m.fx?.k || 'none') === 'none'; // Konfusion verwirrt erst seit ENGINE_V 11, gespeicherte Kopien ziehen nach
+  const f = alt ? { k: 'wirr', c: 30 } : m.fx || {}, k = pick(EFFECTS, f.k, 'none'), want = EFFECTS[k].v;
   let v = '';
   if (want === 'pct') v = int(f.v, 1, 100, 25);
   else if (want === 'stat') v = f.v !== 'hp' ? pick(STATS, f.v, 'atk') : 'atk';
@@ -572,17 +576,18 @@ function imWert(base, R) {
   if (n > R.sum) for (const s in b) if (b[s] > R.min) b[s] = R.min + Math.floor((b[s] - R.min) * f); return b;
 }
 // Höchste Stärke je Effekt, abgelesen an den Attacken der Liste
-const HART = { none: 100, status: 90, drop: 95, flinch: 85, crit: 75, drain: 75, boost: 70, wetter: 80, dig: 80, recoil: 100, recharge: 150 };
+const HART = { none: 100, status: 90, drop: 95, flinch: 85, wirr: 85, crit: 75, drain: 75, boost: 70, wetter: 80, dig: 80, recoil: 100, recharge: 150 };
 // Eigene Attacken halten dieselben Grenzen ein wie die Liste. Attacken aus der Liste bleiben, wie sie sind
 function imZug(x) {
   const lib = M(x.name); if (lib && gleich(x, lib)) return x;
   const y = { ...x, fx: { ...x.fx } }, f = y.fx; if (y.power && f.k === 'heal') f.k = 'drain'; const k = f.k; y.prio = Math.min(y.prio, y.power && ['none', 'crit'].includes(k) ? 1 : 0);
   if (['heal', 'drain'].includes(k)) f.v = Math.min(f.v, 50);
   if (y.power) {
-    f.n = 1; f.c = Math.min(f.c, ['status', 'flinch'].includes(k) ? 10 : 20);
+    f.n = 1; f.c = Math.min(f.c, ['status', 'flinch'].includes(k) ? 10 : k === 'wirr' ? 30 : 20);
     y.power = Math.min(y.power, y.prio > 0 ? 40 : k === 'none' && y.acc <= 80 ? 110 : k === 'recoil' && f.v >= 30 ? 120 : HART[k] ?? 100); if (k === 'recharge') y.acc = Math.min(y.acc, 90); if (y.power > 90) y.pp = Math.min(y.pp, 15);
   } else {
     if (k === 'heal') y.pp = Math.min(y.pp, f.v > 40 ? 5 : 10); if (k === 'boost') f.n = Math.min(f.n, 2); if (k === 'drop') f.n = Math.min(f.n, 1);
+    if (k === 'wirr') y.acc = Math.min(y.acc, 75);
     if (k === 'status') y.acc = Math.min(y.acc, { schlaf: 60, frost: 40, brand: 75, para: 75 }[f.v] || 75);
   }
   return y;
@@ -608,7 +613,7 @@ function gekuerzt(m) {
   const k = capMon({ ...m, level: MAXLV }), l = [], jetzt = capMon(m), rang = rangVon(m.stage, m.level);
   if (bst(k) < bst(m)) l.push(`Wertesumme ${bst(k)} statt ${bst(m)}.`);
   if (!istEingebaut(m) && rang < m.stage && bst(jetzt) < bst(k)) l.push(`Bis Level ${REIF[rang + 1] - 1} gilt der Rahmen der Stufe ${rang}: Wertesumme ${bst(jetzt)}.`);
-  m.moves.forEach((x, i) => { const y = k.moves[i], was = []; if (y.power < x.power && x.fx.k !== 'level') was.push(`Stärke ${y.power} statt ${x.power}`); if (y.acc < x.acc) was.push(`Genauigkeit ${y.acc} statt ${x.acc}`); if (y.prio < x.prio) was.push('nicht mehr zuerst'); if (['heal', 'drain'].includes(x.fx.k) && y.fx.v < x.fx.v) was.push(`Heilung ${y.fx.v} statt ${x.fx.v} %`); if (['status', 'drop', 'boost', 'flinch', 'wetter'].includes(x.fx.k) && x.power && y.fx.c < x.fx.c) was.push(`Chance ${y.fx.c} statt ${x.fx.c} %`); if (['drop', 'boost'].includes(x.fx.k) && y.fx.n < x.fx.n) was.push(`${y.fx.n} statt ${x.fx.n} Stufen`); if (was.length) l.push(`${x.name}: ${was.join(', ')}.`); });
+  m.moves.forEach((x, i) => { const y = k.moves[i], was = []; if (y.power < x.power && x.fx.k !== 'level') was.push(`Stärke ${y.power} statt ${x.power}`); if (y.acc < x.acc) was.push(`Genauigkeit ${y.acc} statt ${x.acc}`); if (y.prio < x.prio) was.push('nicht mehr zuerst'); if (['heal', 'drain'].includes(x.fx.k) && y.fx.v < x.fx.v) was.push(`Heilung ${y.fx.v} statt ${x.fx.v} %`); if (['status', 'drop', 'boost', 'flinch', 'wirr', 'wetter'].includes(x.fx.k) && x.power && y.fx.c < x.fx.c) was.push(`Chance ${y.fx.c} statt ${x.fx.c} %`); if (['drop', 'boost'].includes(x.fx.k) && y.fx.n < x.fx.n) was.push(`${y.fx.n} statt ${x.fx.n} Stufen`); if (was.length) l.push(`${x.name}: ${was.join(', ')}.`); });
   const f = m.abilities.filter(a => a.hook !== 'none'); if (!istEingebaut(m) && f.length > FAEHIG) l.push(`Von den Fähigkeiten zählt nur ${f[0].name}.`);
   return l;
 }
@@ -677,7 +682,7 @@ function prng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 
 const STRUGGLE = normMove({ name: 'Verzweifler', type: 'normal', cat: 'phys', power: 50, acc: 100, pp: 1, fx: { k: 'recoil', v: 50 } });
 function battler(m) {
   const stats = realStats(m), moves = activeMoves(m);
-  return { mon: m, stats, hp: stats.hp, max: stats.hp, status: '', sleep: 0, pp: moves.map(x => x.pp), moves, boost: { atk: 0, def: 0, spa: 0, spd: 0, ini: 0 }, charge: -1, flinch: false, focus: false, rest: false, got: 0, bide: 0 };
+  return { mon: m, stats, hp: stats.hp, max: stats.hp, status: '', sleep: 0, wirr: 0, pp: moves.map(x => x.pp), moves, boost: { atk: 0, def: 0, spa: 0, spd: 0, ini: 0 }, charge: -1, flinch: false, focus: false, rest: false, got: 0, bide: 0 };
 }
 const TEAM_MAX = 6; // im Team und im Online-Duell
 function createBattle(teams, mode, names) {
@@ -740,7 +745,7 @@ function damage(s, i, move, roll, crit) {
 }
 const forecast = (s, i, m) => m.power ? { lo: damage(s, i, m, 0.85, false), hi: damage(s, i, m, 1, false) } : null;
 
-const view = s => ({ weather: s.weather, heals: [...s.heals], active: [...s.active], b: [0, 1].map(i => { const b = act(s, i); return { hp: b.hp, status: b.status, boost: { ...b.boost }, hidden: under(b) }; }) });
+const view = s => ({ weather: s.weather, heals: [...s.heals], active: [...s.active], b: [0, 1].map(i => { const b = act(s, i); return { hp: b.hp, status: b.status, wirr: b.wirr > 0, boost: { ...b.boost }, hidden: under(b) }; }) });
 
 // Rechnet eine Runde. acts = [Aktion Seite 0, Aktion Seite 1]. {0}/{1} im Text stehen für das aktive Fakemon der Seite.
 function step(prev, acts, seed) {
@@ -761,6 +766,8 @@ function step(prev, acts, seed) {
     b.status = st; if (st === 'schlaf') b.sleep = 1 + Math.floor(rnd() * 3);
     say(`{${i}}: ${STATUS[st]}!`, { fx: 'status', side: i });
   };
+  // Verwirrung hält 2 bis 4 eigene Züge und endet beim Auswechseln. Sie kommt zu einem Statusproblem dazu
+  const verwirre = (i, loud) => { const b = act(s, i); if (b.wirr > 0) { if (loud) say(`{${i}} ist schon verwirrt.`); return; } b.wirr = 3 + Math.floor(rnd() * 3); say(`{${i}} ist verwirrt und trifft jetzt seltener!`, { fx: 'status', side: i }); };
   const enter = i => {
     const b = act(s, i), w = has(b, 'wset');
     if (has(b, 'scare') && act(s, 1 - i).hp > 0) { say(`${has(b, 'scare').name} von {${i}} wirkt.`); boost(1 - i, 'atk', -1); }
@@ -769,7 +776,7 @@ function step(prev, acts, seed) {
   const swap = (i, k) => {
     const b = act(s, i);
     for (const x in b.boost) b.boost[x] = 0;
-    b.charge = -1; b.focus = b.rest = false; b.got = b.bide = 0;
+    b.charge = -1; b.wirr = 0; b.focus = b.rest = false; b.got = b.bide = 0;
     if (b.hp > 0) say(`${s.names[i]} ruft {${i}} zurück.`);
     s.active[i] = k; say(`${s.names[i]} schickt {${i}} in den Kampf!`, { fx: 'in', side: i });
   };
@@ -782,6 +789,7 @@ function step(prev, acts, seed) {
     if (b.status === 'schlaf') { if (b.sleep-- > 0) return stop(`{${i}} schläft tief und fest.`); b.status = ''; say(`{${i}} wacht auf!`); }
     if (b.status === 'frost') { if (rnd() >= 0.2) return stop(`{${i}} ist eingefroren.`); b.status = ''; say(`{${i}} taut auf!`); }
     if (b.status === 'para' && rnd() < 0.25) return stop(`{${i}} ist paralysiert und kann nicht angreifen.`);
+    if (b.wirr > 0 && --b.wirr === 0) say(`{${i}} ist nicht mehr verwirrt.`);
     const second = b.charge >= 0, k = m.fx.k, P = { side: i };
     if (!second && a.i >= 0) b.pp[a.i]--;
     if (k === 'dig' && !second) { b.charge = a.i; return say(`{${i}} setzt ${m.name} ein und taucht ab!`, { ...P, fx: 'dig' }); }
@@ -809,11 +817,13 @@ function step(prev, acts, seed) {
     if (d.hp <= 0) return say('Es ist kein Ziel mehr da.');
     const beben = m.type === 'boden' && m.cat === 'phys' && m.power && k !== 'dig'; // Wer sich eingegraben hat, spürt ein Beben trotzdem
     if (under(d) && !beben) return say(`{${o}} ist abgetaucht. Die Attacke geht ins Leere.`);
-    if (rnd() * 100 >= m.acc) return say(`Die Attacke von {${i}} verfehlt das Ziel.`, { calc: `Genauigkeit ${m.acc} %` });
+    const wurf = rnd() * 100, acc = b.wirr > 0 ? m.acc * WIRR : m.acc;
+    if (wurf >= acc) return say(wurf < m.acc ? `{${i}} ist verwirrt und schlägt daneben!` : `Die Attacke von {${i}} verfehlt das Ziel.`, { calc: `Genauigkeit ${Math.round(acc)} %${b.wirr > 0 ? `, ohne Verwirrung ${m.acc} %` : ''}` });
     if (!m.power) {
       if (prallt(m, d.mon)) return say(daneben(o, m.type));
       if (k === 'status') return inflict(o, m.fx.v, true);
       if (k === 'drop') return boost(o, m.fx.v, -m.fx.n);
+      if (k === 'wirr') return verwirre(o, true);
       return say('Es hat keine Wirkung.');
     }
     const crit = rnd() < (b.focus ? 1 / 2 : k === 'crit' ? 1 / 4 : 1 / 16) && k !== 'level', r = damage(s, i, m, 0.85 + Math.floor(rnd() * 16) / 100, crit);
@@ -828,6 +838,7 @@ function step(prev, acts, seed) {
       if (k === 'status') inflict(o, m.fx.v, false);
       if (k === 'drop') boost(o, m.fx.v, -m.fx.n);
       if (k === 'flinch') d.flinch = true;
+      if (k === 'wirr') verwirre(o, false);
     }
     if (roll && k === 'boost' && b.hp > 0) boost(i, m.fx.v, m.fx.n);
     if (roll && k === 'wetter') { setWeather(m.fx.v); say(`Wetter für 5 Runden: ${WEATHER[s.weather]}.`); }
@@ -906,15 +917,15 @@ const evoLevel = m => { const q = /(?:level|lv\.?|lvl)\s*(\d+)/i.exec(m.evo); re
 const ITEMS = {
   trank: { n: 'Trank', p: 'Tränke', t: 'Heilt 40 % der KP', m: true, c: 40, hp: 0.4 },
   super: { n: 'Supertrank', p: 'Supertränke', t: 'Heilt 80 % der KP', m: true, c: 120, hp: 0.8 },
-  beere: { n: 'Heilbeere', p: 'Heilbeeren', t: 'Heilt Gift, Brand, Schlaf, Frost und Paralyse', c: 30, status: true },
+  beere: { n: 'Heilbeere', p: 'Heilbeeren', t: 'Heilt Gift, Brand, Schlaf, Frost, Paralyse und Verwirrung', c: 30, status: true },
   bluete: { n: 'Beleber', p: 'Beleber', t: 'Weckt ein erschöpftes Fakemon mit halber Kraft', m: true, c: 5000, weck: 0.5 },
   teiler: { n: 'EP-Teiler', p: 'EP-Teiler', t: 'Dein Team lernt 10 Kämpfe lang mit. Erschöpfte lernen nichts', m: true, c: 200, teilt: 10 },
 };
-const passtItem = (it, b) => it.teilt ? false : it.weck ? b.hp <= 0 : b.hp > 0 && (it.hp ? b.hp < b.max : !!b.status);
+const passtItem = (it, b) => it.teilt ? false : it.weck ? b.hp <= 0 : b.hp > 0 && (it.hp ? b.hp < b.max : !!b.status || b.wirr > 0);
 // Gibt den neuen Zustand und die Meldung dazu zurück. k = Platz im Team der Seite i
 function mitItem(prev, i, key, k) {
   const s = JSON.parse(JSON.stringify(prev)), it = ITEMS[key], b = s.teams[i][k]; if (!it || !b || !passtItem(it, b)) return null;
-  const was = b.hp; if (it.status) { b.status = ''; b.sleep = 0; } else { b.hp = clamp(b.hp + Math.round(b.max * (it.hp || it.weck)), 1, b.max); if (it.weck) b.status = ''; }
+  const was = b.hp; if (it.status) { b.status = ''; b.sleep = b.wirr = 0; } else { b.hp = clamp(b.hp + Math.round(b.max * (it.hp || it.weck)), 1, b.max); if (it.weck) b.status = ''; }
   const text = `${s.names[i]} gibt ${b.mon.name} ${it.m ? 'einen' : 'eine'} ${it.n}. ${it.status ? 'Es ist wieder gesund!' : it.weck ? 'Es ist wieder wach!' : `Es erholt sich um ${b.hp - was} KP.`}`;
   return { state: s, event: { text, fx: k === s.active[i] ? 'heal' : '', side: i, turn: s.turn, item: key, v: view(s), nm: [act(s, 0).mon.name, act(s, 1).mon.name] } };
 }
@@ -930,12 +941,13 @@ function aiChoose(s, i) {
     if (a.i < 0) return 5;
     const m = b.moves[a.i], k = m.fx.k;
     if (m.power) { const d = damage(s, i, m, 0.92, false).dmg; return (Math.min(d, o.hp) / o.max * 100 + (d >= o.hp ? 40 : 0)) * m.acc / 100 * (0.8 + Math.random() * 0.4) * (k === 'dig' ? 0.75 : k === 'recharge' ? 0.6 : 1); }
-    if (['counter', 'bide'].includes(k) ? !wirkung(m.type, o.mon) : ['status', 'drop'].includes(k) && prallt(m, o.mon)) return 0;
+    if (['counter', 'bide'].includes(k) ? !wirkung(m.type, o.mon) : ['status', 'drop', 'wirr'].includes(k) && prallt(m, o.mon)) return 0;
     if (k === 'heal') return b.hp / b.max < 0.45 ? 55 : 0;
     if (k === 'focus') return b.focus ? 0 : 22 * Math.random();
     if (k === 'counter') return 24 * Math.random();
     if (k === 'bide') return 12 * Math.random();
     if (k === 'status') return o.status || statusFest(m.fx.v, o.mon) ? 0 : 32 * Math.random() + 8;
+    if (k === 'wirr') return o.wirr > 0 ? 0 : 24 * Math.random() + 6;
     if (k === 'boost') return b.boost[m.fx.v] < 2 && b.hp / b.max > 0.6 ? 30 * Math.random() : 0;
     if (k === 'drop') return o.boost[m.fx.v] > -2 ? 18 * Math.random() : 0;
     if (k === 'wetter') return s.weather === m.fx.v ? 0 : 20 * Math.random();
@@ -1397,7 +1409,7 @@ async function importImage(file, cut, sag = () => {}) {
 // Aus beiden Zufallszahlen entsteht der Würfelwert, danach rechnet jedes Gerät dieselbe Runde.
 
 const FIREBASE_VERSION = '13.5.1';
-const ENGINE_V = 10; // erhöhen, sobald sich Kampfregeln ändern: Alte und neue Fassungen spielen dann nicht gegeneinander
+const ENGINE_V = 11; // erhöhen, sobald sich Kampfregeln ändern: Alte und neue Fassungen spielen dann nicht gegeneinander
 const CONFIG_KEYS = ['apiKey', 'authDomain', 'databaseURL', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'emulator'];
 
 // Liest die Konfiguration so, wie die Firebase-Konsole sie anzeigt (JavaScript oder JSON)
@@ -1862,7 +1874,7 @@ const epBar = (f, on = '') => { const p = S.partners[f]; return `<div class="ep 
 const fxText = m => {
   const { k, v, c, n } = m.fx, p = m.power && c < 100 ? `${c} % Chance: ` : '';
   return { none: m.prio > 0 ? 'Greift zuerst an' : m.power ? 'Kein Zusatzeffekt' : 'Keine Wirkung', heal: `Heilt ${v} % der KP`, drain: `Heilt um ${v} % des Schadens`, recoil: `${v} % Rückstoß`, status: `${p}${STATUS[v]}`,
-    boost: `${p}eigene ${STATS[v]} +${n}`, drop: `${p}gegnerische ${STATS[v]} −${n}`, wetter: `${p}${WEATHER[v]} für 5 Runden`, flinch: `${p}Zurückschrecken`, crit: 'Hohe Volltrefferquote', focus: 'Volltreffer in jedem zweiten Angriff', level: 'Schaden = eigenes Level', counter: 'Gibt physischen Schaden der Runde doppelt zurück', bide: 'Eine Runde einstecken, dann doppelt zurückgeben', recharge: 'Danach eine Runde Pause', dig: 'Runde 1 abtauchen, Runde 2 treffen' }[k].replace('eigene Angriff', 'eigener Angriff').replace('gegnerische Angriff', 'gegnerischer Angriff');
+    boost: `${p}eigene ${STATS[v]} +${n}`, drop: `${p}gegnerische ${STATS[v]} −${n}`, wetter: `${p}${WEATHER[v]} für 5 Runden`, flinch: `${p}Zurückschrecken`, wirr: `${p}Verwirrung, Gegner trifft seltener`, crit: 'Hohe Volltrefferquote', focus: 'Volltreffer in jedem zweiten Angriff', level: 'Schaden = eigenes Level', counter: 'Gibt physischen Schaden der Runde doppelt zurück', bide: 'Eine Runde einstecken, dann doppelt zurückgeben', recharge: 'Danach eine Runde Pause', dig: 'Runde 1 abtauchen, Runde 2 treffen' }[k].replace('eigene Angriff', 'eigener Angriff').replace('gegnerische Angriff', 'gegnerischer Angriff');
 };
 function budgetBar(m) {
   const eigen = !istEingebaut(m), R = RAHMEN[m.stage], lo = BUDGET[m.stage][0], hi = eigen ? R.sum : BUDGET[m.stage][1], sum = eigen ? punkte(m.base, R) : bst(m), rest = hi - sum;
@@ -2198,7 +2210,7 @@ function moveForm(m, i) {
   const val = !e.v ? '' : e.v === 'pct' ? N('Prozent', 'fx.v', m.fx.v, 1, 100) : `<label>Was<select id="mf-fx-v" data-m="${i}.fx.v">${opts(e.v === 'stat' ? Object.fromEntries(Object.entries(STATS).slice(1)) : e.v, m.fx.v)}</select></label>`;
   return `<div class="grid mform"><label>Name<input id="mf-name" maxlength="24" data-m="${i}.name" value="${esc(m.name)}"></label><label>Typ<select id="mf-type" data-m="${i}.type">${opts(TYPES, m.type)}</select></label><label>Kategorie<select id="mf-cat" data-m="${i}.cat">${opts(CATS, m.cat)}</select></label>
     ${m.cat === 'status' ? '' : N('Stärke', 'power', m.power, 1, 250)}${N('Genauigkeit', 'acc', m.acc, 1, 100)}${N('AP', 'pp', m.pp, 1, 40)}${N(m.tm ? 'Lernt ab Level (0 = nur TM)' : 'Lernt ab Level', 'lvl', m.lvl, m.tm ? 0 : 1, 100)}<label>TM oder VM<input id="mf-tm" maxlength="4" placeholder="z. B. TM26" data-m="${i}.tm" value="${esc(m.tm)}"></label>${m.tm ? N('Nach Siegen', 'win', m.win, 0, 999) : ''}<label>Tempo<select id="mf-prio" data-m="${i}.prio">${opts({ 0: 'Normal', 1: 'Greift zuerst an', '-1': 'Greift zuletzt an' }, m.prio)}</select></label>
-    <label>Effekt<select id="mf-fx-k" data-m="${i}.fx.k">${opts(EFFECTS, m.fx.k)}</select></label>${val}${e.v === 'stat' ? N('Stufen', 'fx.n', m.fx.n, 1, 3) : ''}${m.power && ['status', 'boost', 'drop', 'wetter', 'flinch'].includes(m.fx.k) ? N('Chance %', 'fx.c', m.fx.c, 1, 100) : ''}<p class="muted" style="grid-column:1/-1">${m.cat === 'status' || m.fx.k === 'level' ? 'Eigene Attacken sind höchstens so stark wie die in der Liste.' : `Mit diesem Effekt geht höchstens Stärke ${imZug({ ...m, name: '', power: 250 }).power}, wie bei den Attacken der Liste.`}</p></div>`;
+    <label>Effekt<select id="mf-fx-k" data-m="${i}.fx.k">${opts(EFFECTS, m.fx.k)}</select></label>${val}${e.v === 'stat' ? N('Stufen', 'fx.n', m.fx.n, 1, 3) : ''}${m.power && ['status', 'boost', 'drop', 'wetter', 'flinch', 'wirr'].includes(m.fx.k) ? N('Chance %', 'fx.c', m.fx.c, 1, 100) : ''}<p class="muted" style="grid-column:1/-1">${m.cat === 'status' || m.fx.k === 'level' ? 'Eigene Attacken sind höchstens so stark wie die in der Liste.' : `Mit diesem Effekt geht höchstens Stärke ${imZug({ ...m, name: '', power: 250 }).power}, wie bei den Attacken der Liste.`}</p></div>`;
 }
 function builderAbil() {
   return `<h2>Fähigkeiten</h2><p class="muted">Name und Notiz sind frei. Die Wirkung im Kampf wählst du aus der Liste. Bei mehreren wirkt nur die erste.</p>${S.draft.abilities.map((a, i) => { const p = HOOKS[a.hook].p, from = p === 'type' ? TYPES : p === 'weather' ? WEATHER : STATUS;
@@ -2227,7 +2239,7 @@ function fotoFuer(n) { const f = foto; foto = null; closeSheet(); if (!f || !S.d
 function attackeAus(zeile) {
   const T = Object.keys(TYPES), m = new RegExp(`^\\s*(\\d{1,3})[\\s|,;]+(.+?)[\\s|,;]+(${T.map(t => TYPES[t].n).join('|')})[\\s|,;]+(phys|spez|status)[a-zäöü]*[\\s|,;]+(\\d+|[-–—])[\\s|,;]+(\\d+|[-–—])%?[\\s|,;]+(\\d+)(.*)$`, 'i').exec(zeile); if (!m) return null;
   const x = m[8], cat = m[4].toLowerCase(), da = M(m[2].trim()), wert = [[/spez[\w.\-]*[\s-]*vert/i, 'spd'], [/spez[\w.\-]*[\s-]*ang/i, 'spa'], [/vert/i, 'def'], [/angr/i, 'atk'], [/init/i, 'ini']].find(([r]) => r.test(x))?.[1];
-  const fx = /volltreffer/i.test(x) ? { k: 'crit' } : /zurückschreck/i.test(x) ? { k: 'flinch', c: 30 } : /cooldown|pause|aussetzen/i.test(x) ? { k: 'recharge' } : /senkt/i.test(x) && wert ? { k: 'drop', v: wert, c: cat === 'status' ? 100 : 30, n: 1 } : da?.fx || { k: 'none' };
+  const fx = /volltreffer/i.test(x) ? { k: 'crit' } : /zurückschreck/i.test(x) ? { k: 'flinch', c: 30 } : /verwirr/i.test(x) ? { k: 'wirr', c: cat === 'status' ? 100 : 30 } : /cooldown|pause|aussetzen/i.test(x) ? { k: 'recharge' } : /senkt/i.test(x) && wert ? { k: 'drop', v: wert, c: cat === 'status' ? 100 : 30, n: 1 } : da?.fx || { k: 'none' };
   return normMove({ name: m[2].trim(), type: T.find(t => TYPES[t].n.toLowerCase() === m[3].toLowerCase()), cat, power: +m[5] || 0, acc: +m[6] || 100, pp: +m[7], prio: +/[+]\s?([12])/.exec(x)?.[1] || (/erstschlag/i.test(x) ? 1 : 0), lvl: +m[1], on: false, fx });
 }
 function lerne(d, x) { const i = d.moves.findIndex(q => q.name === x.name); if (i >= 0) d.moves[i] = { ...structuredClone(x), on: d.moves[i].on }; else if (d.moves.length < 20) d.moves.push({ ...structuredClone(x), on: activeMoves(d).length < 4 && knows(x, isNew() ? 1 : S.partners[d.family].level) }); else return false; return true; }
@@ -2311,7 +2323,7 @@ function drawHud(v) {
       (S.pup ||= {})[id] = enliven($('.spr', m), b.mon, { back: id === 'me', shadow: $('.shadow', m), always: true }); if (S.entry >= 0) enter(id, b.mon, S.entry);
     }
     m.classList.toggle('under', x.hidden); m.classList.toggle('faint', x.hp <= 0); const pp = S.pup?.[id]; if (pp) { pp.state = x.status; pp.mood = ['schlaf', 'frost'].includes(x.status) ? x.status : x.hp / b.max < 0.25 ? 'matt' : ''; }
-    const boosts = Object.entries(x.boost).filter(([, n]) => n).map(([q, n]) => `<span class="pill ${n > 0 ? 'plus' : 'minus'}">${STATS[q]} ${n > 0 ? '+' : '−'}${Math.abs(n)}</span>`).join('');
+    const boosts = (x.wirr ? '<span class="pill minus" title="Trifft seltener">Verwirrt</span>' : '') + Object.entries(x.boost).filter(([, n]) => n).map(([q, n]) => `<span class="pill ${n > 0 ? 'plus' : 'minus'}">${STATS[q]} ${n > 0 ? '+' : '−'}${Math.abs(n)}</span>`).join('');
     if (h.dataset.key !== key) { h.dataset.key = key; h.innerHTML = `<span class="hn"><b>${esc(b.mon.name)}</b><span>Lv ${b.mon.level}</span></span><span class="hp"><i class="lag" style="width:${pc}%"></i><i class="bar" style="width:${pc}%"></i></span><span class="hpn"></span><span class="tags">${types(b.mon)}${id === 'foe' && S.battle?.src?.world?.wild ? seltenTag(b.mon) : ''}<i class="st"></i><span class="bo"></span></span>`; }
     $('.bar', h).style.width = $('.lag', h).style.width = `${pc}%`; $('.bar', h).className = `bar ${pc > 50 ? '' : pc > 20 ? 'mid' : 'low'}`;
     $('.hpn', h).textContent = `${x.hp} / ${b.max} KP${teams[i].length > 1 ? ` · Team ${teams[i].filter((q, j) => (j === k ? x.hp : q.hp) > 0).length}/${teams[i].length}` : ''}`;
@@ -2346,7 +2358,7 @@ function drawPanel() {
   const foe = act(s, 1 - i), struggle = L[0]?.i === -1, wild = B.src?.world?.wild;
   const neu = wild && glanzNeu({ ...wild, mon: foe.mon }), zu = wild?.got && !neu, tip = wild?.tour && W.tour < 2 && !wild.got; const weak = foe.hp < foe.max, ruht = wild && !zu && W.balls > 0 && foe.status === 'schlaf'; if (tip) setSay(!weak ? 'Schwäche es zuerst: Tippe auf eine Attacke.' : 'Jetzt ist es geschwächt. Wirf den Fangball!');
   p.innerHTML = `${status}${wild ? `<div class="catch${(tip && weak) || ruht ? ' now' : ''}"><button type="button" class="btn main" data-act="ball"${zu || !W.balls ? ' disabled' : ''}><i class="mball"></i>${zu ? 'Schon gefangen' : ruht ? `<span>Fangball (${W.balls})<small>Schläft: hält sicher</small></span>` : W.balls ? `Fangball (${W.balls})` : 'Keine Fangbälle'}</button>${btn('flee', 'Fliehen')}</div>` : ''}<div class="attacks">${struggle ? '<button type="button" class="atk" data-act="move" data-arg="-1"><b>Verzweifler</b><small>Alle Attacken sind aufgebraucht</small></button>' : me.moves.map((m, k) => { const ok = L.some(a => a.t === 'move' && a.i === k), f = forecast(s, i, m), e = f?.lo.eff, nix = m.type === 'boden' && schwebt(foe.mon) ? 'Keine Wirkung: schwebt' : m.type === 'boden' && foe.mon.types.includes('flug') ? 'Keine Wirkung: fliegt' : 'Keine Wirkung';
-    const info = !me.pp[k] ? 'Aufgebraucht' : !ok ? 'Heil-Limit erreicht' : !f ? (['status', 'drop'].includes(m.fx.k) && (prallt(m, foe.mon) || (m.fx.k === 'status' && statusFest(m.fx.v, foe.mon))) ? nix : fxText(m)) : !e ? nix : e > 1 ? 'Sehr effektiv' : e < 1 ? 'Wenig Wirkung' : 'Normale Wirkung';
+    const info = !me.pp[k] ? 'Aufgebraucht' : !ok ? 'Heil-Limit erreicht' : !f ? (['status', 'drop', 'wirr'].includes(m.fx.k) && (prallt(m, foe.mon) || (m.fx.k === 'status' && statusFest(m.fx.v, foe.mon))) ? nix : fxText(m)) : !e ? nix : e > 1 ? 'Sehr effektiv' : e < 1 ? 'Wenig Wirkung' : 'Normale Wirkung';
     return `<button type="button" class="atk${ok && f && e > 1 ? ' super' : ''}" style="${tcol(m.type)};--i:${k}" data-act="move" data-arg="${k}"${ok ? '' : ' disabled'}><b>${esc(m.name)}</b><small>${TYPES[m.type].n}${me.pp[k] && me.pp[k] <= 5 ? `, noch ${me.pp[k]}-mal` : ''}</small><small class="eff">${esc(info)}</small></button>`; }).join('') + (L.some(a => a.i === -1) ? '<button type="button" class="atk" data-act="move" data-arg="-1"><b>Verzweifler</b><small>Wirkt gegen alle, tut dir aber auch weh</small></button>' : '')}</div>
     <div class="btns">${s.teams[i].length > 1 ? btn('swapui', 'Wechseln', '', 'small') : ''}${s.tasche && !tip ? btn('tasche', 'Beutel', '', 'small') : ''}${btn('details', `Details ${badge(compare(me.mon, foe.mon).badge)}`, '', 'small')}${wild ? '' : btn('forfeit', 'Aufgeben', '', 'ghost small')}</div>`; B.hoch = p.offsetHeight;
 }
@@ -5318,7 +5330,7 @@ async function storyDanach(B) {
 }
 
 // ── Dialoge der Welt ──
-function helpWelt() { openSheet(`${head('So geht’s')}<div class="hilfe"><details name="hilfe" open><summary>Laufen und ansprechen</summary><ul class="notes"><li>Zieh am Steuerkreuz oder tippe auf ein Ziel. Leicht gezogen gehst du langsamer.</li><li>Mit A sprichst du Leute an. Ein „!“ über dem Kopf heißt: Hier gibt es etwas zu tun.</li><li>Trainer am Weg lassen dich in Ruhe. Kämpfen kannst du, sobald du sie ansprichst.</li><li>Oben steht dein nächstes Ziel. Tippe darauf, dann läufst du hin.</li><li>Auf der Karte reist du mit einem Tipp an jeden Ort, an dem du schon warst.</li></ul></details><details name="hilfe"><summary>Fangen</summary><ul class="notes"><li>Im hohen Gras leben Fakemon. Schwäche sie zuerst, dann wirf einen Fangball. Besiegte lassen sich nicht mehr fangen.</li><li>Schläft ein Fakemon, kann es sich nicht befreien: Dann hält jeder Fangball. Einschläfern kannst du es mit Schlafpuder.</li><li>Wasser-Fakemon beißen nur an der Angel. Die bekommst du von Hein am Spiegelsee. Stell dich ans Ufer und drück A. Taucht der Schwimmer unter, drück noch einmal.</li><li>Seltene Fakemon triffst du weniger oft, und sie brechen leichter aus. Beim Erstellen legst du die Seltenheit selbst fest.</li><li>Manche sind nur nachts wach, von 20 bis 6 Uhr.</li><li>Eines von 64 funkelt und trägt eine seltene Farbe.</li></ul></details><details name="hilfe"><summary>Kämpfen und stärker werden</summary><ul class="notes"><li>EP bekommt nur, wer im Kampf war. Wechselst du, lernen beide.</li><li>Mit einem EP-Teiler aus dem Beutel lernt zehn Kämpfe lang das Team mit. Wer zusieht, bekommt die Hälfte. Wer am Ende erschöpft ist, bekommt nichts.</li><li>Trainer, Arenen und Missionen bringen viel mehr EP als wilde Fakemon.</li><li>Besiegt dein Fakemon ein stärkeres, bekommt es mehr EP. Gegen viel schwächere lernt es kaum noch etwas.</li><li>Boden-Attacken wie Erdbeben treffen nichts, was fliegt oder schwebt. Ob ein Fakemon schwebt, steht im Steckbrief.</li><li>Der Knopf 1× im Kampf macht Kämpfe doppelt so schnell.</li><li>Grüne Namen sind Spieler, die gerade online sind. Tippe sie an und fordere sie heraus. Im Duell könnt ihr euch unter den Attacken schreiben.</li></ul></details><details name="hilfe"><summary>Heilen</summary><ul class="notes"><li>Die Heilstationen in ${orteWort()} machen alle wieder fit.</li><li>Unterwegs und im Kampf helfen Tränke und Beeren aus dem Beutel. Er liegt über dem A-Knopf.</li><li>Ein Beleber weckt ein erschöpftes Fakemon, auch mitten im Kampf. Er ist sehr teuer und nur selten zu finden. Heb ihn dir gut auf.</li><li>Eine Niederlage kostet ein Fünftel deiner Münzen, höchstens 300.</li></ul></details><details name="hilfe"><summary>Orden und Missionen</summary><ul class="notes"><li>Es gibt zwei Championstitel, in jeder Welt einen. Dafür besiegst du dort alle sechs Arenaleiter und dann ihren Champion.</li><li>Rund um Startheim stehen sechs Arenen. Mit allen sechs Orden öffnet sich die Liga im Norden.</li><li>Östlich vom Spiegelsee führen acht Missionen durch sieben neue Gebiete. Die erste gibt dir Lotsin Ebba.</li><li>${hat('sonnentor') ? 'In der Wüste kommst du nur an den Trainern vorbei: Erst wenn alle im Gebiet besiegt sind, kämpft die Arena gegen dich. Danach öffnet dir eine Mission das nächste Gebiet.' : 'Als Champion mit zwei selbst erstellten Fakemon öffnest du das Sonnentor in der Alten Ruine.'}</li>${wChamp() ? `<li>${hat('blaettertor') ? 'In Immergrün kämpfen keine Feuer-Fakemon, sie laufen nur mit. Jeder Orden öffnet das nächste Gebiet, die Missionen dort sind freiwillig.' : 'Als Champion der Wüste mit vier selbst erstellten Fakemon öffnest du das Blättertor im Sonnentempel.'}</li>` : ''}<li>Versperrte Wege öffnen sich mit dem passenden Orden oder der passenden Mission.</li><li>Was gerade offen ist, steht unter „Aufgaben“.</li></ul></details><details name="hilfe"><summary>Team, Münzen und Schätze</summary><ul class="notes"><li>Bis zu sechs Fakemon begleiten dich. Alle anderen wohnen im Heim in ${orteWort()}.</li><li>Jeder Sieg bringt Münzen. Im Laden gibt es dafür Bälle, Tränke, Beeren und EP-Teiler.</li><li>Truhen öffnest du, indem du dagegen läufst. Es gibt drei geheime Orte.</li><li>Für gefangene Arten bekommst du Belohnungen. Der Pokédex steht unter „Fakemon“.</li></ul></details></div><div class="btns">${btn('close', 'Alles klar', '', 'main')}</div>`); }
+function helpWelt() { openSheet(`${head('So geht’s')}<div class="hilfe"><details name="hilfe" open><summary>Laufen und ansprechen</summary><ul class="notes"><li>Zieh am Steuerkreuz oder tippe auf ein Ziel. Leicht gezogen gehst du langsamer.</li><li>Mit A sprichst du Leute an. Ein „!“ über dem Kopf heißt: Hier gibt es etwas zu tun.</li><li>Trainer am Weg lassen dich in Ruhe. Kämpfen kannst du, sobald du sie ansprichst.</li><li>Oben steht dein nächstes Ziel. Tippe darauf, dann läufst du hin.</li><li>Auf der Karte reist du mit einem Tipp an jeden Ort, an dem du schon warst.</li></ul></details><details name="hilfe"><summary>Fangen</summary><ul class="notes"><li>Im hohen Gras leben Fakemon. Schwäche sie zuerst, dann wirf einen Fangball. Besiegte lassen sich nicht mehr fangen.</li><li>Schläft ein Fakemon, kann es sich nicht befreien: Dann hält jeder Fangball. Einschläfern kannst du es mit Schlafpuder.</li><li>Wasser-Fakemon beißen nur an der Angel. Die bekommst du von Hein am Spiegelsee. Stell dich ans Ufer und drück A. Taucht der Schwimmer unter, drück noch einmal.</li><li>Seltene Fakemon triffst du weniger oft, und sie brechen leichter aus. Beim Erstellen legst du die Seltenheit selbst fest.</li><li>Manche sind nur nachts wach, von 20 bis 6 Uhr.</li><li>Eines von 64 funkelt und trägt eine seltene Farbe.</li></ul></details><details name="hilfe"><summary>Kämpfen und stärker werden</summary><ul class="notes"><li>EP bekommt nur, wer im Kampf war. Wechselst du, lernen beide.</li><li>Mit einem EP-Teiler aus dem Beutel lernt zehn Kämpfe lang das Team mit. Wer zusieht, bekommt die Hälfte. Wer am Ende erschöpft ist, bekommt nichts.</li><li>Trainer, Arenen und Missionen bringen viel mehr EP als wilde Fakemon.</li><li>Besiegt dein Fakemon ein stärkeres, bekommt es mehr EP. Gegen viel schwächere lernt es kaum noch etwas.</li><li>Boden-Attacken wie Erdbeben treffen nichts, was fliegt oder schwebt. Ob ein Fakemon schwebt, steht im Steckbrief.</li><li>Konfusion kann den Gegner verwirren. Verwirrte treffen ein paar Runden lang nur zwei von drei Mal. Auswechseln oder eine Heilbeere hilft.</li><li>Der Knopf 1× im Kampf macht Kämpfe doppelt so schnell.</li><li>Grüne Namen sind Spieler, die gerade online sind. Tippe sie an und fordere sie heraus. Im Duell könnt ihr euch unter den Attacken schreiben.</li></ul></details><details name="hilfe"><summary>Heilen</summary><ul class="notes"><li>Die Heilstationen in ${orteWort()} machen alle wieder fit.</li><li>Unterwegs und im Kampf helfen Tränke und Beeren aus dem Beutel. Er liegt über dem A-Knopf.</li><li>Ein Beleber weckt ein erschöpftes Fakemon, auch mitten im Kampf. Er ist sehr teuer und nur selten zu finden. Heb ihn dir gut auf.</li><li>Eine Niederlage kostet ein Fünftel deiner Münzen, höchstens 300.</li></ul></details><details name="hilfe"><summary>Orden und Missionen</summary><ul class="notes"><li>Es gibt zwei Championstitel, in jeder Welt einen. Dafür besiegst du dort alle sechs Arenaleiter und dann ihren Champion.</li><li>Rund um Startheim stehen sechs Arenen. Mit allen sechs Orden öffnet sich die Liga im Norden.</li><li>Östlich vom Spiegelsee führen acht Missionen durch sieben neue Gebiete. Die erste gibt dir Lotsin Ebba.</li><li>${hat('sonnentor') ? 'In der Wüste kommst du nur an den Trainern vorbei: Erst wenn alle im Gebiet besiegt sind, kämpft die Arena gegen dich. Danach öffnet dir eine Mission das nächste Gebiet.' : 'Als Champion mit zwei selbst erstellten Fakemon öffnest du das Sonnentor in der Alten Ruine.'}</li>${wChamp() ? `<li>${hat('blaettertor') ? 'In Immergrün kämpfen keine Feuer-Fakemon, sie laufen nur mit. Jeder Orden öffnet das nächste Gebiet, die Missionen dort sind freiwillig.' : 'Als Champion der Wüste mit vier selbst erstellten Fakemon öffnest du das Blättertor im Sonnentempel.'}</li>` : ''}<li>Versperrte Wege öffnen sich mit dem passenden Orden oder der passenden Mission.</li><li>Was gerade offen ist, steht unter „Aufgaben“.</li></ul></details><details name="hilfe"><summary>Team, Münzen und Schätze</summary><ul class="notes"><li>Bis zu sechs Fakemon begleiten dich. Alle anderen wohnen im Heim in ${orteWort()}.</li><li>Jeder Sieg bringt Münzen. Im Laden gibt es dafür Bälle, Tränke, Beeren und EP-Teiler.</li><li>Truhen öffnest du, indem du dagegen läufst. Es gibt drei geheime Orte.</li><li>Für gefangene Arten bekommst du Belohnungen. Der Pokédex steht unter „Fakemon“.</li></ul></details></div><div class="btns">${btn('close', 'Alles klar', '', 'main')}</div>`); }
 const KP = 16; // Bildpunkte je Feld auf der Karte
 // teil: w = die Wüste, sonst die Welt rund um Startheim. y0, breit und hoch sind der Ausschnitt der Karte in Feldern
 function mapSheet(teil = weltAt(W.P.y) || 'o') {
