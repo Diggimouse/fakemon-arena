@@ -9,7 +9,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Wilde Fakemon sind eigene ungefangene, von Mitspielern freigelassene (Datenbankpfad `community`) und die eingebauten aus `COMMUNITY`. Der erste Typ bestimmt das Gebiet (`ZONES`).
 - Eigene ungefangene Fakemon erscheinen immer auf Level 1.
 - In den sechs Gebieten rund um Startheim steht je eine Arena (`GYMS`). Sechs Orden öffnen die Liga. Leiter nehmen einmal am Tag eine Revanche an.
-- In der Welt kämpft jedes Fakemon höchstens mit dem Budget seiner Stufe (`capMon`, `CAP`). Gespeicherte Werte bleiben unverändert, im Freien Showkampf unter „Kämpfen“ gelten sie weiterhin voll.
+- In der Welt kämpft jedes Fakemon höchstens mit dem Budget seiner Stufe (`capMon`, `CAP`). Für selbst erstellte gilt in jedem Kampf der engere Rahmen, siehe unten. Gespeicherte Werte bleiben unverändert.
 - Das höchste Level ist `MAXLV` (150). `epNeed`, `epGain` und `epLohn` bestimmen, wie schnell Fakemon leveln. Der Bedarf wächst schneller als der Lohn: Auf Level 10 braucht es rund anderthalb Siege gegen gleich starke wilde Fakemon für ein Level, auf Level 50 rund drei, auf Level 100 fast sechs und kurz vor 150 acht. In der Welt gibt ein Sieg das Anderthalbfache, gegen Trainer, Arenen und in Missionen noch mehr. Ab Level 15 steigt der Lohn mit dem Level des Gegners. Wer nur zusieht, geht ohne EP-Teiler leer aus.
 - In freien Kämpfen unter „Kämpfen“ zählt ein Gegner höchstens zwei Level über dem eigenen Fakemon, und eine Niederlage bringt fast nichts. Sonst wäre der Fairness-Modus ein Aufzug nach oben.
 - Tagesfragen und Revanchen richten sich nach `dayKey`. Die Zeit dafür liest `Uhr` aus der Antwort des Servers, der die Seite ausliefert. Nur ohne Antwort gilt die Uhr des Geräts.
@@ -135,6 +135,12 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Oben links stehen Team, Fangbälle und Münzen (ab vier Fakemon in zwei Zeilen, Klasse `voll`), rechts Karte, Orden und Profil (`drawWHud`). Der Ring um das Profilbild zeigt die gewonnenen Orden. Mitspieler, Ton und Trainername liegen im Profil (`profilSheet`), „online“ steht nur in der Welt, wenn wirklich jemand da ist.
 - Die Navigation hat drei Punkte. Zu „Kämpfen“ (`#lobby`) gehören `#computer`, `#freunde` und der laufende Kampf `#arena`.
 - Im Kampf stehen nur KP, Attacke und Wirkung. Fairness, genaue Werte, Einsätze (AP), Verlauf und Schadensrechnung zeigt `battleSheet` unter „Details“.
+
+## Rahmen für selbst erstellte Fakemon
+- `rahmen(m)` bringt selbst erstellte Fakemon auf das Mass der eingebauten. `forMode` und `capMon` rufen es bei jedem Kampf auf, im Online-Duell auf beiden Geräten für beide Teams. Veränderte Spielstände helfen darum niemandem. `istEingebaut` erkennt eingebaute an Bild, Typ, Werten, Fähigkeiten und Attacken zusammen.
+- `RAHMEN` wird beim Laden aus `COMMUNITY` und `FLORIA` berechnet: `sum` = 96 % (`FREI`) des Durchschnitts der Stufe, `stat` = höchster Einzelwert, `min` = üblicher tiefster Wert. Zurzeit 310, 415 und 505 Punkte. Werte unter `min` zählen als `min` (`punkte`), sonst gäbe man einen Angriff auf, den man nie benutzt. Neue eingebaute Fakemon verschieben den Rahmen, dann auch `ENGINE_V` erhöhen.
+- Eine Stufe zählt erst ab Level 16 und 36 voll (`REIF`), die Stärke von Attacken und Heilung wächst mit dem Level (`WUCHT`, `HEILT`). `imZug` hält eigene Attacken in den Grenzen der Liste `MOVES`. Je eine Attacke mit fremdem Typ und eine, die heilt, zählt voll, und es wirkt eine Fähigkeit. Die Seltenheit spielt keine Rolle.
+- Der Builder lässt nichts über dem Rahmen eingeben (`grenze`, `zuegeln`). Was schon so gespeichert ist, bleibt, bis jemand es ändert. Der Steckbrief zeigt unter „Balancing“, was im Kampf weniger zählt (`gekuerzt`).
 
 ## Wirkung der Attacken
 - `wirkung(typ, fakemon)` sagt, wie eine Attacke auf ein bestimmtes Fakemon wirkt. Im Kampf immer diese Funktion nehmen: `effect` kennt nur die Typentabelle und weiss nichts vom Schweben.

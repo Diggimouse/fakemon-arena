@@ -538,30 +538,92 @@ const prallt = (x, m) => ['elektro', 'boden'].includes(x.type) && !wirkung(x.typ
 
 // Fairness-Modus: gleiches Level, gleiche BST, gedeckelte Stärke und Heilung
 function fairMon(m) {
-  const f = FAIR.bst / bst(m), base = {};
+  m = rahmen({ ...m, level: FAIR.level }); const f = FAIR.bst / bst(m), base = {};
   for (const s in STATS) base[s] = clamp(Math.round(m.base[s] * f), 1, 255);
   return { ...m, level: FAIR.level, base, moves: m.moves.map(x => ({ ...x, power: Math.min(x.power, FAIR.power), fx: x.fx.k === 'heal' ? { ...x.fx, v: Math.min(x.fx.v, FAIR.heal) } : { ...x.fx } })) };
 }
 // ── Obergrenze für die gemeinsame Welt ──
-// Wer selbst Werte einträgt, könnte alle anderen überrennen. In der Welt zählt deshalb höchstens das Budget der Stufe. Die gespeicherten Werte bleiben.
+// In der Welt zählt höchstens das Budget der Stufe. Die gespeicherten Werte bleiben. Für selbst erstellte gilt zusätzlich überall der engere RAHMEN
 const CAP = { stat: 160, power: 120, charge: 150, heal: 50 };
-function capMon(m) {
+const capMon = m => capMon0(rahmen(m));
+function capMon0(m) {
   const hi = BUDGET[m.stage][1], b = Object.fromEntries(Object.entries(m.base).map(([s, v]) => [s, Math.min(v, CAP.stat)])), sum = Object.values(b).reduce((a, v) => a + v, 0);
   if (sum > hi) for (const s in b) b[s] = Math.max(1, Math.floor(b[s] * hi / sum));
   return { ...m, base: b, moves: m.moves.map(x => ({ ...x, power: Math.min(x.power, x.fx.k === 'recharge' ? CAP.charge : CAP.power), pp: Math.min(x.pp, 40), prio: clamp(x.prio || 0, -1, 1), fx: ['heal', 'drain'].includes(x.fx.k) ? { ...x.fx, v: Math.min(x.fx.v, CAP.heal) } : x.fx })) };
 }
-const isCapped = m => JSON.stringify(capMon(m)) !== JSON.stringify({ ...m, moves: m.moves.map(x => ({ ...x, prio: x.prio || 0 })) });
-const forMode = (m, mode) => mode === 'fair' ? fairMon(m) : m;
+// ── Rahmen für selbst erstellte Fakemon ──
+// Eigene dürfen nur so stark sein wie die eingebauten derselben Stufe: zusammen knapp so viele Punkte wie deren Durchschnitt, kein Wert höher als deren höchster. Neue eingebaute verschieben den Rahmen von selbst.
+// Die Seltenheit ändert daran nichts, die wählt jeder selbst. Geprüft wird bei jedem Kampf auf beiden Geräten (forMode, capMon), gespeicherte Werte bleiben. Wer hier etwas ändert, erhöht ENGINE_V
+const EINGEBAUT = new Map(); for (const m of [...COMMUNITY.map(c => c.mon), ...FLORIA, ...SEED].map(normMon)) EINGEBAUT.set(m.art, [...(EINGEBAUT.get(m.art) || []), m]);
+const gleich = (a, b) => a.type === b.type && a.cat === b.cat && a.power <= b.power && a.acc <= b.acc && a.pp <= b.pp && a.prio === b.prio && a.fx.k === b.fx.k && a.fx.v === b.fx.v && a.fx.c <= b.fx.c && a.fx.n <= b.fx.n;
+// Unverändert eingebaut: Bild, Typ, Werte, Fähigkeiten und Attacken stimmen. Sonst gälte schon ein abgeschriebener Bildname als Ausweis
+const istEingebaut = m => !m.img && (EINGEBAUT.get(m.art) || []).some(q => q.stage === m.stage && q.types.join() === m.types.join() && Object.keys(STATS).every(s => q.base[s] === m.base[s]) && m.abilities.every(a => a.hook === 'none' || q.abilities.some(b => b.hook === a.hook && b.p === a.p)) && m.moves.every(x => [M(x.name), ...q.moves].some(b => b && gleich(x, b))));
+// FREI: Wer Werte, Typen und Attacken frei kombiniert, ist bei gleichen Punkten im Vorteil. Darum gibt es etwas weniger als den Durchschnitt
+const FREI = 0.96, RAHMEN = Object.fromEntries([1, 2, 3].map(n => { const l = [...COMMUNITY.map(c => c.mon), ...FLORIA].map(normMon).filter(m => m.stage === n).map(capMon0); return [n, { sum: Math.round(l.reduce((a, m) => a + bst(m), 0) / l.length * FREI / 5) * 5, stat: Math.floor(Math.max(...l.flatMap(m => Object.values(m.base))) / 5) * 5, min: Math.floor(l.map(m => Math.min(...Object.values(m.base))).sort((a, b) => a - b)[l.length >> 1] / 5) * 5 }]; }));
+// Eine hohe Stufe nützt erst, wenn sich auch andere so weit entwickelt haben. Sonst wäre eine Stufe 3 auf Level 1 unschlagbar
+const REIF = [0, 1, 16, 36], rangVon = (stage, level) => Math.min(stage, level >= REIF[3] ? 3 : level >= REIF[2] ? 2 : 1);
+// Stärke einer Attacke, die auf einem Level üblich ist, und das Level, ab dem eine Stärke voll zählt
+const WUCHT = [[1, 40], [15, 50], [18, 60], [25, 75], [30, 85], [38, 95], [50, 150]], HEILT = [[1, 15], [30, 30], [44, 40]], beiLevel = (l, level) => l.filter(q => q[0] <= level).pop()[1], abLevel = (l, n) => (l.find(q => q[1] >= n) || l[l.length - 1])[0];
+// Verbrauchte Punkte: Ein Wert unter min spart nichts, sonst gäbe man einen Angriff auf, den man nie benutzt, und steckte alles in den Rest
+const punkte = (base, { min }) => Object.keys(STATS).reduce((a, s) => a + Math.max(base[s], min), 0);
+// Werte in den Rahmen bringen: erst jeden einzelnen deckeln, dann alles über min gleichmäßig kürzen
+function imWert(base, R) {
+  const b = Object.fromEntries(Object.keys(STATS).map(s => [s, Math.min(base[s], R.stat)])), n = punkte(b, R), f = (R.sum - 6 * R.min) / (n - 6 * R.min);
+  if (n > R.sum) for (const s in b) if (b[s] > R.min) b[s] = R.min + Math.floor((b[s] - R.min) * f); return b;
+}
+// Höchste Stärke je Effekt, abgelesen an den Attacken der Liste
+const HART = { none: 100, status: 90, drop: 95, flinch: 85, crit: 75, drain: 75, boost: 70, wetter: 80, dig: 80, recoil: 100, recharge: 150 };
+// Eigene Attacken halten dieselben Grenzen ein wie die Liste. Attacken aus der Liste bleiben, wie sie sind
+function imZug(x) {
+  const lib = M(x.name); if (lib && gleich(x, lib)) return x;
+  const y = { ...x, fx: { ...x.fx } }, f = y.fx; if (y.power && f.k === 'heal') f.k = 'drain'; const k = f.k; y.prio = Math.min(y.prio, y.power && ['none', 'crit'].includes(k) ? 1 : 0);
+  if (['heal', 'drain'].includes(k)) f.v = Math.min(f.v, 50);
+  if (y.power) {
+    f.n = 1; f.c = Math.min(f.c, ['status', 'flinch'].includes(k) ? 10 : 20);
+    y.power = Math.min(y.power, y.prio > 0 ? 40 : k === 'none' && y.acc <= 80 ? 110 : k === 'recoil' && f.v >= 30 ? 120 : HART[k] ?? 100); if (k === 'recharge') y.acc = Math.min(y.acc, 90); if (y.power > 90) y.pp = Math.min(y.pp, 15);
+  } else {
+    if (k === 'heal') y.pp = Math.min(y.pp, f.v > 40 ? 5 : 10); if (k === 'boost') f.n = Math.min(f.n, 2); if (k === 'drop') f.n = Math.min(f.n, 1);
+    if (k === 'status') y.acc = Math.min(y.acc, { schlaf: 60, frost: 40, brand: 75, para: 75 }[f.v] || 75);
+  }
+  return y;
+}
+// Dieselbe Attacke, so stark, wie sie auf diesem Level üblich ist
+const imLevel = (x, level) => {
+  const f = { ...x.fx }, frueh = level < 18; if (['heal', 'drain'].includes(f.k)) f.v = Math.min(f.v, beiLevel(HEILT, level)); if (frueh && x.power && ['status', 'flinch', 'drop', 'boost'].includes(f.k)) f.c = Math.min(f.c, 10); // vor Level 18 kennt kaum ein eingebautes Fakemon Statusprobleme
+  return { ...x, power: f.k === 'level' ? x.power : Math.min(x.power, beiLevel(WUCHT, level)), acc: frueh && !x.power && f.k === 'status' ? Math.min(x.acc, 50) : x.acc, fx: f };
+};
+// Wie bei den eingebauten zählt eine Fähigkeit. Von den aktiven Attacken zählen je eine mit fremdem Typ und eine, die heilt, voll. Zweimal angewendet ändert sich nichts mehr
+const FAEHIG = 1;
+function rahmen(m) {
+  if (istEingebaut(m)) return m; let n = 0, fremd = 0, heilt = 0;
+  const zug = x => {
+    x = imLevel(imZug(x), m.level); if (!x.on) return x; const y = { ...x, fx: { ...x.fx } };
+    if (y.power && y.fx.k !== 'level' && y.type !== 'normal' && !m.types.includes(y.type) && fremd++) y.power = Math.min(y.power, beiLevel(WUCHT, m.level) >> 1);
+    if (['heal', 'drain'].includes(y.fx.k) && heilt++) y.fx.v = Math.min(y.fx.v, 15); return y;
+  };
+  return { ...m, base: imWert(m.base, RAHMEN[rangVon(m.stage, m.level)]), moves: m.moves.map(zug), abilities: m.abilities.map(a => a.hook === 'none' || n++ < FAEHIG ? a : { ...a, hook: 'none', p: '' }) };
+}
+// Was im Kampf weniger zählt als gespeichert, in Worten für den Steckbrief. Leer = alles zählt voll. Dass starke Attacken erst mit dem Level voll zählen, steht bei der Attacke
+function gekuerzt(m) {
+  const k = capMon({ ...m, level: MAXLV }), l = [], jetzt = capMon(m), rang = rangVon(m.stage, m.level);
+  if (bst(k) < bst(m)) l.push(`Wertesumme ${bst(k)} statt ${bst(m)}.`);
+  if (!istEingebaut(m) && rang < m.stage && bst(jetzt) < bst(k)) l.push(`Bis Level ${REIF[rang + 1] - 1} gilt der Rahmen der Stufe ${rang}: Wertesumme ${bst(jetzt)}.`);
+  m.moves.forEach((x, i) => { const y = k.moves[i], was = []; if (y.power < x.power && x.fx.k !== 'level') was.push(`Stärke ${y.power} statt ${x.power}`); if (y.acc < x.acc) was.push(`Genauigkeit ${y.acc} statt ${x.acc}`); if (y.prio < x.prio) was.push('nicht mehr zuerst'); if (['heal', 'drain'].includes(x.fx.k) && y.fx.v < x.fx.v) was.push(`Heilung ${y.fx.v} statt ${x.fx.v} %`); if (['status', 'drop', 'boost', 'flinch', 'wetter'].includes(x.fx.k) && x.power && y.fx.c < x.fx.c) was.push(`Chance ${y.fx.c} statt ${x.fx.c} %`); if (['drop', 'boost'].includes(x.fx.k) && y.fx.n < x.fx.n) was.push(`${y.fx.n} statt ${x.fx.n} Stufen`); if (was.length) l.push(`${x.name}: ${was.join(', ')}.`); });
+  const f = m.abilities.filter(a => a.hook !== 'none'); if (!istEingebaut(m) && f.length > FAEHIG) l.push(`Von den Fähigkeiten zählt nur ${f[0].name}.`);
+  return l;
+}
+const forMode = (m, mode) => mode === 'fair' ? fairMon(m) : rahmen(m);
 
 // ── Balancing-Check für ein einzelnes Fakemon ──
 function analyze(m) {
-  const sum = bst(m), [lo, hi] = BUDGET[m.stage], notes = [], add = (l, t) => notes.push({ l, t }), act = activeMoves(m);
+  const eigen = !istEingebaut(m), R = RAHMEN[m.stage], lo = BUDGET[m.stage][0], hi = eigen ? R.sum : BUDGET[m.stage][1], sum = eigen ? punkte(m.base, R) : bst(m), notes = [], add = (l, t) => notes.push({ l, t }), act = activeMoves(m);
   let badge = 'Fair';
-  if (sum > hi) { badge = 'Overpowered'; add('bad', `${sum - hi} Punkte über dem Budget für Stufe ${m.stage} (${lo}–${hi}).`); }
-  else if (sum < lo) { badge = 'Underdog'; add('info', `${lo - sum} Punkte unter dem üblichen Budget für Stufe ${m.stage} (${lo}–${hi}).`); }
-  else add('ok', `Wertesumme ${sum} passt zum Budget für Stufe ${m.stage} (${lo}–${hi}).`);
+  if (sum > hi) { badge = 'Overpowered'; add('bad', `${sum - hi} Punkte zu viel. Stufe ${m.stage} hat höchstens ${hi}, im Kampf zählt nicht mehr.`); }
+  else if (sum < lo) { badge = 'Underdog'; add('info', `${lo - sum} Punkte weniger als üblich für Stufe ${m.stage} (${lo}–${hi}).`); }
+  else add('ok', `${sum} Punkte passen zu Stufe ${m.stage} (${lo}–${hi}).`);
   const top = Object.keys(STATS).reduce((a, b) => m.base[b] > m.base[a] ? b : a);
-  if (m.base[top] > 140) add('warn', `${STATS[top]} ist mit ${m.base[top]} extrem hoch (Richtwert: höchstens 140).`);
+  if (eigen && m.base[top] > R.stat) { badge = 'Overpowered'; add('bad', `${STATS[top]} ist mit ${m.base[top]} zu hoch. Auf Stufe ${m.stage} zählen höchstens ${R.stat}.`); }
+  if (eigen) { const f = act.filter(x => x.power && x.fx.k !== 'level' && x.type !== 'normal' && !m.types.includes(x.type)), h = act.filter(x => ['heal', 'drain'].includes(x.fx.k)); if (f.length > 1) add('warn', `Nur eine Attacke mit fremdem Typ zählt voll: ${f[0].name}.`); if (h.length > 1) add('warn', `Nur eine Attacke heilt voll: ${h[0].name}.`); }
   const heals = act.filter(x => x.fx.k === 'heal' || (x.fx.k === 'drain' && x.power));
   for (const x of heals) {
     if (x.fx.k === 'heal' && x.fx.v > 50) { add('bad', `${x.name} heilt ${x.fx.v} % der KP. Fair sind höchstens 50 %.`); badge = 'Overpowered'; }
@@ -1335,7 +1397,7 @@ async function importImage(file, cut, sag = () => {}) {
 // Aus beiden Zufallszahlen entsteht der Würfelwert, danach rechnet jedes Gerät dieselbe Runde.
 
 const FIREBASE_VERSION = '13.5.1';
-const ENGINE_V = 8; // erhöhen, sobald sich Kampfregeln ändern: Alte und neue Fassungen spielen dann nicht gegeneinander
+const ENGINE_V = 9; // erhöhen, sobald sich Kampfregeln ändern: Alte und neue Fassungen spielen dann nicht gegeneinander
 const CONFIG_KEYS = ['apiKey', 'authDomain', 'databaseURL', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'emulator'];
 
 // Liest die Konfiguration so, wie die Firebase-Konsole sie anzeigt (JavaScript oder JSON)
@@ -1802,7 +1864,10 @@ const fxText = m => {
   return { none: m.prio > 0 ? 'Greift zuerst an' : m.power ? 'Kein Zusatzeffekt' : 'Keine Wirkung', heal: `Heilt ${v} % der KP`, drain: `Heilt um ${v} % des Schadens`, recoil: `${v} % Rückstoß`, status: `${p}${STATUS[v]}`,
     boost: `${p}eigene ${STATS[v]} +${n}`, drop: `${p}gegnerische ${STATS[v]} −${n}`, wetter: `${p}${WEATHER[v]} für 5 Runden`, flinch: `${p}Zurückschrecken`, crit: 'Hohe Volltrefferquote', focus: 'Volltreffer in jedem zweiten Angriff', level: 'Schaden = eigenes Level', counter: 'Gibt physischen Schaden der Runde doppelt zurück', bide: 'Eine Runde einstecken, dann doppelt zurückgeben', recharge: 'Danach eine Runde Pause', dig: 'Runde 1 abtauchen, Runde 2 treffen' }[k].replace('eigene Angriff', 'eigener Angriff').replace('gegnerische Angriff', 'gegnerischer Angriff');
 };
-function budgetBar(m) { const sum = bst(m), [lo, hi] = BUDGET[m.stage]; return `<div class="budget"><div class="row"><b>Wertesumme (BST) ${sum}</b><span>üblich: ${lo}–${hi}</span></div><div class="track"><i class="fill ${sum > hi ? 'over' : sum < lo ? 'under' : ''}" style="width:${Math.min(100, sum / 7)}%"></i><i class="zone" style="left:${lo / 7}%;width:${(hi - lo) / 7}%"></i></div></div>`; }
+function budgetBar(m) {
+  const eigen = !istEingebaut(m), R = RAHMEN[m.stage], lo = BUDGET[m.stage][0], hi = eigen ? R.sum : BUDGET[m.stage][1], sum = eigen ? punkte(m.base, R) : bst(m), rest = hi - sum;
+  return `<div class="budget"><div class="row"><b>${eigen ? `${sum} von ${hi} Punkten` : `Wertesumme ${sum}`}</b><span>${!eigen ? `üblich: ${lo}–${hi}` : rest < 0 ? `${-rest} zu viel` : rest ? `noch ${rest} frei` : 'alles verteilt'}</span></div><div class="track"><i class="fill ${sum > hi ? 'over' : sum < lo ? 'under' : ''}" style="width:${Math.min(100, sum / 7)}%"></i><i class="zone" style="left:${lo / 7}%;width:${(hi - lo) / 7}%"></i></div></div>`;
+}
 const powOf = m => m.fx.k === 'level' ? 'Level' : m.power || '–';
 const learnAt = q => [q.lvl ? `Lv <b>${q.lvl}</b>` : '', q.tm ? `<b>${q.tm}</b>${q.win ? ` nach ${q.win} ${q.win === 1 ? 'Sieg' : 'Siegen'}` : ''}` : ''].filter(Boolean).join(' oder ');
 const statRows = m => Object.keys(STATS).map(s => `<div class="stat"><span>${STATS[s]}</span><b>${m.base[s]}</b><div class="track"><i class="fill" style="width:${Math.min(100, m.base[s] / 1.8)}%"></i></div></div>`).join('');
@@ -1834,7 +1899,8 @@ const seltenText = m => { const { selten, fang } = seltenVon(m); return `${SELTE
 function drawInspect() {
   const { m, tab, foe, mode, trainer } = insp, a = analyze(m), shown = mode ? forMode(m, mode) : m, tabs = { dex: 'Steckbrief', fa: 'Fähigkeiten', at: 'Attacken', ba: 'Balancing' };
   const fam = byId(m.id) ? forms(m.family) : [m], P = insp.own && S.partners[m.family], locked = P && m.stage > P.stage;
-  const wins = P ? P.wins : 0, moveList = l => l.map(q => `<div class="mv${knows(q, m.level, wins) || !P ? '' : ' later'}" style="${tcol(q.type)}"><div class="row"><b>${esc(q.name)}</b>${typeTag(q.type)}</div><p>${esc(fxText(q))}</p><p class="nums"><span>Lernt mit ${learnAt(q)}</span><span>${CATS[q.cat]}</span><span>Stärke <b>${powOf(q)}</b></span><span>Genauigkeit <b>${q.acc}</b></span><span>Einsätze (AP) <b>${q.pp}</b></span></p></div>`).join('');
+  const imK = istEingebaut(m) ? null : rahmen(m), jetztNur = q => { const y = imK && imK.moves[m.moves.findIndex(x => x.name === q.name)]; return y && q.power && q.fx.k !== 'level' && y.power < imZug(q).power ? ` (auf Level ${m.level}: ${y.power})` : ''; }, jetztAcc = q => { const y = imK && imK.moves[m.moves.findIndex(x => x.name === q.name)]; return y && y.acc < imZug(q).acc ? ` (auf Level ${m.level}: ${y.acc})` : ''; };
+  const wins = P ? P.wins : 0, moveList = l => l.map(q => `<div class="mv${knows(q, m.level, wins) || !P ? '' : ' later'}" style="${tcol(q.type)}"><div class="row"><b>${esc(q.name)}</b>${typeTag(q.type)}</div><p>${esc(fxText(q))}</p><p class="nums"><span>Lernt mit ${learnAt(q)}</span><span>${CATS[q.cat]}</span><span>Stärke <b>${powOf(q)}</b>${jetztNur(q)}</span><span>Genauigkeit <b>${q.acc}</b>${jetztAcc(q)}</span><span>Einsätze (AP) <b>${q.pp}</b></span></p></div>`).join('');
   const weak = {}; for (const t in TYPES) { const e = wirkung(t, m); if (e !== 1) (weak[e] ||= []).push(t); }
   const body = {
     dex: () => `<p class="desc">${esc(m.desc) || 'Noch kein Pokédex-Text.'}</p>
@@ -1843,7 +1909,7 @@ function drawInspect() {
       <h3>Schadensfaktoren gegen ${esc(m.name)}</h3><dl>${[4, 2, 0.5, 0.25, 0].filter(k => weak[k]).map(k => `<dt>×${dec(k)}</dt><dd>${weak[k].map(typeTag).join(' ')}</dd>`).join('')}</dl>`,
     fa: () => m.abilities.length ? m.abilities.map(q => `<div class="mv" style="${skin(m)}"><b>${esc(q.name)}</b><p>${esc(hookText(q))}</p>${hookWhen(q) ? `<p class="when">Bedingung: ${esc(hookWhen(q))}</p>` : ''}${q.note ? `<p class="muted">${esc(q.note)}</p>` : ''}</div>`).join('') : '<p>Keine Fähigkeit eingetragen.</p>',
     at: () => { const act4 = activeMoves(P ? ready(shown, shown.level, wins) : shown), n = new Set(act4.map(x => x.name)), rest = m.moves.filter(q => !n.has(q.name)).sort((p, q) => (p.lvl || 200) - (q.lvl || 200)); return `${m.build ? buildBox(m, P) : ''}<h3>Aktiv im Kampf (${act4.length} von 4)</h3>${moveList(act4)}${rest.length ? `<h3>Weitere Lernliste</h3>${moveList(rest)}` : ''}`; },
-    ba: () => { const c = foe && compare(m, foe, mode || 'frei'); return `${budgetBar(m)}${isCapped(m) ? `<p class="lockmsg">In der Welt zählt höchstens das Budget der Stufe: ${esc(m.name)} kämpft dort mit Wertesumme ${bst(capMon(m))}, Attacken haben höchstens Stärke ${CAP.power}.</p>` : ''}${mode === 'fair' ? `<p class="muted">Im Fairness-Modus kämpft ${esc(m.name)} mit Level ${FAIR.level} und Wertesumme ${bst(shown)}.</p>` : ''}<div class="stats">${statRows(shown)}</div>${m.base.spa === m.base.spd ? `<p class="muted">Nach Gen-1-Art mit nur einem Spezialwert: Summe ${bst(m) - m.base.spd} aus fünf Werten.</p>` : ''}${insp.eq ? '<p class="muted">Level und Werte sind in diesem Kampf angeglichen.</p>' : notes(a.notes)}
+    ba: () => { const c = foe && compare(m, foe, mode || 'frei'); return `${budgetBar(m)}${gekuerzt(m).length ? `<div class="lockmsg"><div><b>Im Kampf zählt weniger</b>${notes(gekuerzt(m).map(t => ({ l: '', t })))}</div></div>` : ''}${mode === 'fair' ? `<p class="muted">Im Fairness-Modus kämpft ${esc(m.name)} mit Level ${FAIR.level} und Wertesumme ${bst(shown)}.</p>` : ''}<div class="stats">${statRows(shown)}</div>${m.base.spa === m.base.spd ? `<p class="muted">Nach Gen-1-Art mit nur einem Spezialwert: Summe ${bst(m) - m.base.spd} aus fünf Werten.</p>` : ''}${insp.eq ? '<p class="muted">Level und Werte sind in diesem Kampf angeglichen.</p>' : notes(a.notes)}
       ${c ? `<h3>Vergleich mit ${esc(foe.name)}</h3><p>${badge(c.badge, signed(c.diff))} Kampfwert ${c.wa} gegen ${c.wb}. Das ist die Summe aller sechs Werte auf dem gespielten Level.</p>${insp.vs ? `<h3>Aus deiner Sicht</h3>${notes(compare(foe, m, mode || 'frei').notes.map(t => ({ l: '', t })))}` : ''}` : ''}`; },
   };
   openSheet(`<button type="button" class="x fx" data-act="close" aria-label="Schließen">×</button><div class="ihero" style="${skin(m)}">${card(m, 'tilt')}<p>${trainer ? `von ${esc(trainer)} · ` : ''}${insp.eq ? 'Werte angeglichen' : badge(a.badge)}</p></div>
@@ -1977,7 +2043,7 @@ function picks() {
     + feld('freunde', '#1f3d70', 'see', ['funkfuchs', 'pinguffel'], 'people', 'Gegen Freunde', wait ? `Dein Duell ${S.duel.code} wartet` : n ? `${n} ${n === 1 ? 'Spieler wartet' : 'Spieler warten'} auf ein Duell` : spielerOnline().length ? `${spielerOnline().length + 1} Spieler online` : 'Mit Einladungslink oder Code');
 }
 const modeBar = () => `<div class="modebar"><div class="seg">${[['fair', 'Fairness-Modus'], ['frei', 'Freier Showkampf']].map(([k, n]) => `<button type="button" aria-pressed="${S.mode === k}" data-act="mode" data-arg="${k}">${n}</button>`).join('')}</div><p class="muted">${S.mode === 'fair' ? 'Beide kämpfen auf gleichem Level.' : 'Jeder kämpft mit seinem echten Level.'} <button type="button" class="link" data-act="rules">Regeln</button></p></div>`;
-function rulesSheet() { openSheet(`${head('Kampfregeln')}<h3>Fairness-Modus</h3><p>Alle kämpfen auf Level ${FAIR.level} mit einer Wertesumme (BST) von ${FAIR.bst}. Attacken haben höchstens Stärke ${FAIR.power}. Pro Team sind ${FAIR.heals} Heilungen mit höchstens ${FAIR.heal} % erlaubt.</p><h3>Freier Showkampf</h3><p>Es gelten die echten Level, Stufen und Werte. Heilen ist nur durch die Einsätze (AP) der Attacke begrenzt.</p><p class="muted">Erfahrung (EP) gibt es in beiden. Wie der Schaden entsteht, zeigt jeder Kampf unter „Details“.</p>`, 'small'); }
+function rulesSheet() { openSheet(`${head('Kampfregeln')}<h3>Fairness-Modus</h3><p>Alle kämpfen auf Level ${FAIR.level} mit einer Wertesumme (BST) von ${FAIR.bst}. Attacken haben höchstens Stärke ${FAIR.power}. Pro Team sind ${FAIR.heals} Heilungen mit höchstens ${FAIR.heal} % erlaubt.</p><h3>Freier Showkampf</h3><p>Es gelten die echten Level, Stufen und Werte. Heilen ist nur durch die Einsätze (AP) der Attacke begrenzt.</p><h3>Selbst erstellte Fakemon</h3><p>Sie bleiben im Rahmen der eingebauten ihrer Stufe. Das gilt in jedem Kampf, auch online: höchstens ${RAHMEN[1].sum}, ${RAHMEN[2].sum} oder ${RAHMEN[3].sum} Punkte auf Stufe 1, 2 oder 3. Starke Attacken zählen erst mit höherem Level voll. Von den aktiven Attacken zählen je eine mit fremdem Typ und eine, die heilt, voll. Es wirkt eine Fähigkeit. Die Seltenheit macht kein Fakemon stärker.</p><p class="muted">Erfahrung (EP) gibt es in beiden. Wie der Schaden entsteht, zeigt jeder Kampf unter „Details“.</p>`, 'small'); }
 const filterCount = () => ['stage', 'type', 'fair'].filter(k => S.filter[k]).length + (S.filter.lmin > 1 || S.filter.lmax < MAXLV);
 const filterBtn = () => btn('filter', `Filter${filterCount() ? ` (${filterCount()})` : ''}`, '', `small${filterCount() ? ' glow0' : ''}`);
 function filterSheet() {
@@ -2027,7 +2093,15 @@ const STEPS = ['Bild', 'Pokédex', 'Entwicklung', 'Werte', 'Attacken', 'Fähigke
 const ROLES = { Angreifer: [0.9, 1.4, 0.8, 1, 0.8, 1.1], Magier: [0.9, 0.7, 0.8, 1.45, 1.05, 1.1], Verteidiger: [1.25, 0.85, 1.35, 0.75, 1.2, 0.6], Flitzer: [0.85, 1.1, 0.7, 1.1, 0.75, 1.5], Ausgewogen: [1, 1, 1, 1, 1, 1] };
 const blank = () => ({ ...normMon({ id: newId(), family: newId(), nr: Math.max(0, ...S.roster.concat(W.wild).map(m => m.nr)) + 1, name: 'Neues Fakemon', types: ['normal'], stage: 1, evo: 'ab Level 16', level: 1, filter: 'orig', base: { hp: 50, atk: 50, def: 50, spa: 50, spd: 50, ini: 50 }, moves: [], abilities: [] }), name: '', schwebt: undefined, quick: true, untyped: true }); // quick = nur Bild, Name und Typ, den Rest ergänzt fillDraft
 let rawFile = null, cutOn = true, stepDir = 1; const rohe = new Map(), gemalt = new Set(); // rohe = Originaldatei je Entwurf, solange die Seite offen ist. gemalt = Entwürfe, deren gemalter Hintergrund ausgeschnitten wurde
-const applyRole = (d, r) => { const [lo, hi] = BUDGET[d.stage], g = Math.round((lo + hi) / 2 / 6); Object.keys(STATS).forEach((s, i) => { d.base[s] = Math.round(g * ROLES[r][i] / 5) * 5; }); };
+const applyRole = (d, r) => { const g = RAHMEN[d.stage].sum / 6; Object.keys(STATS).forEach((s, i) => { d.base[s] = Math.round(g * ROLES[r][i]); }); d.base = imWert(d.base, RAHMEN[d.stage]); };
+// So hoch darf ein Wert gerade gehen: bis zum Höchstwert der Stufe und soweit Punkte frei sind. Wer schon darüber liegt, kann nur senken
+const grenze = (d, s) => { const R = RAHMEN[d.stage], v = d.base[s]; return Math.max(v, Math.min(R.stat, Math.max(v, R.min) + Math.max(0, R.sum - punkte(d.base, R)))); };
+// Bringt einen Entwurf in den Rahmen. Was schon genau so gespeichert ist, bleibt unberührt, im Kampf zählt es ohnehin nur bis zur Grenze. Sagt, ob sich etwas geändert hat
+function zuegeln(d) {
+  if (istEingebaut(normMon(d))) return false; const alt = anyId(d.id), eins = x => { const { on, lvl, tm, win, name, ...q } = normMove(x); return JSON.stringify(q); }, da = new Set((alt?.moves || []).map(eins)); let n = false;
+  if (!alt || alt.stage !== d.stage || Object.keys(STATS).some(s => d.base[s] !== alt.base[s])) { const b = imWert(d.base, RAHMEN[d.stage]); if (Object.keys(STATS).some(s => b[s] !== d.base[s])) { d.base = b; n = true; } }
+  d.moves = d.moves.map(x => { const y = da.has(eins(x)) ? x : imZug(normMove(x)); if (eins(y) !== eins(x)) n = true; return y; }); return n;
+}
 // Eine Reihe wird zusammen bearbeitet: S.draft ist die Stufe, die gerade offen ist, S.draft.mit sind die Entwürfe der anderen
 const reihe = () => [S.draft, ...(S.draft.mit || [])].sort((a, b) => a.stage - b.stage), fertigDa = n => formsAny(S.draft.family).find(m => m.stage === n), stufe = n => reihe().find(d => d.stage === n) || fertigDa(n);
 const leer = d => !!d.quick && !d.img && !str(d.name, 16);
@@ -2051,7 +2125,7 @@ function fillDraft(d = S.draft) {
   if (!d.quick) return; const q = quelle(d); if (q?.quick) fillDraft(q);
   if (d.untyped && q) d.types = [...q.types]; if (!str(d.name, 16)) d.name = stufenName(d); delete d.quick; delete d.untyped; const t = TYPES[d.types[0]].n, r = prng(hash(d.id)), l = Object.keys(ROLES);
   if (!d.moves.length && q) {
-    const k = (BUDGET[d.stage][0] + BUDGET[d.stage][1]) / 2 / bst(q), hoch = d.stage > q.stage, n = Math.abs(d.stage - q.stage), g = normMon(q); for (const s in STATS) d.base[s] = clamp(Math.round(g.base[s] * k / 5) * 5, 1, 255);
+    const k = RAHMEN[d.stage].sum / bst(q), hoch = d.stage > q.stage, n = Math.abs(d.stage - q.stage), g = normMon(q); for (const s in STATS) d.base[s] = clamp(Math.round(g.base[s] * k), 1, 255); d.base = imWert(d.base, RAHMEN[d.stage]);
     Object.assign(d, { moves: g.moves, abilities: g.abilities, species: g.species, height: Math.round(g.height * (hoch ? 1.5 : 0.6) ** n * 10) / 10, weight: Math.round(g.weight * (hoch ? 2 : 0.45) ** n * 10) / 10 });
   } else if (!d.moves.length) { applyRole(d, l[Math.floor(r() * l.length)]); d.height = Math.round(3 + r() * 7) / 10; d.weight = Math.round(20 + r() * 130) / 10; d.abilities = [{ name: `${t}kraft`, note: '', hook: 'pinch', p: d.types[0] }]; suggest(d); }
   if (!d.species) d.species = `${t}-Fakemon`; store.set('fakemon.draft', S.draft);
@@ -2100,7 +2174,7 @@ const PANE = [
     ${frei.length > 1 ? `<label>Dieses Bild ist<select id="b-stage">${frei.map(x => `<option value="${x}"${x === d.stage ? ' selected' : ''}>Stufe ${x}, ${STAGE[x]}</option>`).join('')}</select></label>` : ''}
     ${d.stage < 3 ? bf('Entwickelt sich weiter …', 'evo', 'maxlength="40" placeholder="z. B. ab Level 36"') + '<p class="muted">Mit „ab Level 36“ schaltet das Training die nächste Stufe frei. Bei anderen Bedingungen, etwa einem Stein, entscheidest du selbst.</p>' : ''}</section>
     <section class="card"><h2>Level</h2>${n ? '<p>Dein Fakemon startet auf <b>Level 1</b> und steigt durch Kämpfe auf.</p>' : `<p>Diese Reihe ist auf <b>Level ${S.partners[d.family].level}</b>. Es steigt durch Kämpfe.</p>`}</section>`; },
-  () => { const d = S.draft; return `<section class="card"><h2>Kampfstil</h2><div class="btns roles">${Object.keys(ROLES).map(r => btn('role', r, r, 'small')).join('')}</div><div id="bradar">${radar(d)}</div>${Object.keys(STATS).map(s => `<label class="slide"><span>${STATS[s]}</span><input id="b-${s}" type="range" min="1" max="200" data-stat="${s}" value="${d.base[s]}"><input id="bn-${s}" type="number" inputmode="numeric" min="1" max="255" data-stat="${s}" value="${d.base[s]}" aria-label="${STATS[s]} als Zahl"></label>`).join('')}${btn('fit', 'Auf Stufen-Budget bringen')}</section>`; },
+  () => { const d = S.draft; return `<section class="card"><h2>Kampfstil</h2><p class="muted">Verteile höchstens ${RAHMEN[d.stage].sum} Punkte, kein Wert über ${RAHMEN[d.stage].stat}. Das richtet sich nach den eingebauten Fakemon der Stufe ${d.stage}. Werte unter ${RAHMEN[d.stage].min} sparen keine Punkte.</p>${rangVon(d.stage, evoLevel(stufe(d.stage - 1) || {}) || 1) < d.stage ? `<p class="muted">Bis Level ${REIF[d.stage] - 1} zählt im Kampf nur der Rahmen der Stufe darunter.</p>` : ''}<div class="btns roles">${Object.keys(ROLES).map(r => btn('role', r, r, 'small')).join('')}</div><div id="bradar">${radar(d)}</div>${Object.keys(STATS).map(s => `<label class="slide"><span>${STATS[s]}</span><input id="b-${s}" type="range" min="1" max="${Math.max(RAHMEN[d.stage].stat, d.base[s])}" data-stat="${s}" value="${d.base[s]}"><input id="bn-${s}" type="number" inputmode="numeric" min="1" max="${Math.max(RAHMEN[d.stage].stat, d.base[s])}" data-stat="${s}" value="${d.base[s]}" aria-label="${STATS[s]} als Zahl"></label>`).join('')}${punkte(d.base, RAHMEN[d.stage]) > RAHMEN[d.stage].sum || Object.values(d.base).some(v => v > RAHMEN[d.stage].stat) ? btn('fit', 'In den Rahmen bringen') : ''}</section>`; },
   () => `<section class="card" id="bmoves">${builderMoves()}</section>`,
   () => `<section class="card" id="babil">${builderAbil()}</section>`,
 ];
@@ -2116,7 +2190,7 @@ function attackenListe(d) {
 }
 function builderMoves() {
   const d = S.draft, n = activeMoves(d).length, lv = isNew() ? 1 : S.partners[d.family].level, wn = S.partners[d.family]?.wins || 0;
-  return `<div class="row"><h2>Attacken</h2><span class="pill">${n} von 4 aktiv</span></div><p class="muted">Vier Attacken sind im Kampf aktiv. Alle anderen lernt dein Fakemon beim Leveln.</p>${btn('suggest', 'Passende Attacken vorschlagen', '', d.moves.length ? 'small' : 'main')}${d.moves.map((m, i) => `<div class="mrow" style="${tcol(m.type)}"><label class="chk"><input type="checkbox" id="mo-${i}" data-m="${i}.on"${m.on ? ' checked' : ''}><span>${knows(m, lv, wn) ? 'aktiv' : m.lvl ? `ab ${m.lvl}` : m.tm}</span></label><button type="button" class="mname" data-act="mopen" data-arg="${i}"><b>${esc(m.name)}</b> ${typeTag(m.type)}<small>${[m.lvl ? `Lv ${m.lvl}` : '', m.tm].filter(Boolean).join(' oder ')} · ${CATS[m.cat]}${m.power ? ` · Stärke ${powOf(m)}` : ''} · ${esc(fxText(m))}</small></button><button type="button" class="x" data-act="mdel" data-arg="${i}" aria-label="${esc(m.name)} entfernen">×</button>${builderMoves.open === i ? moveForm(m, i) : ''}</div>`).join('')}
+  return `<div class="row"><h2>Attacken</h2><span class="pill">${n} von 4 aktiv</span></div><p class="muted">Vier Attacken sind im Kampf aktiv. Alle anderen lernt dein Fakemon beim Leveln. Je eine mit fremdem Typ und eine, die heilt, zählt voll.</p>${btn('suggest', 'Passende Attacken vorschlagen', '', d.moves.length ? 'small' : 'main')}${d.moves.map((m, i) => `<div class="mrow" style="${tcol(m.type)}"><label class="chk"><input type="checkbox" id="mo-${i}" data-m="${i}.on"${m.on ? ' checked' : ''}><span>${knows(m, lv, wn) ? 'aktiv' : m.lvl ? `ab ${m.lvl}` : m.tm}</span></label><button type="button" class="mname" data-act="mopen" data-arg="${i}"><b>${esc(m.name)}</b> ${typeTag(m.type)}<small>${[m.lvl ? `Lv ${m.lvl}` : '', m.tm].filter(Boolean).join(' oder ')} · ${CATS[m.cat]}${m.power ? ` · Stärke ${powOf(m)}${m.fx.k !== 'level' && abLevel(WUCHT, m.power) > Math.max(m.lvl, 1) ? ` (voll ab Lv ${abLevel(WUCHT, m.power)})` : ''}` : ''} · ${esc(fxText(m))}</small></button><button type="button" class="x" data-act="mdel" data-arg="${i}" aria-label="${esc(m.name)} entfernen">×</button>${builderMoves.open === i ? moveForm(m, i) : ''}</div>`).join('')}
     <div class="addrow"><label>Aus der Liste<select id="b-lib"><option value="">Attacke wählen …</option>${attackenListe(d)}</select></label>${btn('mnew', 'Eigene Attacke')}</div>`;
 }
 function moveForm(m, i) {
@@ -2124,10 +2198,10 @@ function moveForm(m, i) {
   const val = !e.v ? '' : e.v === 'pct' ? N('Prozent', 'fx.v', m.fx.v, 1, 100) : `<label>Was<select id="mf-fx-v" data-m="${i}.fx.v">${opts(e.v === 'stat' ? Object.fromEntries(Object.entries(STATS).slice(1)) : e.v, m.fx.v)}</select></label>`;
   return `<div class="grid mform"><label>Name<input id="mf-name" maxlength="24" data-m="${i}.name" value="${esc(m.name)}"></label><label>Typ<select id="mf-type" data-m="${i}.type">${opts(TYPES, m.type)}</select></label><label>Kategorie<select id="mf-cat" data-m="${i}.cat">${opts(CATS, m.cat)}</select></label>
     ${m.cat === 'status' ? '' : N('Stärke', 'power', m.power, 1, 250)}${N('Genauigkeit', 'acc', m.acc, 1, 100)}${N('AP', 'pp', m.pp, 1, 40)}${N(m.tm ? 'Lernt ab Level (0 = nur TM)' : 'Lernt ab Level', 'lvl', m.lvl, m.tm ? 0 : 1, 100)}<label>TM oder VM<input id="mf-tm" maxlength="4" placeholder="z. B. TM26" data-m="${i}.tm" value="${esc(m.tm)}"></label>${m.tm ? N('Nach Siegen', 'win', m.win, 0, 999) : ''}<label>Tempo<select id="mf-prio" data-m="${i}.prio">${opts({ 0: 'Normal', 1: 'Greift zuerst an', '-1': 'Greift zuletzt an' }, m.prio)}</select></label>
-    <label>Effekt<select id="mf-fx-k" data-m="${i}.fx.k">${opts(EFFECTS, m.fx.k)}</select></label>${val}${e.v === 'stat' ? N('Stufen', 'fx.n', m.fx.n, 1, 3) : ''}${m.power && ['status', 'boost', 'drop', 'wetter', 'flinch'].includes(m.fx.k) ? N('Chance %', 'fx.c', m.fx.c, 1, 100) : ''}</div>`;
+    <label>Effekt<select id="mf-fx-k" data-m="${i}.fx.k">${opts(EFFECTS, m.fx.k)}</select></label>${val}${e.v === 'stat' ? N('Stufen', 'fx.n', m.fx.n, 1, 3) : ''}${m.power && ['status', 'boost', 'drop', 'wetter', 'flinch'].includes(m.fx.k) ? N('Chance %', 'fx.c', m.fx.c, 1, 100) : ''}<p class="muted" style="grid-column:1/-1">${m.cat === 'status' || m.fx.k === 'level' ? 'Eigene Attacken sind höchstens so stark wie die in der Liste.' : `Mit diesem Effekt geht höchstens Stärke ${imZug({ ...m, name: '', power: 250 }).power}, wie bei den Attacken der Liste.`}</p></div>`;
 }
 function builderAbil() {
-  return `<h2>Fähigkeiten</h2><p class="muted">Name und Notiz sind frei. Die Wirkung im Kampf wählst du aus der Liste.</p>${S.draft.abilities.map((a, i) => { const p = HOOKS[a.hook].p, from = p === 'type' ? TYPES : p === 'weather' ? WEATHER : STATUS;
+  return `<h2>Fähigkeiten</h2><p class="muted">Name und Notiz sind frei. Die Wirkung im Kampf wählst du aus der Liste. Bei mehreren wirkt nur die erste.</p>${S.draft.abilities.map((a, i) => { const p = HOOKS[a.hook].p, from = p === 'type' ? TYPES : p === 'weather' ? WEATHER : STATUS;
     return `<div class="arow"><div class="grid"><label>Name<input id="a-${i}-name" maxlength="24" data-a="${i}.name" value="${esc(a.name)}"></label><label>Wirkung<select id="a-${i}-hook" data-a="${i}.hook">${opts(HOOKS, a.hook)}</select></label>${p ? `<label>Bezug<select id="a-${i}-p" data-a="${i}.p">${opts(from, a.p)}</select></label>` : ''}<label>Notiz<input id="a-${i}-note" maxlength="140" data-a="${i}.note" value="${esc(a.note)}"></label></div><p>${esc(hookText(a))}${hookWhen(a) ? ` <span class="when">(${esc(hookWhen(a))})</span>` : ''}</p>${btn('adel', 'Entfernen', i, 'ghost')}</div>`; }).join('')}${S.draft.abilities.length < 3 ? btn('anew', 'Fähigkeit hinzufügen') : ''}`;
 }
 function live() {
@@ -2182,14 +2256,15 @@ function onBuilder(e) {
   if (t.id === 'b-schwebt') { d.schwebt = t.checked ? 1 : 0; return touch(); }
   if (t.id === 'b-cut') { cutOn = t.checked; if (rawFile) takeImage(rawFile); }
   else if (t.dataset.f) { const k = t.dataset.f, v = t.value; if (['nr', 'height', 'weight', 'level'].includes(k)) { if (v !== '') d[k] = +v; } else d[k] = v; touch(); if (k === 'filter') { render(); $('#b-filter')?.focus({ preventScroll: true }); } }
-  else if (t.dataset.stat) { const s = t.dataset.stat; if (t.value === '') return; d.base[s] = clamp(+t.value, 1, 255); (t.type === 'range' ? $(`#bn-${s}`) : $(`#b-${s}`)).value = d.base[s]; touch('radar'); }
+  else if (t.dataset.stat) { const s = t.dataset.stat; if (t.value === '') return; const v = clamp(Math.round(+t.value), 1, grenze(d, s)); if (v < +t.value) t.value = v; d.base[s] = v; (t.type === 'range' ? $(`#bn-${s}`) : $(`#b-${s}`)).value = v; touch('radar'); }
   else if (t.dataset.m) {
     const [i, ...p] = t.dataset.m.split('.'), m = d.moves[i];
     if (p[0] === 'on') { if (t.checked && activeMoves(d).length >= 4) { t.checked = false; return toast('Es sind schon vier Attacken aktiv. Schalte zuerst eine andere ab.'); } m.on = t.checked; return touch('moves'); }
     if (p[0] === 'tm') { const v = t.value.toUpperCase().replace(/\s/g, ''); if (v && !/^(TM|VM)\d\d$/.test(v)) return; m.tm = v; if (!v && !m.lvl) m.lvl = 1; return touch('moves'); }
     if (t.value === '') return; const v = t.type === 'number' || p[0] === 'prio' ? +t.value : t.value;
     if (p.length > 1) m.fx[p[1]] = v; else m[p[0]] = v;
-    if (t.tagName === 'SELECT') { d.moves[i] = normMove({ ...m, power: m.power || 40 }); touch('moves'); $(`#${t.id}`)?.focus(); } else touch();
+    if (!['name', 'tm', 'win', 'lvl'].includes(p[0]) && t.tagName !== 'SELECT') { const y = d.moves[i] = imZug(normMove(m)); for (const [k, w] of [['power', y.power], ['acc', y.acc], ['pp', y.pp], ['fx.v', y.fx.v], ['fx.n', y.fx.n], ['fx.c', y.fx.c]]) { const e = $(`#mf-${k.replace('.', '-')}`); if (e && e.type === 'number' && +e.value !== w) e.value = w; } }
+    if (t.tagName === 'SELECT') { d.moves[i] = imZug(normMove({ ...m, power: m.power || 40 })); touch('moves'); $(`#${t.id}`)?.focus(); } else touch();
   } else if (t.dataset.a) { const [i, k] = t.dataset.a.split('.'); d.abilities[i][k] = t.value; if (t.tagName === 'SELECT') { d.abilities = normMon(d).abilities; touch('abil'); $(`#${t.id}`)?.focus(); } else touch(); }
   else if (t.id === 'b-lib' && t.value) { if (d.moves.length >= 20) return toast('Die Lernliste fasst höchstens 20 Attacken.'); const x = M(t.value) || eigeneAttacken().find(q => q.name === t.value); if (!x) return; d.moves.push(normMove({ ...structuredClone(x), tm: '', win: 0, lvl: isNew() ? 1 : d.level, on: activeMoves(d).length < 4 })); touch('moves'); }
 }
@@ -2469,7 +2544,7 @@ function finish(B) {
   if (B.online) { const p = store.get('fakemon.paid') || []; if (p.includes(B.online.code)) return; store.set('fakemon.paid', [...p, B.online.code].slice(-50)); }
   if (!early && win && !B.over?.caught) { B.loot = lootOf(B); W.coins = Math.min(MAXCOINS, W.coins + B.loot.coins); W.balls = Math.min(99, W.balls + B.loot.balls); gibItems(B.loot.items); saveW(); }
   saveBattle(); if (early) return; if (B.loot) setTimeout(() => Sound.fx('coin'), 500);
-  const foes = B.online ? B.src.foes.filter((_, i) => B.state.teams[1 - B.me][i].hp <= 0) : B.src.foes; // im Online-Duell zählt nur, wen man wirklich besiegt hat, sonst lohnt sich Aufgeben
+  const foes = (B.online ? B.src.foes.filter((_, i) => B.state.teams[1 - B.me][i].hp <= 0) : B.src.foes).map(rahmen); // im Online-Duell zählt nur, wen man wirklich besiegt hat, sonst lohnt sich Aufgeben
   const mine = [...new Set(B.src.mine)], fit = i => B.state.teams[B.me][i]?.hp > 0, an = W.teiler > 0, teilt = an && !!foes.length && mine.some((_, i) => fit(i)); if (teilt) { W.teiler--; saveW(); } // EP bekommt nur, wer im Kampf war, mit dem EP-Teiler auch der Rest. Solange er wirkt, gehen Erschöpfte leer aus
   const rows = mine.map((f, i) => {
     const p = S.partners[f], dabei = B.used.includes(i); if (!p || (!dabei && !(teilt && fit(i)))) return null; const m = byId(p.form), was = { level: p.level, ep: p.ep }, gain = p.level >= MAXLV || !foes.length || (an && !fit(i)) ? 0 : Math.max(1, Math.round(epLohn(p.level, foes, win, B.src.world, !!B.online, B.src.mode === 'fair') * (dabei ? 1 : TEIL))), now = addEp(p.level, p.ep, gain);
@@ -2646,12 +2721,12 @@ const ACT = {
   accept: k => tryJoin(k),
   // Hochladen
   more: () => { fillDraft(); S.step = 1; stepDir = 1; render(); scrollTo(0, 0); }, step: i => { stepDir = +i > S.step ? 1 : -1; S.step = clamp(+i, 0, STEPS.length - 1); if (S.step === 4 && !S.draft.moves.length) suggest(); render(); scrollTo(0, 0); }, discard: () => { const weg = () => { S.draft = null; store.del('fakemon.draft'); go('roster'); }, n = reihe().filter(d => d.quick && d.img).length; if (n) ask('Entwurf verwerfen?', n > 1 ? `${n} Bilder sind noch nicht gespeichert.` : 'Das Bild ist noch nicht gespeichert.', 'Verwerfen', weg); else weg(); }, noimg: () => { S.draft.img = ''; rawFile = null; touch(); render(); }, why: () => { live.open = !live.open; $('#live').innerHTML = live(); },
-  paste: () => { const l = readDex($('#b-paste').value); touch(); render(); toast(l.voll ? 'Die Lernliste fasst höchstens 20 Attacken. Lösche zuerst einige und füge den Text nochmal ein.' : l.length ? `${l.length > 8 ? `${l.length} Angaben übernommen` : `Übernommen: ${l.join(', ')}`}.${l.fehlt ? ` Stufe ${l.fehlt} fehlt noch in dieser Reihe.` : ' Tippe jetzt auf Speichern.'}` : 'Keine Zeile im Format „Feld: Wert“ gefunden.'); },
+  paste: () => { const l = readDex($('#b-paste').value), eng = reihe().map(zuegeln).some(Boolean); touch(); render(); toast(l.voll ? 'Die Lernliste fasst höchstens 20 Attacken. Lösche zuerst einige und füge den Text nochmal ein.' : l.length ? `${l.length > 8 ? `${l.length} Angaben übernommen` : `Übernommen: ${l.join(', ')}`}.${l.fehlt ? ` Stufe ${l.fehlt} fehlt noch in dieser Reihe.` : ' Tippe jetzt auf Speichern.'}${eng ? ' Zu hohe Werte oder Attacken sind an den Rahmen der Stufe angepasst.' : ''}` : 'Keine Zeile im Format „Feld: Wert“ gefunden.'); },
   selten: n => setSelten(+n, +n),
   type: t => { const d = S.draft, i = d.types.indexOf(t); if (d.untyped) { delete d.untyped; d.types = [t]; } else if (i >= 0) { if (d.types.length > 1) d.types.splice(i, 1); } else { if (d.types.length > 1) d.types.shift(); d.types.push(t); } touch(); document.querySelectorAll('.tpick .type').forEach(b => b.setAttribute('aria-pressed', d.types.includes(b.dataset.arg))); $('#bpic')?.setAttribute('style', skin(d)); if ($('#b-schwebt')) $('#b-schwebt').checked = schwebt(d); if ($('#bselt')) $('#bselt').outerHTML = seltenPick(!d.quick); const b = $('#bpic .spr'); if (b && d.img) b.outerHTML = sprite(d, false, 'float'); },
-  setstage: s => { S.draft.stage = +s; if (+s === 3) S.draft.evo = ''; else if (!S.draft.evo || /^ab Level (16|18|36)$/.test(S.draft.evo)) S.draft.evo = `ab Level ${s * 18}`; touch(); render(); },
+  setstage: s => { S.draft.stage = +s; if (+s === 3) S.draft.evo = ''; else if (!S.draft.evo || /^ab Level (16|18|36)$/.test(S.draft.evo)) S.draft.evo = `ab Level ${s * 18}`; if (zuegeln(S.draft)) toast('Die Werte sind an die Stufe angepasst.'); touch(); render(); },
   role: r => { const d = S.draft; applyRole(d, r); Object.keys(STATS).forEach(s => { $(`#b-${s}`).value = $(`#bn-${s}`).value = d.base[s]; }); touch('radar'); },
-  fit: () => { const d = S.draft, [lo, hi] = BUDGET[d.stage], n = bst(d), g = n > hi ? hi : n < lo ? lo : 0; if (!g) return toast('Die Werte liegen schon im Budget.'); for (const s in STATS) d.base[s] = clamp(Math.floor(d.base[s] * g / n), 1, 255); const o = Object.keys(STATS); for (let i = 0; bst(d) < g; i++) d.base[o[i % 6]]++; touch(); render(); },
+  fit: () => { const d = S.draft; d.base = imWert(d.base, RAHMEN[d.stage]); touch(); render(); },
   suggest: () => suggest(), mopen: i => { builderMoves.open = builderMoves.open === +i ? -1 : +i; touch('moves'); }, mdel: i => { S.draft.moves.splice(+i, 1); builderMoves.open = -1; touch('moves'); },
   mnew: () => { const d = S.draft; if (d.moves.length >= 20) return toast('Die Lernliste fasst höchstens 20 Attacken.'); d.moves.push(normMove({ name: 'Neue Attacke', type: d.types[0], power: 60, lvl: isNew() ? 1 : d.level, on: activeMoves(d).length < 4 })); builderMoves.open = d.moves.length - 1; touch('moves'); $('#mf-name').select(); },
   anew: () => { S.draft.abilities.push({ name: 'Neue Fähigkeit', note: '', hook: 'thick', p: '' }); touch('abil'); }, adel: i => { S.draft.abilities.splice(+i, 1); touch('abil'); },
@@ -2672,7 +2747,7 @@ const FORMS = {
     if (takeImage.busy) return toast('Das Bild wird noch verarbeitet. Gleich nochmal speichern.');
     const voll = reihe().filter(d => !leer(d)), l = voll.length ? voll : [S.draft], f = S.draft.family, ohne = l.find(d => !str(d.name, 16) && !(d.quick && stufenName(d)));
     if (ohne) { if (ohne !== S.draft) zuStufe(ohne.stage); else if (S.step && !ohne.quick) { S.step = 0; render(); } $('#b-name').focus(); return toast(l.length > 1 ? `Gib Stufe ${ohne.stage} noch einen Namen.` : 'Gib deinem Fakemon noch einen Namen.'); }
-    l.forEach(d => fillDraft(d)); const neu = !S.partners[f], wild = neu && (W.wild.some(x => x.family === f) || mustCatch({ family: f })), alle = wild ? W.wild : S.roster, frisch = [];
+    l.forEach(d => fillDraft(d)); const eng = l.map(zuegeln).some(Boolean); if (eng) toast('Zu hohe Werte oder Attacken sind an den Rahmen der Stufe angepasst.'); const neu = !S.partners[f], wild = neu && (W.wild.some(x => x.family === f) || mustCatch({ family: f })), alle = wild ? W.wild : S.roster, frisch = [];
     for (const d of l) {
       const m = normMon(d), i = alle.findIndex(x => x.id === m.id); if (!activeMoves(m).length && m.moves.length) m.moves.slice(0, 4).forEach(x => { x.on = true; });
       if (neu) m.level = 1; if (i < 0) { alle.push(m); frisch.push(m); } else alle[i] = m;
@@ -2695,6 +2770,7 @@ const FORMS = {
 // ───────────────────────── 7. ONLINE-DUELL: ABLAUF ─────────────────────────
 const teamLesen = t => JSON.parse(t).slice(0, TEAM_MAX).map(normMon);
 function enterDuel(code, d) {
+  if (d.v !== ENGINE_V) { S.duel?.off?.(); S.duel = null; store.del('fakemon.duel'); render(); return toast('Ihr nutzt verschiedene Versionen des Spiels. Ladet beide die Seite neu und startet ein neues Duell.'); }
   const side = d.host === Online.uid ? 0 : 1; let teams;
   try { teams = [d.hostTeam, d.guestTeam].map(teamLesen); if (!teams[0].length || !teams[1].length) throw 0; } catch { S.duel?.off?.(); S.duel = null; store.del('fakemon.duel'); return toast('Das Team des Gegners ist beschädigt. Startet ein neues Duell.'); }
   if (d.mode === 'welt') teams = teams.map(t => t.map(capMon)); if (d.mode === 'fair') teams = teams.map(t => t.slice(0, Math.min(teams[0].length, teams[1].length)));
@@ -5193,7 +5269,7 @@ async function mitKilian() {
       const T = [['funkfuchs', 31], ['nietling', 30], ['knuffo', 29]], F = teamAus(T), roh = [612, 588, 497], frage = () => { W.lock = false; ask('Kilian', 'Drei Fakemon, Level 29 bis 31. Wer verliert, darf es jederzeit noch einmal versuchen.', 'Kämpfen', () => los(T, 2)); };
       if (W.story.waage) { await szene([['kilian', 'Noch einmal? Gern. Die Waage steht bereit.']], { ort: 'fels' }); return frage(); }
       await szene(TEXT.k2vor, { akt: 2, ort: 'fels' });
-      await overlay(`<div class="xp" style="--t:#f0b35a;--t2:#7a4526;--on:#1f2618"><i class="rays"></i><h2>Die Budget-Waage</h2><div class="waage"><h3>Kilians Team</h3>${F.map((m, i) => `<div><b>${esc(m.name)}</b><del>${roh[i]}</del><em>${bst(m)}</em></div>`).join('')}<h3>Dein Team</h3>${team().map(m => `<div><b>${esc(m.name)}</b><span></span><em>${bst(capMon(m))}</em></div>`).join('')}</div><p>Mehr als ${BUDGET[1][1]}, ${BUDGET[2][1]} oder ${BUDGET[3][1]} Punkte zählen je nach Stufe nicht.</p><div class="btns">${btn('next', 'Weiter', '', 'main')}</div></div>`);
+      await overlay(`<div class="xp" style="--t:#f0b35a;--t2:#7a4526;--on:#1f2618"><i class="rays"></i><h2>Die Budget-Waage</h2><div class="waage"><h3>Kilians Team</h3>${F.map((m, i) => `<div><b>${esc(m.name)}</b><del>${roh[i]}</del><em>${bst(m)}</em></div>`).join('')}<h3>Dein Team</h3>${team().map(m => `<div><b>${esc(m.name)}</b><span></span><em>${bst(capMon(m))}</em></div>`).join('')}</div><p>Mehr als ${BUDGET[1][1]}, ${BUDGET[2][1]} oder ${BUDGET[3][1]} Punkte zählen je nach Stufe nicht, bei selbst erstellten ${RAHMEN[1].sum}, ${RAHMEN[2].sum} oder ${RAHMEN[3].sum}.</p><div class="btns">${btn('next', 'Weiter', '', 'main')}</div></div>`);
       await szene(TEXT.k2waage, { akt: 2, ort: 'fels' }); const j = await overlay(`<div class="xp" style="--t:#f0b35a;--t2:#7a4526;--on:#1f2618"><h2>Kilians Rezept</h2><div class="wahl"><button type="button" data-act="next" data-arg=""><b>Ablehnen</b><small>Euer Weg ist ein anderer.</small></button><button type="button" data-act="next" data-arg="ja"><b>Erst mal ansehen</b><small>Gucken kostet nichts.</small></button></div></div>`);
       await szene(j ? TEXT.k2ja : TEXT.k2nein, { akt: 2, ort: 'fels' }); W.story.waage = true; saveW(); return frage();
     }
