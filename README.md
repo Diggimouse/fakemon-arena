@@ -135,6 +135,12 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Die Navigation hat drei Punkte. Zu „Kämpfen“ (`#lobby`) gehören `#computer`, `#freunde` und der laufende Kampf `#arena`.
 - Im Kampf stehen nur KP, Attacke und Wirkung. Fairness, genaue Werte, Einsätze (AP), Verlauf und Schadensrechnung zeigt `battleSheet` unter „Details“.
 
+## Wirkung der Attacken
+- `wirkung(typ, fakemon)` sagt, wie eine Attacke auf ein bestimmtes Fakemon wirkt. Im Kampf immer diese Funktion nehmen: `effect` kennt nur die Typentabelle und weiss nichts vom Schweben.
+- Schwebende trifft keine Boden-Attacke (`schwebt`). Bei eingebauten Fakemon steht das in `SCHWEBT`, je Bild. Bei selbst erstellten zählt das Feld `schwebt` je Stufe, der Haken steht beim Typ (`schwebtPick`). Fehlt das Feld, schweben nur Geister. So brauchen alte Spielstände keine Umstellung.
+- `FEST` nennt die Typen, die ein Statusproblem nicht bekommen können, `prallt` gilt für Status-Attacken vom Typ Elektro und Boden. Feuer taut Eingefrorene auf, und wer sich eingegraben hat, wird von physischen Boden-Attacken trotzdem getroffen.
+- Kann keine Attacke dem Gegner schaden (`machtlos`), steht zusätzlich der Verzweifler zur Wahl. Gegner wechseln dann, wenn jemand im Team mehr ausrichtet.
+
 ## Bilder
 - Alle Seiten teilen sich Farben, Karten und Schatten aus den Variablen in `:root` (`--karte`, `--kante`, `--wurf`, `--rot`). `skin(m)` gibt zu einem Fakemon die Typfarben und mit `--land` seine Landschaft. `hintergrund.webp` ist die unscharfe Wiese hinter allen Seiten, `orden.webp` enthält die vierzehn Orden in der Reihenfolge von `GYMS`.
 - Der Ordner `bilder/` enthält fertige Bilder (WebP). In Kämpfen, Listen und Bildnissen haben Fakemon und Trainer glatte Flächen, gemalte Augen, zwei Lichtstufen und eine feine Kontur. `bild(name)` gibt den Pfad samt `STAND`. Wer ein Bild ändert, erhöht `STAND` (auch in den Bildadressen im CSS), sonst zeigt der Browser bis zu zehn Minuten lang alte Bilder mit neuen Ausschnitten, `pic(name)` lädt eines und behält es in `PIC`.
