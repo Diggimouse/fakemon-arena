@@ -531,7 +531,7 @@ const schwebt = m => !m.img && m.art ? SCHWEBT.has(m.art) : m.schwebt === undefi
 // Wirkung einer Attacke auf ein bestimmtes Fakemon. Im Kampf immer das hier nehmen, effect kennt nur die Typen
 const wirkung = (type, m) => type === 'boden' && schwebt(m) ? 0 : effect(type, m.types);
 // Statusprobleme, die zu einem Typ nicht passen
-const FEST = { brand: ['feuer'], gift: ['gift', 'stahl'], para: ['elektro'], frost: ['eis', 'feuer'], schlaf: [] };
+const FEST = { brand: ['feuer', 'drache'], gift: ['gift', 'stahl'], para: ['elektro'], frost: ['eis', 'feuer'], schlaf: [] };
 const statusFest = (st, m) => m.types.some(t => FEST[st].includes(t)) || m.abilities.some(a => a.hook === 'immune' && a.p === st);
 // Strom und Boden brauchen auch ohne Schaden einen Weg zum Ziel, etwa Donnerwelle gegen Boden
 const prallt = (x, m) => ['elektro', 'boden'].includes(x.type) && !wirkung(x.type, m);
@@ -1397,7 +1397,7 @@ async function importImage(file, cut, sag = () => {}) {
 // Aus beiden Zufallszahlen entsteht der Würfelwert, danach rechnet jedes Gerät dieselbe Runde.
 
 const FIREBASE_VERSION = '13.5.1';
-const ENGINE_V = 9; // erhöhen, sobald sich Kampfregeln ändern: Alte und neue Fassungen spielen dann nicht gegeneinander
+const ENGINE_V = 10; // erhöhen, sobald sich Kampfregeln ändern: Alte und neue Fassungen spielen dann nicht gegeneinander
 const CONFIG_KEYS = ['apiKey', 'authDomain', 'databaseURL', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'emulator'];
 
 // Liest die Konfiguration so, wie die Firebase-Konsole sie anzeigt (JavaScript oder JSON)

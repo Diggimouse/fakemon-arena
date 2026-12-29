@@ -145,7 +145,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 ## Wirkung der Attacken
 - `wirkung(typ, fakemon)` sagt, wie eine Attacke auf ein bestimmtes Fakemon wirkt. Im Kampf immer diese Funktion nehmen: `effect` kennt nur die Typentabelle und weiss nichts vom Schweben.
 - Schwebende trifft keine Boden-Attacke (`schwebt`). Bei eingebauten Fakemon steht das in `SCHWEBT`, je Bild. Bei selbst erstellten zählt das Feld `schwebt` je Stufe, der Haken steht beim Typ (`schwebtPick`). Fehlt das Feld, schweben nur Geister. So brauchen alte Spielstände keine Umstellung.
-- `FEST` nennt die Typen, die ein Statusproblem nicht bekommen können, `prallt` gilt für Status-Attacken vom Typ Elektro und Boden. Feuer taut Eingefrorene auf, und wer sich eingegraben hat, wird von physischen Boden-Attacken trotzdem getroffen.
+- `FEST` nennt die Typen, die ein Statusproblem nicht bekommen können (Drachen etwa verbrennen nie, Feuer trifft sie aber weiter schwach), `prallt` gilt für Status-Attacken vom Typ Elektro und Boden. Feuer taut Eingefrorene auf, und wer sich eingegraben hat, wird von physischen Boden-Attacken trotzdem getroffen.
 - Kann keine Attacke dem Gegner schaden (`machtlos`), steht zusätzlich der Verzweifler zur Wahl. Gegner wechseln dann, wenn jemand im Team mehr ausrichtet.
 
 ## Bilder
