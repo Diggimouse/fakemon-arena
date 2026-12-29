@@ -1178,11 +1178,20 @@ async function istHeil(img) {
   } catch { /* unlesbare Bilder meldet die App an anderer Stelle */ }
   heil.set(img, ok); return ok;
 }
+// Bilder aus früheren Fassungen, die noch samt gemaltem Hintergrund gespeichert sind: fast nichts daran ist durchsichtig
+const eckig = new Map(), eckigLassen = () => store.get('fakemon.eckig') || []; // Bild → true oder false
+async function istEckig(img) {
+  if (eckig.has(img)) return eckig.get(img);
+  let ja = false; try { const i = await loadImg(img), c = canvas(90, 90), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0, 90, 90); const q = g.getImageData(0, 0, 90, 90).data; let leer = 0; for (let k = 3; k < q.length; k += 4) if (q[k] < 100) leer++; ja = leer < 8100 * 0.03 && !cutout(i); } catch { /* unlesbar */ }
+  eckig.set(img, ja); return ja;
+}
+const eckige = () => S.roster.concat(W.wild).filter(m => m.img && eckig.get(m.img) && !eckigLassen().includes(m.id) && !origin(m.family) && heil.get(m.img) !== false);
+const eckKarte = () => { const l = eckige(); return l.length ? `<section class="card askcard"><h2>${l.length > 1 ? 'Diese Fakemon stehen' : 'Dieses Fakemon steht'} noch als Bild im Spiel</h2><p>Die App kann Figuren jetzt auch aus einem gemalten Hintergrund ausschneiden. Wähle ${l.length > 1 ? 'die Bilder' : 'das Bild'} dafür noch einmal aus, alles andere bleibt.</p><div class="btns">${l.map(m => btn('edit', `${esc(m.name)}: Bild wählen`, m.id)).join('')}${btn('eckigLassen', 'So lassen', '', 'ghost')}</div></section>` : ''; };
 // Prüft die eigenen Bilder einmal nach dem Start und beim Bearbeiten, danach stehen die Hinweise auf der Fakemon-Seite und im Entwurf
 const lochbilder = () => [...S.roster, ...W.wild].filter(m => m.img && heil.get(m.img) === false && !origin(m.family));
 async function bilderPruefen() {
-  const d = S.draft, l = [...S.roster, ...W.wild, d, ...(d?.mit || [])].filter(m => m?.img && !heil.has(m.img)); let neu = false;
-  for (const m of l) neu = !(await istHeil(m.img)) || neu;
+  const d = S.draft, l = [...S.roster, ...W.wild, d, ...(d?.mit || [])].filter(m => m?.img && !(heil.has(m.img) && eckig.has(m.img))); let neu = false;
+  for (const m of l) { const a = await istHeil(m.img), b = await istEckig(m.img); neu = !a || b || neu; }
   if (neu && (route() === 'roster' || route() === 'builder')) render();
 }
 const lochKarte = () => { const l = lochbilder(); return l.length ? `<section class="card askcard"><h2>${l.length > 1 ? 'Diese Bilder haben' : 'Dieses Bild hat'} Löcher</h2><p>Das war ein Fehler beim Entfernen des Hintergrunds. Er ist behoben. Wähle ${l.length > 1 ? 'die Bilder' : 'das Bild'} bitte noch einmal aus, alles andere bleibt.</p><div class="btns">${l.map(m => btn('edit', `${esc(m.name)}: Bild wählen`, m.id)).join('')}</div></section>` : ''; };
@@ -1206,12 +1215,38 @@ function trim(c) {
   if (x2 - a < 8 || y2 - b < 8) return null;
   const o = document.createElement('canvas'); o.width = x2 - a + 1; o.height = y2 - b + 1; o.getContext('2d').drawImage(c, -a, -b); return o;
 }
-async function importImage(file, cut) {
+// ── Gemalter Hintergrund: ein Modell im Ordner figur/ erkennt, was zum Fakemon gehört ──
+// Läuft ganz auf dem Gerät, das Bild geht nirgendwohin. Liefert ein freigestelltes Bild oder null. sag(teil) meldet den Fortschritt beim ersten Laden
+async function ausschneiden(i, sag) {
+  if (store.get('fakemon.figur')) { store.del('fakemon.figur'); return null; } // beim letzten Mal ist die Seite dabei abgestürzt: einmal ohne, danach wieder mit
+  const N = 1024, a = canvas(N, N), g = a.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, N, N); const q = g.getImageData(0, 0, N, N).data; let w = null, wache = 0;
+  store.set('fakemon.figur', 1);
+  try {
+    const m = await new Promise((ok, nein) => {
+      const frist = ms => { clearTimeout(wache); wache = setTimeout(() => nein(new Error('zu langsam')), ms); };
+      w = new Worker('figur/figur.js'); frist(6e4); w.onerror = e => nein(new Error(e.message || 'Worker')); w.onmessage = ({ data: d }) => { if (d.maske) ok(d.maske); else if (d.fehler) nein(new Error(d.fehler)); else { frist(d.teil < 1 ? 6e4 : 24e4); sag(d.teil); } }; w.postMessage({ q }, [q.buffer]);
+    });
+    return ausMaske(i, m, N);
+  } catch (e) { console.warn('Freistellen:', e.message); return null; } finally { clearTimeout(wache); w?.terminate(); store.del('fakemon.figur'); } // gleich beenden: Es braucht viel Arbeitsspeicher
+}
+// Macht aus der Maske eine geschlossene Figur: keine Löcher, keine Fetzen vom Hintergrund, weicher Rand
+function ausMaske(i, m, N) {
+  const f = Math.min(1, 720 / Math.max(i.width, i.height)), w = Math.max(1, Math.round(i.width * f)), h = Math.max(1, Math.round(i.height * f)), n = w * h, P = new Float32Array(n), { um, fuelle } = felder(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = clamp((x + 0.5) * N / w - 0.5, 0, N - 1), v = clamp((y + 0.5) * N / h - 0.5, 0, N - 1), a = Math.floor(u), b = Math.floor(v), a2 = Math.min(N - 1, a + 1), b2 = Math.min(N - 1, b + 1), s = u - a, t = v - b; P[y * w + x] = (m[b * N + a] * (1 - s) + m[b * N + a2] * s) * (1 - t) + (m[b2 * N + a] * (1 - s) + m[b2 * N + a2] * s) * t; }
+  const innen = Uint8Array.from(P, v => v > 0.45 ? 1 : 0), seh = new Uint8Array(n), l = []; for (let k = 0; k < n; k++) if (innen[k] && !seh[k]) l.push(fuelle([k], o => innen[o] && !seh[o], o => { seh[o] = 1; }));
+  l.sort((a, b) => b.length - a.length); const gross = l[0]?.length || 0; for (const t of l) if (t.length < gross * 0.004) for (const k of t) innen[k] = 0; // lose Flämmchen bleiben, Krümel nicht
+  seh.fill(0); for (let k = 0; k < n; k++) if (!innen[k] && !seh[k]) { const t = fuelle([k], o => !innen[o] && !seh[o], o => { seh[o] = 1; }), rand = t.some(o => o < w || o >= n - w || o % w === 0 || o % w === w - 1); if (!rand && (t.length < gross * 0.002 || t.reduce((a, o) => a + P[o], 0) / t.length > 0.2)) for (const o of t) innen[o] = 2; } // 2 = gefülltes Loch
+  let voll = 0; for (const v of innen) if (v) voll++; if (gross < n * 0.03 || voll > n * 0.94 || gross < voll * 0.75) return null; // nichts Klares gefunden: lieber das ganze Bild
+  const c = canvas(w, h), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, w, h); const d = g.getImageData(0, 0, w, h), q = d.data;
+  for (let k = 0; k < n; k++) { const s = clamp((P[k] - 0.3) / 0.35, 0, 1), rand = um(k).some(o => o >= 0 && !innen[o]), nah = !innen[k] && um(k).some(o => o >= 0 && innen[o]); q[k * 4 + 3] = innen[k] ? (rand && innen[k] === 1 ? 255 * Math.max(0.5, s) : 255) : nah ? 255 * Math.min(0.5, s) : 0; }
+  g.putImageData(d, 0, 0); const t = trim(c); if (!t) return null; const r = Math.ceil(Math.max(t.width, t.height) * 0.02), o = canvas(t.width + r * 2, t.height + r * 2); o.getContext('2d').drawImage(t, r, r); return o; // leerer Rand: daran erkennt cutout, dass es schon freigestellt ist
+}
+async function importImage(file, cut, sag = () => {}) {
   if (!file.type.startsWith('image/')) throw new Error('Bitte wähle eine Bilddatei.');
   const url = URL.createObjectURL(file);
   try {
-    const i = await loadImg(url), k = cut ? cutout(i) : null;
-    for (const n of [360, 260, 180, 110]) { const out = encode(k || i, n, 0.86, k ? 0 : 0.07); if (SAFE_IMG.test(out)) return { img: out, cut: !!k }; }
+    const i = await loadImg(url), glatt = cut ? cutout(i) : null, k = glatt || (cut ? await ausschneiden(i, sag) : null);
+    for (const n of [360, 260, 180, 110]) { const out = encode(k || i, n, 0.86, k ? 0 : 0.07); if (SAFE_IMG.test(out)) return { img: out, cut: !!k, gemalt: !glatt && !!k }; }
     throw new Error('Das Bild ist zu groß.');
   } finally { URL.revokeObjectURL(url); }
 }
@@ -1836,7 +1871,7 @@ const heimKarte = () => `<button type="button" class="card dexkarte" data-act="t
 function viewRoster() {
   const F = families(); if (!F.length) return welcome();
   return `<header class="top"><h1>Deine Fakemon</h1>${btn('new', `${icon('up')} Hochladen`, '', 'main small')}</header>${dexKarte()}${heimKarte()}${beutelKarte()}${inviteCard()}${givenCard() || askCard() || appCard() || `<div id="cloudcard">${cloudCard()}</div>`}
-  ${lochKarte()}<div class="deck" id="deck">${F.map(hero).join('')}<button type="button" class="hero addhero" data-act="new"><span class="ring">${icon('up')}</span><b>Fakemon hochladen</b><span>Mit Bild, Pokédex und bis zu drei Stufen</span></button></div>
+  ${lochKarte()}${eckKarte()}<div class="deck" id="deck">${F.map(hero).join('')}<button type="button" class="hero addhero" data-act="new"><span class="ring">${icon('up')}</span><b>Fakemon hochladen</b><span>Mit Bild, Pokédex und bis zu drei Stufen</span></button></div>
   <div class="dots" id="dots">${[...F, ''].map((f, i) => `<button type="button" data-act="slide" data-arg="${i}" aria-label="${f ? esc(cur(f).name) : 'Neues Fakemon'}"></button>`).join('')}</div>
   ${wildCards()}<div class="btns foot">${btn('settings', 'Trainername und Online')}${btn('sound', 'Ton')}${btn('backup', 'Spielstand sichern')}${App.laeuft() ? '' : btn('app', 'Als App spielen')}</div>`;
 }
@@ -1929,7 +1964,7 @@ Online.onchange = () => { if (Online.status === 'an') Cloud.sync(); cloudRefresh
 const STEPS = ['Bild', 'Pokédex', 'Entwicklung', 'Werte', 'Attacken', 'Fähigkeiten'];
 const ROLES = { Angreifer: [0.9, 1.4, 0.8, 1, 0.8, 1.1], Magier: [0.9, 0.7, 0.8, 1.45, 1.05, 1.1], Verteidiger: [1.25, 0.85, 1.35, 0.75, 1.2, 0.6], Flitzer: [0.85, 1.1, 0.7, 1.1, 0.75, 1.5], Ausgewogen: [1, 1, 1, 1, 1, 1] };
 const blank = () => ({ ...normMon({ id: newId(), family: newId(), nr: Math.max(0, ...S.roster.concat(W.wild).map(m => m.nr)) + 1, name: 'Neues Fakemon', types: ['normal'], stage: 1, evo: 'ab Level 16', level: 1, filter: 'orig', base: { hp: 50, atk: 50, def: 50, spa: 50, spd: 50, ini: 50 }, moves: [], abilities: [] }), name: '', quick: true, untyped: true }); // quick = nur Bild, Name und Typ, den Rest ergänzt fillDraft
-let rawFile = null, cutOn = true, stepDir = 1; const rohe = new Map(); // rohe = Originaldatei je Entwurf, solange die Seite offen ist
+let rawFile = null, cutOn = true, stepDir = 1; const rohe = new Map(), gemalt = new Set(); // rohe = Originaldatei je Entwurf, solange die Seite offen ist. gemalt = Entwürfe, deren gemalter Hintergrund ausgeschnitten wurde
 const applyRole = (d, r) => { const [lo, hi] = BUDGET[d.stage], g = Math.round((lo + hi) / 2 / 6); Object.keys(STATS).forEach((s, i) => { d.base[s] = Math.round(g * ROLES[r][i] / 5) * 5; }); };
 // Eine Reihe wird zusammen bearbeitet: S.draft ist die Stufe, die gerade offen ist, S.draft.mit sind die Entwürfe der anderen
 const reihe = () => [S.draft, ...(S.draft.mit || [])].sort((a, b) => a.stage - b.stage), fertigDa = n => formsAny(S.draft.family).find(m => m.stage === n), stufe = n => reihe().find(d => d.stage === n) || fertigDa(n);
@@ -1990,13 +2025,13 @@ function viewBuilder() {
 const bf = (l, k, x = '') => `<label>${l}<input id="b-${k}" data-f="${k}" value="${esc(S.draft[k])}" ${x}></label>`, nu = (a, b, s = 1) => `type="number" inputmode="decimal" min="${a}" max="${b}" step="${s}"`;
 const isNew = () => !S.partners[S.draft.family];
 // Im Fakemon-Look wird der Hintergrund immer entfernt, sonst nach Wahl
-const lookPick = (d, cut) => `<label>Look<select id="b-filter" data-f="filter">${opts(LOOKS, d.filter === 'fertig' ? 'orig' : d.filter)}</select></label>${IN3D.has(d.filter) || !cut ? '' : `<label class="sw"><input type="checkbox" id="b-cut"${cutOn ? ' checked' : ''}${rawFile ? '' : ' disabled'}><span>Hintergrund entfernen</span></label>`}`;
+const lookPick = (d, cut) => `<label>Look<select id="b-filter" data-f="filter">${opts(LOOKS, d.filter === 'fertig' ? 'orig' : d.filter)}</select></label>${(IN3D.has(d.filter) && !gemalt.has(d.id) && cutOn) || !cut ? '' : `<label class="sw"><input type="checkbox" id="b-cut"${cutOn ? ' checked' : ''}${rawFile ? '' : ' disabled'}><span>Hintergrund entfernen</span></label>`}`;
 const PANE = [
   () => { const d = S.draft; return `${stufenLeiste()}<label class="drop" id="bpic" style="${skin(d)}">${picHtml()}<input type="file" id="b-file" accept="image/*"></label>
     <section class="card">${bf('Name', 'name', 'maxlength="16" required')}${d.img ? `<div class="opts2">${lookPick(d, true)}${btn('noimg', 'Bild entfernen', '', 'ghost')}</div>` : ''}</section>`; },
   () => { const d = S.draft; return `<section class="card"><h2>Typ</h2><p class="muted">Wähle einen oder zwei Typen.</p>${typePick()}</section>
     ${d.family === FLO || origin(d.family) ? '' : `<section class="card"><h2>Seltenheit</h2><p class="muted">Sie gilt für alle Stufen, auch bei anderen Spielern, wenn du es freilässt.</p>${seltenPick(true)}</section>`}
-    <section class="card"><h2>Pokédex-Eintrag</h2><label>Beschreibung<textarea id="b-desc" data-f="desc" maxlength="280" rows="4" placeholder="Was macht dein Fakemon besonders?">${esc(d.desc)}</textarea></label><div class="grid">${bf('Nummer', 'nr', nu(0, 9999))}${bf('Spezies', 'species', 'maxlength="32" placeholder="z. B. Weinberg-Fakemon"')}${bf('Größe (m)', 'height', nu(0, 99, 0.1))}${bf('Gewicht (kg)', 'weight', nu(0, 9999, 0.1))}</div><details><summary>Fertigen Pokédex-Text einfügen</summary><p class="muted">Schreib oder kopier Zeilen wie „Typ: Pflanze/Boden“ oder „Größe: 1,6 m“. Die App füllt die Felder daraus.</p><textarea id="b-paste" rows="6" placeholder="Name: …&#10;Typ: …&#10;Größe: …&#10;Gewicht: …&#10;Beschreibung: …"></textarea>${btn('paste', 'Felder ausfüllen')}</details></section>`; },
+    <section class="card"><h2>Pokédex-Eintrag</h2><label>Beschreibung<textarea id="b-desc" data-f="desc" maxlength="280" rows="4" placeholder="Was macht dein Fakemon besonders?">${esc(d.desc)}</textarea></label><div class="grid">${bf('Nummer', 'nr', nu(0, 9999))}${bf('Spezies', 'species', 'maxlength="32" placeholder="z. B. Weinberg-Fakemon"')}${bf('Größe (m)', 'height', nu(0, 99, 0.1))}${bf('Gewicht (kg)', 'weight', nu(0, 9999, 0.1))}</div><details><summary>Fertigen Pokédex-Text einfügen</summary><p class="muted">Schreib oder kopier Zeilen wie „Typ: Pflanze/Boden“ oder „Größe: 1,6 m“. Die App füllt die Felder daraus. Mit Zeilen wie „Stufe 2“ geht das für die ganze Reihe auf einmal, auch mit einer Attackentabelle.</p><textarea id="b-paste" rows="6" placeholder="Name: …&#10;Typ: …&#10;Größe: …&#10;Gewicht: …&#10;Beschreibung: …"></textarea>${btn('paste', 'Felder ausfüllen')}</details></section>`; },
   () => { const d = S.draft, n = isNew(), frei = [1, 2, 3].filter(x => x === d.stage || !stufe(x)); return `<section class="card"><h2>Entwicklung</h2><p class="muted">Eine Reihe hat bis zu drei Stufen mit eigenem Bild. Tippe auf eine Stufe, um ihr Bild hinzuzufügen oder zu ändern.</p>${stufenLeiste()}
     ${frei.length > 1 ? `<label>Dieses Bild ist<select id="b-stage">${frei.map(x => `<option value="${x}"${x === d.stage ? ' selected' : ''}>Stufe ${x}, ${STAGE[x]}</option>`).join('')}</select></label>` : ''}
     ${d.stage < 3 ? bf('Entwickelt sich weiter …', 'evo', 'maxlength="40" placeholder="z. B. ab Level 36"') + '<p class="muted">Mit „ab Level 36“ schaltet das Training die nächste Stufe frei. Bei anderen Bedingungen, etwa einem Stein, entscheidest du selbst.</p>' : ''}</section>
@@ -2005,7 +2040,7 @@ const PANE = [
   () => `<section class="card" id="bmoves">${builderMoves()}</section>`,
   () => `<section class="card" id="babil">${builderAbil()}</section>`,
 ];
-const picHtml = () => S.draft.img ? `${sprite(S.draft, false, 'float')}${heil.get(S.draft.img) === false ? '<span class="dloch">Dieses Bild hat Löcher. Wähle es bitte noch einmal aus.</span>' : ''}<span class="dhint">${icon('up')} Anderes Bild</span>` : `<span class="ring">${icon('up')}</span><b>Bild auswählen</b><span>Foto, Zeichnung oder PNG. Einfarbiger Hintergrund wird entfernt, ein gemalter bleibt im Bild.</span>`;
+const picHtml = () => takeImage.stand ? `<span class="ring">${icon('up')}</span><b>Dein Fakemon wird ausgeschnitten</b><span id="figstand" role="status">${takeImage.stand}</span>` : S.draft.img ? `${sprite(S.draft, false, 'float')}${heil.get(S.draft.img) === false ? '<span class="dloch">Dieses Bild hat Löcher. Wähle es bitte noch einmal aus.</span>' : ''}<span class="dhint">${icon('up')} Anderes Bild</span>` : `<span class="ring">${icon('up')}</span><b>Bild auswählen</b><span>Foto, Zeichnung oder PNG. Die App schneidet dein Fakemon aus dem Hintergrund aus.</span>`;
 // Selbst erstellte Attacken stehen in den eigenen Fakemon, darum braucht die Sammlung keinen eigenen Speicher. Gleicher Name: die zuletzt angelegte zählt
 function eigeneAttacken() {
   const l = new Map(); for (const m of [...S.roster, ...W.wild, ...reihe()]) if (m.family !== FLO && !origin(m.family)) for (const x of m.moves) if (!M(x.name) && !['Neue Attacke', 'Attacke'].includes(x.name)) l.set(x.name, x);
@@ -2041,24 +2076,36 @@ function touch(part) {
   if (part === 'moves') put('#bmoves', builderMoves()); if (part === 'abil') put('#babil', builderAbil()); if (part === 'radar') put('#bradar', radar(S.draft));
 }
 function edit(m) { S.draft = structuredClone(m); S.step = 0; stepDir = 1; rawFile = null; rohe.clear(); builderMoves.open = -1; live.open = false; store.set('fakemon.draft', S.draft); closeSheet(); go('builder'); scrollTo(0, 0); }
-async function takeImage(file) { const d = S.draft; takeImage.busy = true; try { const r = await importImage(file, cutOn); if (S.draft !== d) return; rawFile = file; rohe.set(d.id, file); if (!d.img || d.filter === 'fertig') d.filter = 'orig'; d.img = r.img; if (cutOn && !r.cut) toast('Der Hintergrund ist nicht einfarbig. Dein Bild bleibt deshalb ganz, mit Hintergrund.'); touch(); render(); anim($('#bpic .spr'), [{ transform: 'scale(.3) rotate(-14deg)', opacity: 0 }, { transform: 'scale(1.1) rotate(3deg)', opacity: 1, offset: 0.65 }, { transform: 'none' }], { duration: 650 }); } catch (e) { toast(e.message); } finally { takeImage.busy = false; } }
+async function takeImage(file) { const d = S.draft; takeImage.busy = true; try { const r = await importImage(file, cutOn, teil => { takeImage.stand = teil < 1 ? `Einmalig werden 60 MB geladen: ${Math.floor(teil * 100)} %` : 'Das dauert bis zu einer Minute. Lass das Spiel solange offen.'; const e = $('#figstand'); if (e) e.textContent = takeImage.stand; else if (S.draft === d && $('#bpic')) $('#bpic').innerHTML = `${picHtml()}<input type="file" id="b-file" accept="image/*">`; }); takeImage.stand = ''; if (S.draft !== d) return; if (r.gemalt) gemalt.add(d.id); else gemalt.delete(d.id); rawFile = file; rohe.set(d.id, file); if (!d.img || d.filter === 'fertig') d.filter = 'orig'; d.img = r.img; if (cutOn && !r.cut) toast('Das Ausschneiden hat nicht geklappt. Dein Bild bleibt ganz, mit Hintergrund. Versuch es nochmal oder nimm ein Bild mit einfarbigem Hintergrund.'); touch(); render(); anim($('#bpic .spr'), [{ transform: 'scale(.3) rotate(-14deg)', opacity: 0 }, { transform: 'scale(1.1) rotate(3deg)', opacity: 1, offset: 0.65 }, { transform: 'none' }], { duration: 650 }); } catch (e) { toast(e.message); } finally { takeImage.busy = false; if (takeImage.stand) { takeImage.stand = ''; if (route() === 'builder') render(); } } }
 // Hat die Stufe schon ein Bild, fragt die App erst nach, damit ein Foto für die nächste Stufe nicht das vorhandene ersetzt
 let foto = null;
 function neuesFoto(file) {
-  const d = S.draft, frei = [1, 2, 3].filter(n => n !== d.stage && !(stufe(n) && (stufe(n).img || !stufe(n).quick))); if (!(d.img || !d.quick) || !frei.length || heil.get(d.img) === false) return takeImage(file); // ein durchlöchertes Bild ersetzt das neue ohne Rückfrage
+  const d = S.draft, frei = [1, 2, 3].filter(n => n !== d.stage && !(stufe(n) && (stufe(n).img || !stufe(n).quick))); if (!(d.img || !d.quick) || !frei.length || heil.get(d.img) === false || eckig.get(d.img)) return takeImage(file); // ein durchlöchertes oder eckiges Bild ersetzt das neue ohne Rückfrage
   if (foto) URL.revokeObjectURL(foto.url); foto = { file, url: URL.createObjectURL(file) }; $('#b-file').value = '';
   openSheet(`${head('Wofür ist das Foto?')}<img class="fotowahl" src="${foto.url}" alt="Gewähltes Foto"><div class="stapel">${frei.sort((a, b) => (a < d.stage) - (b < d.stage) || a - b).map((n, i) => btn('fotoFuer', `Für Stufe ${n}`, n, i ? '' : 'main')).join('')}${btn('fotoFuer', `Bild von Stufe ${d.stage} ersetzen`, d.stage, 'ghost')}</div>`, 'small');
 }
 function fotoFuer(n) { const f = foto; foto = null; closeSheet(); if (!f || !S.draft) return; URL.revokeObjectURL(f.url); zuStufe(n); takeImage(f.file); }
-// Liest „Feld: Wert“-Zeilen aus einem Pokédex-Text
+// Liest eine Zeile aus einer Attackentabelle: Level, Name, Typ, Kategorie, Stärke, Genauigkeit, AP, dann Tempo und Effekt in Worten
+function attackeAus(zeile) {
+  const T = Object.keys(TYPES), m = new RegExp(`^\\s*(\\d{1,3})[\\s|,;]+(.+?)[\\s|,;]+(${T.map(t => TYPES[t].n).join('|')})[\\s|,;]+(phys|spez|status)[a-zäöü]*[\\s|,;]+(\\d+|[-–—])[\\s|,;]+(\\d+|[-–—])%?[\\s|,;]+(\\d+)(.*)$`, 'i').exec(zeile); if (!m) return null;
+  const x = m[8], cat = m[4].toLowerCase(), da = M(m[2].trim()), wert = [[/spez[\w.\-]*[\s-]*vert/i, 'spd'], [/spez[\w.\-]*[\s-]*ang/i, 'spa'], [/vert/i, 'def'], [/angr/i, 'atk'], [/init/i, 'ini']].find(([r]) => r.test(x))?.[1];
+  const fx = /volltreffer/i.test(x) ? { k: 'crit' } : /zurückschreck/i.test(x) ? { k: 'flinch', c: 30 } : /cooldown|pause|aussetzen/i.test(x) ? { k: 'recharge' } : /senkt/i.test(x) && wert ? { k: 'drop', v: wert, c: cat === 'status' ? 100 : 30, n: 1 } : da?.fx || { k: 'none' };
+  return normMove({ name: m[2].trim(), type: T.find(t => TYPES[t].n.toLowerCase() === m[3].toLowerCase()), cat, power: +m[5] || 0, acc: +m[6] || 100, pp: +m[7], prio: +/[+]\s?([12])/.exec(x)?.[1] || (/erstschlag/i.test(x) ? 1 : 0), lvl: +m[1], on: false, fx });
+}
+function lerne(d, x) { const i = d.moves.findIndex(q => q.name === x.name); if (i >= 0) d.moves[i] = { ...structuredClone(x), on: d.moves[i].on }; else if (d.moves.length < 20) d.moves.push({ ...structuredClone(x), on: activeMoves(d).length < 4 && knows(x, isNew() ? 1 : S.partners[d.family].level) }); else return false; return true; }
+// Liest „Feld: Wert“-Zeilen aus einem Pokédex-Text. „Stufe 2“ in einer eigenen Zeile wechselt zur zweiten Stufe der Reihe, „Alle Stufen“ meint wieder alle
 function readDex(text) {
-  const d = S.draft, hit = [], T = Object.keys(TYPES), key = /^\s*[-•*]?\s*(name|nr|nummer|pokédex-nr|spezies|kategorie|art|typ(?:en)?|größe|gewicht|beschreibung|pokédex(?:-eintrag)?|entwicklung|level|fähigkeit(?:en)?|kp|angriff|verteidigung|spez\.?-?\s?(?:angriff|angr\.?)|spezial-?angriff|spez\.?-?\s?(?:verteidigung|vert\.?)|spezial-?verteidigung|initiative)\s*[:=]\s*(.*)$/i; let last = '';
+  let d = S.draft, block = 0; const hit = [], T = Object.keys(TYPES), key = /^\s*[-•*]?\s*(name|nr|nummer|pokédex-nr|spezies|kategorie|art|typ(?:en)?|größe|gewicht|beschreibung|pokédex(?:-eintrag)?|entwicklung|seltenheit|level|fähigkeit(?:en)?|kp|angriff|verteidigung|spez\.?-?\s?(?:angriff|angr\.?)|spezial-?angriff|spez\.?-?\s?(?:verteidigung|vert\.?)|spezial-?verteidigung|initiative)\s*[:=]\s*(.*)$/i; let last = '';
   for (const line of text.split('\n')) {
+    const st = /^\s*stufe\s*([123])\b/i.exec(line); if (st) { last = ''; block = +st[1]; d = reihe().find(q => q.stage === block); if (!d) { const q = fertigDa(block); if (q) { d = structuredClone(q); (S.draft.mit ??= []).push(d); } else hit.fehlt = block; } continue; }
+    if (/^\s*(alle stufen|attacken)\b/i.test(line)) { last = ''; block = 0; d = S.draft; continue; } if (!d) continue;
+    const at = attackeAus(line); if (at) { last = ''; if (!block) for (const n of [1, 2, 3]) if (!reihe().some(q => q.stage === n) && fertigDa(n)) (S.draft.mit ??= []).push(structuredClone(fertigDa(n))); if (!(block ? [d] : reihe()).map(q => lerne(q, at)).every(Boolean)) hit.voll = true; hit.push(at.name); continue; }
     const m = key.exec(line); if (!m) { if (last === 'desc' && line.trim()) d.desc = `${d.desc} ${line.trim()}`.slice(0, 280); continue; }
     const k = m[1].toLowerCase(), v = m[2].trim(), n = parseFloat(v.replace(',', '.').replace(/[^\d.-]/g, '')); last = '';
     if (k === 'name' && v) d.name = v.slice(0, 16); else if (/^(nr|nummer|pokédex-nr)/.test(k) && n >= 0) d.nr = Math.round(n); else if (/^(spezies|kategorie|art)$/.test(k)) d.species = v.slice(0, 32);
     else if (k.startsWith('typ')) { const f = T.filter(t => new RegExp(TYPES[t].n, 'i').test(v)).sort((a, b) => v.toLowerCase().indexOf(TYPES[a].n.toLowerCase()) - v.toLowerCase().indexOf(TYPES[b].n.toLowerCase())).slice(0, 2); if (!f.length) continue; d.types = f; }
     else if (k === 'größe' && n >= 0) d.height = /cm/i.test(v) ? n / 100 : n; else if (k === 'gewicht' && n >= 0) d.weight = n; else if (/^(beschreibung|pokédex)/.test(k)) { d.desc = v.slice(0, 280); last = 'desc'; }
+    else if (k === 'seltenheit') { const i = SELTENHEIT.map((q, j) => q && v.toLowerCase().startsWith(q.n.toLowerCase()) ? j : 0).find(Boolean); if (!i) continue; for (const q of reihe()) Object.assign(q, { selten: i, fang: i }); }
     else if (k === 'entwicklung') d.evo = v.slice(0, 40); else if (k === 'level') { if (isNew()) d.level = 1; } // immer Level 1, egal was im Text steht
     else if (k.startsWith('fähig')) d.abilities = v.split(/[,/]/).map(x => ({ name: x.trim().slice(0, 24), note: '', hook: 'none', p: '' })).filter(x => x.name).slice(0, 3);
     else { const s = k === 'kp' ? 'hp' : k === 'angriff' ? 'atk' : k === 'verteidigung' ? 'def' : k === 'initiative' ? 'ini' : /ver/.test(k) ? 'spd' : /ang/.test(k) ? 'spa' : ''; if (!s || !(n > 0)) continue; d.base[s] = clamp(Math.round(n), 1, 255); }
@@ -2492,7 +2539,7 @@ const ACT = {
   close: closeSheet, goto: v => { if (v === 'freunde') Online.connect(); go(v); }, itab: a => { insp.tab = a; drawInspect(); }, confirm: () => { const f = confirmDo; closeSheet(); f?.(); }, next: v => done?.(v), slide: i => toSlide(+i, true),
   own: id => { const m = byId(id); if (m) { const p = S.partners[m.family]; inspect(p.form === id ? cur(m.family) : ready(imGlanz(m), m.stage < p.stage ? p.level : Math.max(p.level, evoLevel(forms(m.family).find(x => x.stage === m.stage - 1) || m) || m.level)), { own: true }); } },
   new: () => { if (S.draft && !fertigDa(S.draft.stage) && reihe().some(d => d.img)) return openSheet(`${head('Du hast noch einen Entwurf')}<p>${esc(str(reihe()[0].name, 16)) || 'Ein Fakemon ohne Namen'} ist noch nicht gespeichert.</p><div class="btns">${btn('neu', 'Neu beginnen')}${btn('weiter', 'Weitermachen', '', 'main')}</div>`, 'small'); edit(blank()); },
-  neu: () => edit(blank()), weiter: () => { closeSheet(); go('builder'); }, edit: id => edit(anyId(id)), stufeWeg, fotoFuer, zuStufe: n => { zuStufe(n); if (leer(S.draft)) $('#b-file')?.click(); }, // leerer Platz: gleich die Fotos öffnen
+  neu: () => edit(blank()), weiter: () => { closeSheet(); go('builder'); }, edit: id => edit(anyId(id)), stufeWeg, eckigLassen: () => { store.set('fakemon.eckig', [...new Set([...eckigLassen(), ...eckige().map(m => m.id)])]); render(); }, fotoFuer, zuStufe: n => { zuStufe(n); if (leer(S.draft)) $('#b-file')?.click(); }, // leerer Platz: gleich die Fotos öffnen
   stage: a => { const [f, n] = a.split(':'), o = origin(f); if (o) return toast(`Weitere Stufen kann nur ${o.by} zeichnen.`); edit(neueStufe(f, +n)); },
   dexInfo, dexLohn, neuLaden: () => location.reload(), app: appSheet, appRein: async () => { const f = App.frage; App.frage = null; closeSheet(); if (f) { f.prompt(); await f.userChoice.catch(() => {}); render(); } }, appSpaeter: () => { store.set('fakemon.app', Date.now() + 30 * 864e5); render(); }, ganz: () => { const d = document; (d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen({ navigationUI: 'hide' })).catch(() => toast('Dieser Browser lässt kein Vollbild zu.')); closeSheet(); },
   matt: id => { const p = S.partners[byId(id).family]; if (p.matt) delete p.matt; else p.matt = 1; persist(); render(); ACT.own(id); },
@@ -2527,7 +2574,7 @@ const ACT = {
   accept: k => tryJoin(k),
   // Hochladen
   more: () => { fillDraft(); S.step = 1; stepDir = 1; render(); scrollTo(0, 0); }, step: i => { stepDir = +i > S.step ? 1 : -1; S.step = clamp(+i, 0, STEPS.length - 1); if (S.step === 4 && !S.draft.moves.length) suggest(); render(); scrollTo(0, 0); }, discard: () => { const weg = () => { S.draft = null; store.del('fakemon.draft'); go('roster'); }, n = reihe().filter(d => d.quick && d.img).length; if (n) ask('Entwurf verwerfen?', n > 1 ? `${n} Bilder sind noch nicht gespeichert.` : 'Das Bild ist noch nicht gespeichert.', 'Verwerfen', weg); else weg(); }, noimg: () => { S.draft.img = ''; rawFile = null; touch(); render(); }, why: () => { live.open = !live.open; $('#live').innerHTML = live(); },
-  paste: () => { const l = readDex($('#b-paste').value); touch(); render(); toast(l.length ? `Übernommen: ${l.join(', ')}.` : 'Keine Zeile im Format „Feld: Wert“ gefunden.'); },
+  paste: () => { const l = readDex($('#b-paste').value); touch(); render(); toast(l.voll ? 'Die Lernliste fasst höchstens 20 Attacken. Lösche zuerst einige und füge den Text nochmal ein.' : l.length ? `${l.length > 8 ? `${l.length} Angaben übernommen` : `Übernommen: ${l.join(', ')}`}.${l.fehlt ? ` Stufe ${l.fehlt} fehlt noch in dieser Reihe.` : ' Tippe jetzt auf Speichern.'}` : 'Keine Zeile im Format „Feld: Wert“ gefunden.'); },
   selten: n => setSelten(+n, +n),
   type: t => { const d = S.draft, i = d.types.indexOf(t); if (d.untyped) { delete d.untyped; d.types = [t]; } else if (i >= 0) { if (d.types.length > 1) d.types.splice(i, 1); } else { if (d.types.length > 1) d.types.shift(); d.types.push(t); } touch(); document.querySelectorAll('.tpick .type').forEach(b => b.setAttribute('aria-pressed', d.types.includes(b.dataset.arg))); $('#bpic')?.setAttribute('style', skin(d)); if ($('#bselt')) $('#bselt').outerHTML = seltenPick(!d.quick); const b = $('#bpic .spr'); if (b && d.img) b.outerHTML = sprite(d, false, 'float'); },
   setstage: s => { S.draft.stage = +s; if (+s === 3) S.draft.evo = ''; else if (!S.draft.evo || /^ab Level (16|18|36)$/.test(S.draft.evo)) S.draft.evo = `ab Level ${s * 18}`; touch(); render(); },
@@ -4990,7 +5037,7 @@ document.addEventListener('input', e => {
   if (t.dataset.filter) { const k = t.dataset.filter; S.filter[k] = k[0] === 'l' ? +t.value || (k === 'lmin' ? 1 : 100) : t.value; $('#list').innerHTML = lobbyList(); const n = $('#fcount'), b = $('#fbtn'); if (n) n.textContent = foundText(); if (b) b.innerHTML = filterBtn(); }
   else if (t.type !== 'file' && t.closest('.builder')) onBuilder(e);
 });
-document.addEventListener('change', e => { if (e.target.id === 'b-file' && e.target.files[0]) neuesFoto(e.target.files[0]); });
+document.addEventListener('change', e => { if (e.target.id === 'b-file' && e.target.files[0]) { cutOn = true; neuesFoto(e.target.files[0]); } });
 // Sammelkarte kippt mit dem Finger oder der Maus
 document.addEventListener('pointermove', e => { const c = e.target.closest?.('.tilt'); if (!c || calm) return; const r = c.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width, 0, 1), y = clamp((e.clientY - r.top) / r.height, 0, 1); c.style.setProperty('--rx', `${(0.5 - y) * 22}deg`); c.style.setProperty('--ry', `${(x - 0.5) * 26}deg`); c.style.setProperty('--hx', `${x * 100}%`); c.classList.add('live3d'); }, { passive: true });
 document.addEventListener('pointerout', e => { const c = e.target.closest?.('.tilt'); if (c && !c.contains(e.relatedTarget)) { c.classList.remove('live3d'); c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); } });
