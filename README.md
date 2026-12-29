@@ -87,6 +87,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 - Hat der andere noch eine Fassung ohne Chat offen, fehlt sein Zeichen im ersten Fach. Dann steht im Chat, dass er die Seite neu laden muss (`versteht`).
 
 ## Erfahrung und EP-Teiler
+- Der Levelunterschied zählt je Gegner (`epKluft`): bei gleichem Level 1, gegen Stärkere bis 1,6, gegen Schwächere bis hinunter zu 0,1. Verglichen wird das eigene Level jedes Fakemons mit dem des besiegten Gegners. Die Obergrenze verhindert grosse Sprünge durch einen einzigen Sieg. Bei Niederlagen gibt es keinen Zuschlag, im Fairness-Modus zählt der Unterschied nicht.
 - EP und den Sieg für TM-Attacken bekommt nur, wer im Kampf war (`B.used` in `finish`). Wer eingewechselt wurde, zählt voll, die EP werden nicht geteilt.
 - Der EP-Teiler (`ITEMS.teiler`) lässt zehn Kämpfe lang auch den Rest des Teams mitlernen, mit dem Anteil `TEIL`. `W.teiler` zählt die übrigen Kämpfe, jeder Kampf mit EP zieht einen ab. Mehrere verlängern die Wirkung. Steht dort -1, kam die Erklärung (`teilerNeu`) noch nicht.
 - Es gibt ihn im Laden, bei jedem Orden, bei der täglichen Revanche, in einigen Truhen und als Pokédex-Belohnung. Den ersten bekommt jeder Spielstand geschenkt (`normItems`).
