@@ -6,6 +6,7 @@ Das ganze Spiel steckt in `index.html`. GitHub Pages veröffentlicht jede Änder
 
 ## Welt
 - Das erste selbst erstellte Fakemon gehört sofort dem Spieler. Jedes weitere lebt danach in der Welt und muss gefangen werden. Diese Regel steht in `FREE_STARTS`.
+- Neue Spieler können sofort mit einem Leihpartner (`LEIH`) auf Level 1 starten und ihr eigenes Fakemon später erstellen. Er liegt wie ein gefangenes in `W.caught`, mit dem Vermerk `leih`. Für das Sonnentor und das Blättertor zählt er nicht. Das erste eigene Fakemon gehört auch danach sofort dem Spieler (`mustCatch`), der Leihpartner bleibt.
 - Wilde Fakemon sind eigene ungefangene, von Mitspielern freigelassene (Datenbankpfad `community`) und die eingebauten aus `COMMUNITY`. Der erste Typ bestimmt das Gebiet (`ZONES`).
 - Eigene ungefangene Fakemon erscheinen immer auf Level 1.
 - In den sechs Gebieten rund um Startheim steht je eine Arena (`GYMS`). Sechs Orden öffnen die Liga. Leiter nehmen einmal am Tag eine Revanche an.
